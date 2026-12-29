@@ -1,0 +1,256 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="伤害计算" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view wx:if="{{loading}}" class="card pad">
+      <view class="empty">正在加载伤害计算器…</view>
+    </view>
+
+    <block wx:else>
+      <view class="card pad intro">
+        <view class="eyebrow">战略服 / PVP</view>
+        <view class="headline">1.4.1 输出职业伤害计算器</view>
+        <text class="author">{{meta.author}}</text>
+        <view class="pvp-note muted">{{meta.pvpNote}}</view>
+        <view class="reset-btn" bindtap="onReset" hover-class="pressed" role="button">恢复默认</view>
+
+        <view wx:for="{{coreFields}}" wx:key="key" class="core-row {{index > 0 ? 'core-row-sep' : ''}}">
+          <view class="flex">
+            <view class="core-label">{{item.label}}</view>
+            <view class="field-hint">{{item.note}}</view>
+          </view>
+          <input
+            class="damage-input core-input"
+            type="{{item.inputType}}"
+            value="{{item.value}}"
+            data-key="{{item.key}}"
+            data-group="coreFields"
+            data-index="{{index}}"
+            bindinput="onFieldInput"
+            placeholder="0"
+            placeholder-class="damage-placeholder"
+          />
+        </view>
+        <view class="intro-hint muted tiny">输入会自动保存在本机，下次打开自动回显。</view>
+      </view>
+
+      <view wx:if="{{notice}}" class="notice {{noticeType}}" role="alert">{{notice}}</view>
+
+      <view class="result-grid">
+        <view
+          wx:for="{{resultCards}}"
+          wx:key="key"
+          class="card result-card {{item.key === 'B24' || item.key === 'F24' ? 'result-damage' : 'result-kill'}}"
+        >
+          <view class="result-label">{{item.label}}</view>
+          <view class="result-value">{{item.value}}</view>
+        </view>
+      </view>
+
+      <view class="card pad section">
+        <view class="row between section-head">
+          <view class="section-title">己方战略服内面板</view>
+          <view class="tag-edit">可编辑</view>
+        </view>
+        <view class="form-grid">
+          <view wx:for="{{panelFields}}" wx:key="key" class="form-field">
+            <view class="field-label">{{item.label}}</view>
+            <input
+              class="damage-input"
+              type="{{item.inputType}}"
+              value="{{item.value}}"
+              data-key="{{item.key}}"
+              data-group="panelFields"
+              data-index="{{index}}"
+              bindinput="onFieldInput"
+              placeholder="0"
+              placeholder-class="damage-placeholder"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="card pad section">
+        <view class="row between section-head">
+          <view class="section-title">敌方基准坦度面板</view>
+          <view class="tag-readonly">原表基准</view>
+        </view>
+        <view class="form-grid">
+          <view wx:for="{{enemyFields}}" wx:key="key" class="form-field">
+            <view class="field-label">{{item.label}}</view>
+            <view class="readonly-value">{{item.value}}</view>
+          </view>
+        </view>
+        <text class="long-note muted">{{meta.panelNote}}</text>
+      </view>
+
+      <view class="card pad section">
+        <view class="row between section-head">
+          <view class="section-title">攻击位物质属性</view>
+          <view class="tag-edit">可编辑</view>
+        </view>
+        <view class="material-head row">
+          <view class="flex">词条</view>
+          <view class="material-control">当前物质数值</view>
+          <view class="benefit-col">收益</view>
+        </view>
+        <view wx:for="{{attackRows}}" wx:key="key" class="material-row row">
+          <view class="flex material-label">{{item.label}}</view>
+          <view class="material-control">
+            <view wx:if="{{item.toggle}}" class="toggle">
+              <view
+                class="toggle-option {{item.value === 0 ? 'chosen' : ''}}"
+                data-key="{{item.key}}"
+                data-group="attackRows"
+                data-index="{{index}}"
+                data-value="0"
+                bindtap="onToggle"
+                role="button"
+              >未佩带</view>
+              <view
+                class="toggle-option {{item.value === 1 ? 'chosen' : ''}}"
+                data-key="{{item.key}}"
+                data-group="attackRows"
+                data-index="{{index}}"
+                data-value="1"
+                bindtap="onToggle"
+                role="button"
+              >已佩带</view>
+            </view>
+            <input
+              wx:else
+              class="damage-input material-input"
+              type="{{item.inputType}}"
+              value="{{item.value}}"
+              data-key="{{item.key}}"
+              data-group="attackRows"
+              data-index="{{index}}"
+              bindinput="onFieldInput"
+              placeholder="0"
+              placeholder-class="damage-placeholder"
+            />
+          </view>
+          <view class="benefit-col">{{item.benefit}}</view>
+        </view>
+        <view class="total-row row between">
+          <view class="total-label">总收益</view>
+          <view class="total-value">{{attackTotal}}</view>
+        </view>
+        <view class="muted tiny">默认封印物等级 {{meta.attackSealLevel}} · 默认物质词条数 {{meta.attackCount}}</view>
+      </view>
+
+      <view class="card pad section">
+        <view class="row between section-head">
+          <view class="section-title">特化位物质属性</view>
+          <view class="tag-edit">可编辑</view>
+        </view>
+        <view class="material-head row">
+          <view class="flex">词条</view>
+          <view class="material-control">当前物质数值</view>
+          <view class="benefit-col">收益</view>
+        </view>
+        <view wx:for="{{specialRows}}" wx:key="key" class="material-row row">
+          <view class="flex material-label">{{item.label}}</view>
+          <view class="material-control">
+            <view wx:if="{{item.toggle}}" class="toggle">
+              <view
+                class="toggle-option {{item.value === 0 ? 'chosen' : ''}}"
+                data-key="{{item.key}}"
+                data-group="specialRows"
+                data-index="{{index}}"
+                data-value="0"
+                bindtap="onToggle"
+                role="button"
+              >未佩带</view>
+              <view
+                class="toggle-option {{item.value === 1 ? 'chosen' : ''}}"
+                data-key="{{item.key}}"
+                data-group="specialRows"
+                data-index="{{index}}"
+                data-value="1"
+                bindtap="onToggle"
+                role="button"
+              >已佩带</view>
+            </view>
+            <input
+              wx:else
+              class="damage-input material-input"
+              type="{{item.inputType}}"
+              value="{{item.value}}"
+              data-key="{{item.key}}"
+              data-group="specialRows"
+              data-index="{{index}}"
+              bindinput="onFieldInput"
+              placeholder="0"
+              placeholder-class="damage-placeholder"
+            />
+          </view>
+          <view class="benefit-col">{{item.benefit}}</view>
+        </view>
+        <view class="total-row row between">
+          <view class="total-label">总收益</view>
+          <view class="total-value">{{specialTotal}}</view>
+        </view>
+        <view class="muted tiny">默认封印物等级 {{meta.specialSealLevel}} · 默认物质词条数 {{meta.specialCount}}</view>
+      </view>
+
+      <text class="long-note muted material-note">{{meta.materialNote}}</text>
+
+      <view wx:if="{{priorityRows.length}}" class="card pad section">
+        <view class="section-title">词条培养优先级</view>
+        <text class="long-note muted priority-note">{{meta.priorityNote}}</text>
+        <view class="table-row table-head">
+          <view class="flex">词条</view>
+          <view class="table-num">优先级</view>
+          <view class="table-num">相对收益</view>
+        </view>
+        <view wx:for="{{priorityRows}}" wx:key="row" class="table-row">
+          <view class="flex">{{item.label}}</view>
+          <view class="table-num">{{item.priority}}</view>
+          <view class="table-num">{{item.benefit}}</view>
+        </view>
+      </view>
+
+      <view class="card pad section">
+        <view class="section-title">非凡物质评级</view>
+        <view class="muted tiny rating-note">沿用原表评级，仅供娱乐</view>
+        <view class="rating">{{rating}}</view>
+        <view class="table-row table-head">
+          <view class="flex">两物质总收益</view>
+          <view class="table-num">评级</view>
+        </view>
+        <view wx:for="{{ratingRules}}" wx:key="range" class="table-row">
+          <view class="flex">{{item.range}}</view>
+          <view class="table-num">{{item.rating}}</view>
+        </view>
+      </view>
+
+      <view class="card pad section">
+        <view class="row between section-head">
+          <view class="section-title">重要参数显示</view>
+          <view class="expand-btn" bindtap="toggleParams" hover-class="pressed" role="button">{{paramsOpen ? '收起' : '展开'}}</view>
+        </view>
+        <view wx:if="{{paramsOpen}}">
+          <view wx:for="{{paramRows}}" wx:key="key" class="param-row">
+            <view class="param-main row between">
+              <view class="param-label">{{item.label}}</view>
+              <view class="param-value">{{item.value}}</view>
+            </view>
+            <view wx:if="{{item.note}}" class="param-note">{{item.note}}</view>
+          </view>
+          <view class="muted tiny param-foot">参数与收益保留原表公式；原表说明中的范围不代表所有公式均做了范围截断。</view>
+        </view>
+      </view>
+
+      <view class="card pad section">
+        <view class="section-title">版本说明与数据来源</view>
+        <text class="long-note muted">{{meta.versionNote}}</text>
+        <view class="muted tiny source-note">{{meta.sourceNote}}</view>
+      </view>
+
+      <view class="caption">计算在本机完成 · 结果仅供参考</view>
+    </block>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
+</view>

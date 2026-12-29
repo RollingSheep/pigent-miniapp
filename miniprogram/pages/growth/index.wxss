@@ -1,0 +1,284 @@
+@import "../../styles/prototype.wxss";
+
+.gc-intro {
+  margin-top: 4rpx;
+}
+
+.gc-tabs {
+  margin-top: 22rpx;
+}
+
+.gc-result,
+.gc-card,
+.gc-best,
+.gc-error {
+  margin-top: 22rpx;
+}
+
+.gc-error {
+  background: var(--tint);
+  color: var(--hot);
+  font-size: 26rpx;
+  line-height: 1.65;
+}
+
+.gc-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 8rpx -10rpx 0;
+}
+
+.gc-metric {
+  width: 50%;
+  padding: 14rpx 10rpx;
+  box-sizing: border-box;
+}
+
+.gc-metric-label {
+  color: var(--sub);
+  font-size: 23rpx;
+  line-height: 1.4;
+}
+
+.gc-metric-value {
+  margin-top: 4rpx;
+  color: var(--ink);
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: break-all;
+}
+
+.gc-strong {
+  color: var(--teal);
+  font-size: 38rpx;
+}
+
+.gc-note {
+  margin-top: 16rpx;
+  line-height: 1.65;
+}
+
+.gc-warn {
+  margin-top: 12rpx;
+  color: var(--hot);
+  line-height: 1.65;
+}
+
+.gc-field {
+  margin-top: 18rpx;
+}
+
+.gc-label {
+  margin-bottom: 8rpx;
+  color: var(--sub);
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+
+.gc-input {
+  width: 100%;
+  height: 78rpx;
+  padding: 0 22rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 18rpx;
+  background: var(--alt);
+  color: var(--ink);
+  font-size: 29rpx;
+}
+
+.gc-picker {
+  min-height: 78rpx;
+  margin-top: 16rpx;
+  padding: 0 18rpx 0 22rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.gc-picker-label {
+  color: var(--sub);
+  font-size: 25rpx;
+}
+
+.gc-picker-value {
+  background: var(--card);
+  color: var(--ink);
+}
+
+.gc-table {
+  margin-top: 16rpx;
+  border-radius: 18rpx;
+  overflow: hidden;
+  background: var(--alt);
+}
+
+.gc-tr {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 12rpx;
+  border-top: 1rpx solid var(--line);
+  color: var(--ink);
+  font-size: 23rpx;
+  line-height: 1.4;
+}
+
+.gc-tr:first-child {
+  border-top: 0;
+}
+
+.gc-th {
+  background: var(--spot);
+  color: var(--sub);
+  font-weight: 600;
+}
+
+.gc-td {
+  flex: 1;
+  min-width: 0;
+  padding: 0 2rpx;
+  text-align: center;
+  word-break: break-all;
+}
+
+.gc-c1 {
+  flex: 1.25;
+  text-align: left;
+}
+
+.gc-c2 {
+  flex: 1;
+}
+
+.gc-c3 {
+  flex: 0.9;
+}
+
+.gc-c4 {
+  flex: 1.05;
+}
+
+.gc-c5 {
+  flex: 1.05;
+}
+
+.gc-u1 {
+  flex: 1.3;
+  text-align: left;
+}
+
+.gc-u2 {
+  flex: 1.2;
+}
+
+.gc-u3 {
+  flex: 0.9;
+}
+
+.gc-u4 {
+  flex: 0.9;
+}
+
+.gc-best {
+  background: var(--spot);
+}
+
+.gc-best-value {
+  margin-top: 6rpx;
+  color: var(--teal);
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.gc-route {
+  margin-top: 16rpx;
+  padding: 18rpx 20rpx;
+  border: 1rpx solid transparent;
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.gc-route-active {
+  border-color: var(--teal);
+  background: var(--spot);
+}
+
+.gc-route .small {
+  margin-top: 6rpx;
+}
+
+.gc-kv {
+  min-height: 0;
+  padding: 14rpx 0;
+  border-top: 1rpx solid var(--line);
+}
+
+.gc-kv-label {
+  flex: 1;
+  padding-right: 16rpx;
+  color: var(--sub);
+  font-size: 25rpx;
+}
+
+.gc-kv-value {
+  flex-shrink: 0;
+  font-size: 25rpx;
+}
+
+.gc-ledger {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 16rpx;
+  padding: 6rpx 4rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.gc-ledger-item {
+  width: 50%;
+  padding: 14rpx 16rpx;
+  box-sizing: border-box;
+}
+
+.gc-ledger-value {
+  margin-top: 4rpx;
+  color: var(--ink);
+  font-size: 29rpx;
+  font-weight: 600;
+}
+
+.gc-step {
+  margin-top: 16rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.gc-step .bold {
+  font-size: 26rpx;
+}
+
+.gc-actions {
+  display: flex;
+  justify-content: center;
+  padding: 36rpx 0 8rpx;
+}
+
+.gc-reset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80rpx;
+  padding: 0 56rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 22rpx;
+  background: var(--card);
+  color: var(--teal);
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.gc-pressed {
+  opacity: 0.7;
+}

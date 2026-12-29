@@ -1,0 +1,61 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="战斗记录" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view wx:if="{{loading}}" class="card pad">
+      <view class="empty">正在读取战斗记录…</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card pad errorCard">
+      <view class="heading errorTitle">战斗记录加载失败</view>
+      <view class="sub errorText">{{error}}</view>
+      <view
+        class="primary center retryBtn"
+        bindtap="onRetry"
+        hover-class="pressed"
+        role="button"
+        aria-label="重新加载战斗记录"
+      >重新加载</view>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{battles.length}}" class="row between listHead">
+        <text class="heading">当前公会战斗记录</text>
+        <text class="small listCount">共 {{battles.length}} 条</text>
+      </view>
+
+      <view wx:if="{{!battles.length}}" class="card pad">
+        <view class="empty">
+          <view>暂无战斗记录</view>
+          <view class="small">战斗记录由 Web 管理端导入后会显示在这里</view>
+        </view>
+      </view>
+
+      <view wx:for="{{battles}}" wx:key="id" class="card battleCard">
+        <view class="row between battleHead">
+          <text class="battleName">{{item.nameText}}</text>
+          <text class="tag resultTag tone-{{item.resultTone}}">{{item.resultLabel}}</text>
+        </view>
+        <view class="battleMeta">
+          <view class="metaItem">
+            <text class="metaLabel">日期</text>
+            <text class="metaValue">{{item.dateText}}</text>
+          </view>
+          <view class="metaItem">
+            <text class="metaLabel">类型</text>
+            <text class="metaValue">{{item.typeText}}</text>
+          </view>
+          <view class="metaItem">
+            <text class="metaLabel">对手</text>
+            <text class="metaValue">{{item.opponentText}}</text>
+          </view>
+        </view>
+        <view wx:if="{{item.note}}" class="battleNote">{{item.note}}</view>
+      </view>
+
+      <view class="caption">战斗记录仅供查看 · 由 Web 管理端维护</view>
+    </block>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
+</view>

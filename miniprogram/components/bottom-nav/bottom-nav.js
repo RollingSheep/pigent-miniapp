@@ -32,11 +32,11 @@ const META = {
     path: '/pages/team/index'
   },
   dragon: {
-    label: '猎龙',
-    icon: '/assets/Compass-gray.png',
-    activeIcon: '/assets/Compass-mint.png',
-    darkActiveIcon: '/assets/Compass-glow.png',
-    path: '/pages/dragon/index'
+    label: '小工具',
+    icon: '/assets/Settings2-gray.png',
+    activeIcon: '/assets/Settings2-mint.png',
+    darkActiveIcon: '/assets/Settings2-mint.png',
+    path: '/pages/tools/index'
   },
   profile: {
     label: '我的',
@@ -52,6 +52,7 @@ const MAIN_TABS = ['home', 'team', 'dragon', 'profile'];
 const ROUTE_TABS = {
   'pages/home/index': 'home',
   'pages/team/index': 'team',
+  'pages/tools/index': 'dragon',
   'pages/dragon/index': 'dragon',
   'pages/profile/index': 'profile',
   'pages/activities/index': 'activities',

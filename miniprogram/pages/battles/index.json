@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "战斗记录",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#eaf1f3",
+  "backgroundTextStyle": "dark"
+}

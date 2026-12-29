@@ -1,0 +1,208 @@
+@import "../../styles/prototype.wxss";
+
+.pressed {
+  opacity: 0.7;
+}
+
+.disabled {
+  opacity: 0.5;
+}
+
+.errorCard {
+  padding-top: 32rpx;
+  padding-bottom: 32rpx;
+}
+
+.errorTitle {
+  color: var(--ink);
+  font-size: 31rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.errorText {
+  margin-top: 10rpx;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+.retryBtn {
+  margin-top: 24rpx;
+}
+
+.memberCard {
+  padding-top: 26rpx;
+  padding-bottom: 28rpx;
+}
+
+.memberKicker {
+  margin-top: 0;
+  color: var(--sub);
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+}
+
+.memberName {
+  margin-top: 8rpx;
+  color: var(--ink);
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.memberPath {
+  margin-top: 8rpx;
+  color: var(--teal);
+  font-size: 25rpx;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.standCard {
+  margin-top: 18rpx;
+  padding-top: 30rpx;
+  padding-bottom: 30rpx;
+}
+
+.standKickerRow {
+  align-items: center;
+}
+
+.standKicker {
+  color: var(--sub);
+  font-family: Arial, sans-serif;
+  font-size: 21rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+
+.battlesText {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.standName {
+  margin-top: 12rpx;
+  color: var(--ink);
+  font-size: 44rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.standQuote {
+  margin-top: 12rpx;
+  color: var(--sub);
+  font-size: 26rpx;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+.axisList {
+  margin-top: 26rpx;
+}
+
+.axisItem {
+  margin-bottom: 14rpx;
+}
+
+.axisItem:last-child {
+  margin-bottom: 0;
+}
+
+.axisHead {
+  min-height: 44rpx;
+}
+
+.axisLabel {
+  color: var(--ink);
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.axisResult {
+  flex-shrink: 0;
+  gap: 12rpx;
+}
+
+.axisScore {
+  color: var(--sub);
+  font-size: 23rpx;
+}
+
+.axisGrade {
+  min-width: 40rpx;
+  text-align: center;
+  color: var(--teal);
+  font-family: Arial, sans-serif;
+  font-size: 30rpx;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.axisBar {
+  height: 14rpx;
+  margin: 10rpx 0 0;
+}
+
+.axisBar .solid {
+  border-radius: 20rpx;
+  background: var(--teal);
+}
+
+.standComment {
+  margin-top: 22rpx;
+  padding-top: 20rpx;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 26rpx;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.standFoot {
+  margin-top: 12rpx;
+}
+
+.refreshBtn {
+  margin-top: 26rpx;
+}
+
+.refreshHint {
+  margin-top: 14rpx;
+  text-align: center;
+}
+
+.emptyCard {
+  margin-top: 18rpx;
+  padding-top: 34rpx;
+  padding-bottom: 34rpx;
+}
+
+.emptyBody {
+  padding: 20rpx 0 10rpx;
+}
+
+.emptyTitle {
+  margin-bottom: 8rpx;
+  color: var(--ink);
+  font-size: 31rpx;
+  font-weight: 700;
+}
+
+.actionError {
+  padding: 14rpx 0 4rpx;
+}
+
+.actionError .errorTitle {
+  color: var(--danger);
+}
+
+.generatingHint {
+  margin-top: 12rpx;
+  text-align: center;
+}

@@ -10,7 +10,7 @@ const LEGACY_TABS = ['activities', 'announcements', 'results'];
 const PAGE_PATHS = {
   home: '/pages/home/index',
   team: '/pages/team/index',
-  dragon: '/pages/dragon/index',
+  dragon: '/pages/tools/index',
   profile: '/pages/profile/index',
   activities: '/pages/activities/index',
   auction: '/pages/auction/index',
@@ -960,6 +960,43 @@ function checkInActivity(id) {
   });
 }
 
+function getBattleRecords() {
+  if (isMockMode()) return Promise.resolve([]);
+  return request('/api/miniapp/tools/battles').then((data) => {
+    const rows = Array.isArray(data && data.rows) ? data.rows : [];
+    return rows.map((row) => ({
+      id: String(row.id || ''),
+      name: String(row.name || ''),
+      type: String(row.type || ''),
+      date: String(row.date || ''),
+      opponent: String(row.opponent || ''),
+      result: String(row.result || ''),
+      note: String(row.note || '')
+    })).filter((row) => row.id);
+  });
+}
+
+function normalizeStand(data) {
+  const payload = data || {};
+  const stand = payload.stand && typeof payload.stand === 'object' ? payload.stand : null;
+  return {
+    memberId: payload.memberId ? String(payload.memberId) : '',
+    name: String(payload.name || ''),
+    path: String(payload.path || ''),
+    stand
+  };
+}
+
+function getMyStand() {
+  if (isMockMode()) return Promise.resolve({ memberId: '', name: '', path: '', stand: null });
+  return request('/api/miniapp/tools/stand').then(normalizeStand);
+}
+
+function refreshMyStand() {
+  if (isMockMode()) return Promise.reject(new Error('本地 mock 模式暂未接入替身面板'));
+  return request('/api/miniapp/tools/stand', { method: 'POST', data: {} }).then(normalizeStand);
+}
+
 module.exports = {
   PAGE_PATHS,
   normalizeAnnouncement,
@@ -972,6 +1009,9 @@ module.exports = {
   normalizeGuideDetail,
   getGuides,
   getGuide,
+  getBattleRecords,
+  getMyStand,
+  refreshMyStand,
   normalizeNotification,
   normalizeLeaveRecord,
   normalizeMemberEdit,

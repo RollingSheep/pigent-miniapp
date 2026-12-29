@@ -1,0 +1,61 @@
+@import "../../styles/prototype.wxss";
+
+.tools-pressed {
+  opacity: 0.7;
+}
+
+.intro {
+  margin-top: 6rpx;
+}
+
+.introTag {
+  display: inline-flex;
+  align-items: center;
+  background: var(--spot);
+  color: var(--teal);
+  padding: 7rpx 16rpx;
+}
+
+.toolCard {
+  margin-top: 18rpx;
+  padding: 24rpx 26rpx;
+  gap: 4rpx;
+}
+
+.toolCard .tile {
+  margin: 0 20rpx 0 0;
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 22rpx;
+  flex-shrink: 0;
+}
+
+.toolTileIcon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.toolTitle {
+  font-size: 30rpx;
+}
+
+.toolDesc {
+  margin-top: 4rpx;
+  line-height: 1.45;
+}
+
+.toolArrow {
+  flex-shrink: 0;
+  margin-left: 10rpx;
+}
+
+.moreSection {
+  margin-top: 22rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.lookupHint {
+  margin: 0 4rpx 4rpx;
+  color: var(--sub);
+  line-height: 1.5;
+}

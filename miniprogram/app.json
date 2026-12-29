@@ -19,6 +19,11 @@
     "pages/results/index",
     "pages/announcement/index",
     "pages/member-edit/index"
+    ,"pages/tools/index"
+    ,"pages/damage/index"
+    ,"pages/growth/index"
+    ,"pages/battles/index"
+    ,"pages/stand/index"
   ],
   "window": {
     "navigationStyle": "custom",

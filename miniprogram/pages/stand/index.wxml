@@ -1,0 +1,104 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="替身面板" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view wx:if="{{loading}}" class="card pad">
+      <view class="empty">正在读取替身评估…</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card pad errorCard">
+      <view class="heading errorTitle">替身面板加载失败</view>
+      <view class="sub errorText">{{error}}</view>
+      <view
+        class="primary center retryBtn"
+        bindtap="onRetry"
+        hover-class="pressed"
+        role="button"
+        aria-label="重新加载替身面板"
+      >重新加载</view>
+    </view>
+
+    <block wx:else>
+      <view class="card pad memberCard">
+        <view class="small memberKicker">当前绑定成员</view>
+        <view class="memberName">{{name || '当前成员'}}</view>
+        <view wx:if="{{path}}" class="memberPath">途径 · {{path}}</view>
+      </view>
+
+      <block wx:if="{{hasStand}}">
+        <view class="card pad standCard">
+          <view class="row between standKickerRow">
+            <text class="standKicker">STAND PARAMETERS</text>
+            <text wx:if="{{battlesText}}" class="small battlesText">{{battlesText}}</text>
+          </view>
+
+          <view wx:if="{{standName}}" class="standName">{{standName}}</view>
+          <view wx:if="{{quote}}" class="standQuote">“{{quote}}”</view>
+
+          <view class="axisList">
+            <view wx:for="{{axes}}" wx:key="key" class="axisItem">
+              <view class="row between axisHead">
+                <text class="axisLabel">{{item.label}}</text>
+                <view class="row axisResult">
+                  <text wx:if="{{item.hasScore}}" class="axisScore">{{item.scoreText}} 分</text>
+                  <text class="axisGrade">{{item.grade}}</text>
+                </view>
+              </view>
+              <view class="bargraph axisBar">
+                <view class="solid" style="width: {{item.percent}}%;"></view>
+              </view>
+            </view>
+          </view>
+
+          <view wx:if="{{comment}}" class="standComment">{{comment}}</view>
+          <view wx:if="{{standTimeText}}" class="small standFoot">评估时间：{{standTimeText}}</view>
+
+          <view
+            class="primary center refreshBtn {{refreshing ? 'disabled' : ''}}"
+            bindtap="onRefresh"
+            hover-class="pressed"
+            role="button"
+            aria-label="重新生成替身评估"
+          >{{refreshing ? '正在生成…' : '重新生成'}}</view>
+          <view class="small refreshHint">重新生成会调用 AI，可能需要稍等；下拉可刷新缓存</view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="card pad emptyCard">
+          <view wx:if="{{actionError}}" class="actionError">
+            <view class="errorTitle">生成失败</view>
+            <view class="small errorText">{{actionError}}</view>
+          </view>
+          <view wx:else class="empty emptyBody">
+            <view class="emptyTitle">还没有替身评估</view>
+            <view class="small">按本会同场百分位计算六维评级，生成后由 AI 起名与点评</view>
+          </view>
+
+          <view wx:if="{{refreshing}}" class="primary center refreshBtn disabled">正在生成…</view>
+          <view
+            wx:elif="{{actionError}}"
+            class="primary center refreshBtn"
+            bindtap="onRefresh"
+            hover-class="pressed"
+            role="button"
+            aria-label="重试生成替身评估"
+          >重试生成</view>
+          <view
+            wx:else
+            class="primary center refreshBtn"
+            bindtap="onRefresh"
+            hover-class="pressed"
+            role="button"
+            aria-label="生成替身评估"
+          >生成替身评估</view>
+          <view wx:if="{{refreshing}}" class="small generatingHint">正在生成，请稍候…</view>
+        </view>
+      </block>
+
+      <view class="caption">替身评估按本会同场百分位统计 · 由 Web 替身面板生成</view>
+    </block>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
+</view>

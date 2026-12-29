@@ -1,0 +1,239 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="成本计算" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view class="card pad gc-intro">
+      <view class="row between">
+        <view class="heading">养成工具 · 成本计算</view>
+        <view class="tag teal">参考价可修改</view>
+      </view>
+      <view class="small">输入当前等级、材料、库存与单价，实时估算缺失材料、成本、缺口和周数。结果仅供规划，实际以游戏内为准。</view>
+    </view>
+
+    <view class="toggle row gc-tabs">
+      <view
+        class="flex segment center {{tab === 'puppet' ? 'chosen' : ''}}"
+        data-tab="puppet"
+        bindtap="switchTab"
+        role="button"
+      >秘偶培养</view>
+      <view
+        class="flex segment center {{tab === 'plan' ? 'chosen' : ''}}"
+        data-tab="plan"
+        bindtap="switchTab"
+        role="button"
+      >物质合成</view>
+    </view>
+
+    <!-- 秘偶培养成本 -->
+    <block wx:if="{{tab === 'puppet'}}">
+      <view wx:if="{{puppetError}}" class="card pad gc-error" role="alert">
+        <text class="bold">输入有误：</text><text>{{puppetError}}</text>
+      </view>
+
+      <view wx:if="{{!puppetError}}" class="card pad gc-result">
+        <view class="row between">
+          <text class="heading">估算结果</text>
+          <text class="tag teal">实时重算</text>
+        </view>
+        <view class="gc-metrics">
+          <view wx:for="{{puppetMetrics}}" wx:key="key" class="gc-metric">
+            <view class="gc-metric-label">{{item.label}}</view>
+            <view class="gc-metric-value {{item.strong ? 'gc-strong' : ''}}">{{item.value}}</view>
+          </view>
+        </view>
+        <view wx:if="{{puppetNote}}" class="small gc-note">{{puppetNote}}</view>
+        <view wx:if="{{puppetWarn}}" class="small gc-warn">{{puppetWarn}}</view>
+      </view>
+
+      <view
+        wx:for="{{puppetSections}}"
+        wx:for-item="section"
+        wx:key="key"
+        class="card pad gc-card"
+      >
+        <view class="heading">{{section.title}}</view>
+        <view wx:for="{{section.fields}}" wx:for-item="field" wx:key="key" class="gc-field">
+          <view class="gc-label">{{field.label}}</view>
+          <input
+            class="gc-input"
+            type="{{field.type}}"
+            value="{{field.value}}"
+            data-key="{{field.key}}"
+            bindinput="onPuppetInput"
+            placeholder="请输入数字"
+          />
+        </view>
+        <view wx:if="{{section.note}}" class="small gc-note">{{section.note}}</view>
+      </view>
+
+      <view wx:if="{{puppetRows.length}}" class="card pad gc-card">
+        <view class="heading">分段消耗明细</view>
+        <view class="gc-table">
+          <view class="gc-tr gc-th">
+            <text class="gc-td gc-c1">等级段</text>
+            <text class="gc-td gc-c2">每级（片）</text>
+            <text class="gc-td gc-c3">升几级</text>
+            <text class="gc-td gc-c4">需用</text>
+            <text class="gc-td gc-c5">需补</text>
+          </view>
+          <view wx:for="{{puppetRows}}" wx:key="key" class="gc-tr">
+            <text class="gc-td gc-c1">{{item.from}} → {{item.to}}</text>
+            <text class="gc-td gc-c2">{{item.piecesText}}</text>
+            <text class="gc-td gc-c3">{{item.levelsText}}</text>
+            <text class="gc-td gc-c4">{{item.requiredText}}</text>
+            <text class="gc-td gc-c5">{{item.purchaseText}}</text>
+          </view>
+        </view>
+        <view class="small gc-note">需补 = 本段所需 − 前面各段扣减后剩余的持有碎片；每级消耗可在上方“分段消耗”中修改。</view>
+      </view>
+    </block>
+
+    <!-- 物质合成成本 -->
+    <block wx:elif="{{tab === 'plan'}}">
+      <view wx:if="{{planError}}" class="card pad gc-error" role="alert">
+        <text class="bold">输入有误：</text><text>{{planError}}</text>
+      </view>
+
+      <block wx:else>
+        <view wx:if="{{planMetrics.length}}" class="card pad gc-result">
+          <view class="row between">
+            <text class="heading">估算结果</text>
+            <text class="tag teal">{{planTag}}</text>
+          </view>
+          <view class="gc-metrics">
+            <view wx:for="{{planMetrics}}" wx:key="key" class="gc-metric">
+              <view class="gc-metric-label">{{item.label}}</view>
+              <view class="gc-metric-value {{item.strong ? 'gc-strong' : ''}}">{{item.value}}</view>
+            </view>
+          </view>
+          <view wx:if="{{planNote}}" class="small gc-note">{{planNote}}</view>
+          <view wx:if="{{planWarn}}" class="small gc-warn">{{planWarn}}</view>
+        </view>
+
+        <view wx:if="{{planMissing}}" class="card pad gc-error gc-missing" role="alert">
+          {{planMissing}}
+        </view>
+
+        <view wx:if="{{planBestLabel}}" class="card pad gc-best">
+          <view class="small">推荐参考</view>
+          <view class="bold">{{planBestLabel}}</view>
+          <view class="gc-best-value">{{planBestValue}}</view>
+        </view>
+
+        <view
+          wx:for="{{planSections}}"
+          wx:for-item="section"
+          wx:key="key"
+          class="card pad gc-card"
+        >
+          <view class="heading">{{section.title}}</view>
+
+          <picker
+            wx:for="{{section.selects}}"
+            wx:for-item="field"
+            wx:key="key"
+            mode="selector"
+            range="{{field.options}}"
+            value="{{field.index}}"
+            data-key="{{field.key}}"
+            bindchange="onPlanSelect"
+          >
+            <view class="gc-picker row between">
+              <text class="gc-picker-label">{{field.label}}</text>
+              <text class="tag gc-picker-value">{{field.valueLabel}} ▾</text>
+            </view>
+          </picker>
+
+          <view wx:for="{{section.fields}}" wx:for-item="field" wx:key="key" class="gc-field">
+            <view class="gc-label">{{field.label}}</view>
+            <input
+              class="gc-input"
+              type="{{field.type}}"
+              value="{{field.value}}"
+              data-key="{{field.key}}"
+              bindinput="onPlanInput"
+              placeholder="请输入数字"
+            />
+          </view>
+
+          <view wx:if="{{section.note}}" class="small gc-note">{{section.note}}</view>
+        </view>
+
+        <view wx:if="{{planRoutes.length}}" class="card pad gc-card">
+          <view class="row between">
+            <text class="heading">路线比较</text>
+            <text class="small">点选切换当前路线</text>
+          </view>
+          <view
+            wx:for="{{planRoutes}}"
+            wx:key="key"
+            class="gc-route {{item.active ? 'gc-route-active' : ''}}"
+            data-code="{{item.code}}"
+            data-source="{{item.source}}"
+            bindtap="selectRoute"
+            role="button"
+          >
+            <view class="row between">
+              <text class="bold">{{item.title}}</text>
+              <text wx:if="{{item.active}}" class="tag teal">当前</text>
+            </view>
+            <view class="small">尝试 {{item.triesText}} 次 · 因子 {{item.factorsText}} · 手续费 {{item.operationsText}}</view>
+            <view class="small">折算缺口 {{item.cashText}} · 备齐 {{item.weeksText}}</view>
+          </view>
+          <view class="small gc-note">仅比较表内方案，试算次数不同会影响排序。折算缺口含无法购买的因子和绑定手续费的参考价值，实际普通苏勒支出见下方明细。</view>
+        </view>
+
+        <view wx:if="{{planPaid.length}}" class="card pad gc-card">
+          <view class="heading">支出明细</view>
+          <view wx:for="{{planPaid}}" wx:key="key" class="row between gc-kv">
+            <text class="gc-kv-label">{{item.label}}</text>
+            <text class="gc-kv-value {{item.total ? 'bold teal' : ''}}">{{item.value}}</text>
+          </view>
+          <view class="gc-ledger">
+            <view wx:for="{{planLedger}}" wx:key="key" class="gc-ledger-item">
+              <view class="gc-metric-label">{{item.label}}</view>
+              <view class="gc-ledger-value">{{item.value}}</view>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{planSteps.length}}" class="card pad gc-card">
+          <view class="heading">逐档用料和聚合次数</view>
+          <view wx:for="{{planSteps}}" wx:key="key" class="gc-step">
+            <view class="bold">{{item.title}}</view>
+            <view class="small">{{item.line1}}</view>
+            <view class="small">{{item.line2}}</view>
+          </view>
+          <view class="small gc-note">先算各档期望量，同向材料按档汇总后向上取整，因子合计后向上取整。手续费按整份因子预算计。制料过程中提前出货或推进异变保底的收益未抵扣。</view>
+        </view>
+
+        <view class="card pad gc-card">
+          <view class="heading">概率、费用和计算依据</view>
+          <view class="gc-table">
+            <view class="gc-tr gc-th">
+              <text class="gc-td gc-u1">升条配方</text>
+              <text class="gc-td gc-u2">含保底概率</text>
+              <text class="gc-td gc-u3">保底次数</text>
+              <text class="gc-td gc-u4">每次因子</text>
+            </view>
+            <view wx:for="{{planUpgrades}}" wx:key="key" class="gc-tr">
+              <text class="gc-td gc-u1">{{item.title}}</text>
+              <text class="gc-td gc-u2">{{item.percent}}</text>
+              <text class="gc-td gc-u3">{{item.cap}}</text>
+              <text class="gc-td gc-u4">{{item.factors}}</text>
+            </view>
+          </view>
+          <view class="small gc-note">4 + 4 出愚者按 1.12% 和 105 次，3 + 3 出稀有按 1.95% 和 73 次；其他配方按自填次数。攻击与防御各自记录，升条和异变分开。</view>
+          <view class="small gc-note">平均尝试次数为 1 ÷ 含保底概率。每升一件需一件底材，再按尝试次数补料。制料按均值时，即使目标选了保底，整笔预算也可能不够。</view>
+        </view>
+      </block>
+    </block>
+
+    <view class="gc-actions">
+      <view class="gc-reset" bindtap="onReset" role="button">恢复默认</view>
+    </view>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
+</view>

@@ -1,0 +1,120 @@
+@import "../../styles/prototype.wxss";
+
+.pressed {
+  opacity: 0.7;
+}
+
+.listHead {
+  padding: 4rpx 4rpx 0;
+  margin-bottom: 16rpx;
+}
+
+.listCount {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.errorCard {
+  padding-top: 32rpx;
+  padding-bottom: 32rpx;
+}
+
+.errorTitle {
+  color: var(--ink);
+}
+
+.errorText {
+  margin-top: 10rpx;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.retryBtn {
+  margin-top: 24rpx;
+}
+
+.battleCard {
+  margin-bottom: 18rpx;
+  padding: 26rpx 28rpx;
+}
+
+.battleHead {
+  align-items: flex-start;
+  gap: 16rpx;
+}
+
+.battleName {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 31rpx;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.resultTag {
+  flex-shrink: 0;
+  margin-top: 2rpx;
+}
+
+.tone-win {
+  background: var(--spot);
+  color: var(--teal);
+}
+
+.tone-loss {
+  background: var(--alt);
+  color: var(--danger);
+}
+
+.tone-draw {
+  background: var(--tint);
+  color: var(--hot);
+}
+
+.tone-unknown {
+  background: var(--alt);
+  color: var(--sub);
+}
+
+.battleMeta {
+  margin-top: 18rpx;
+  padding-top: 14rpx;
+  border-top: 1px solid var(--line);
+}
+
+.metaItem {
+  display: flex;
+  align-items: flex-start;
+  padding: 5rpx 0;
+}
+
+.metaLabel {
+  flex-shrink: 0;
+  width: 84rpx;
+  color: var(--sub);
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.metaValue {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 25rpx;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.battleNote {
+  margin-top: 14rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 16rpx;
+  background: var(--alt);
+  color: var(--sub);
+  font-size: 24rpx;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
