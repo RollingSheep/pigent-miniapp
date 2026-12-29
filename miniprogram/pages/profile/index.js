@@ -13,26 +13,6 @@ const ENTRIES = [
   { id: 'allies', title: '盟友名录', icon: '/assets/Handshake-lilac.png', color: 'lav', url: '/pages/allies/index' },
 ];
 
-const REGULAR_LABELS = {
-  'yes,yes': '两场都来',
-  'yes,no': '只周三',
-  'no,yes': '只周五',
-  'no,no': '两场请假',
-  'pending,pending': '暂不确定',
-};
-
-function regularSummaryText(huntView) {
-  if (!huntView || !huntView.sessions.length) return '';
-  if (!huntView.ownExists) return '未关联成员';
-  const sessions = huntView.sessions;
-  const fallback = sessions.map((item) => item.weekday + ' ' + item.ownRegularLabel).join(' / ');
-  if (sessions.length !== 2) return fallback;
-  const wed = sessions.find((item) => item.weekday === '周三');
-  const fri = sessions.find((item) => item.weekday === '周五');
-  if (!wed || !fri) return fallback;
-  return REGULAR_LABELS[String(wed.ownRegular) + ',' + String(fri.ownRegular)] || fallback;
-}
-
 Page({
   data: {
     theme: '',
@@ -47,7 +27,6 @@ Page({
     powerText: '—',
     rankLabel: '',
     rankAllowed: false,
-    regularSummary: '',
     commonEntries: [],
   },
 
@@ -102,7 +81,6 @@ Page({
     let sections = [];
     let profile = null;
     let rank = null;
-    let hunt = null;
     api.getProfile()
       .then((data) => {
         profile = data;
@@ -111,14 +89,10 @@ Page({
       .then((list) => {
         sections = Array.isArray(list) ? list : [];
         const ids = sections.map((item) => item.id);
-        return Promise.all([
-          ids.indexOf('rank') >= 0 ? api.getDataSection('rank').catch(() => null) : null,
-          ids.indexOf('hunt') >= 0 ? api.getDataSection('hunt').catch(() => null) : null,
-        ]);
+        return ids.indexOf('rank') >= 0 ? api.getDataSection('rank').catch(() => null) : null;
       })
-      .then((results) => {
-        rank = results[0];
-        hunt = results[1];
+      .then((result) => {
+        rank = result;
         const member = profile && profile.member ? profile.member : null;
         const memberView = member
           ? dataView.membersView({ rows: [member], ownId: member.id }).rows[0]
@@ -127,8 +101,6 @@ Page({
         const sectionIds = sections.map((item) => item.id);
         const allowed = pageIds.concat(sectionIds);
         const rankView = rank ? dataView.rankView(rank) : null;
-        const huntView = hunt ? dataView.huntView(hunt) : null;
-        const regularSummary = regularSummaryText(huntView);
         let rankLabel = '';
         if (rankView && rankView.summary && rankView.summary.ownRank) {
           const ownRow = rankView.rows.find((row) => row.isMe);
@@ -143,7 +115,6 @@ Page({
           powerText: memberView ? memberView.powerText : '—',
           rankAllowed: sectionIds.indexOf('rank') >= 0,
           rankLabel,
-          regularSummary,
           commonEntries: ENTRIES.filter((item) => allowed.indexOf(item.id) >= 0),
         });
       })
@@ -164,10 +135,6 @@ Page({
       return;
     }
     this.loadData();
-  },
-
-  openRegular() {
-    wx.reLaunch({ url: '/pages/home/index?openRoutine=1' });
   },
 
   goRank() {

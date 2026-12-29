@@ -20,133 +20,57 @@
     </view>
 
     <view class="row between sectionTitle">
-      <view class="heading">本周怪物讨伐</view>
-      <view
-        class="row action"
-        bindtap="openReply"
-        data-mode="regular"
-        hover-class="primary-pressed"
-        role="button"
-        aria-label="常规安排"
-      >
-        <image class="sm" src="{{theme === 'dark' ? '/assets/Settings2-snow.png' : '/assets/Settings2-gray.png'}}" mode="aspectFit" />
-        <text>常规安排</text>
-      </view>
+      <view class="heading">下一个活动日</view>
+      <view wx:if="{{scheduleDateLabel}}" class="scheduleDate">{{scheduleDateLabel}}</view>
     </view>
 
-    <view wx:if="{{huntSessions.length}}" class="card event">
+    <view wx:if="{{loading}}" class="card event">
+      <view class="empty">正在读取活动日程…</view>
+    </view>
+    <view wx:elif="{{error}}" class="card event">
+      <view class="empty">活动日程读取失败</view>
+    </view>
+    <view wx:elif="{{!scheduleDate || !scheduleActivities.length}}" class="card event">
+      <view class="empty">暂无活动安排</view>
+    </view>
+    <view wx:else class="card event scheduleCard">
       <view
-        wx:for="{{huntSessions}}"
-        wx:key="index"
-        class="between row eventRow {{index === 0 ? 'border' : ''}}"
-        data-date="{{item.date}}"
-        data-slot="{{item.index}}"
-        bindtap="goAudit"
+        wx:for="{{scheduleActivities}}"
+        wx:key="id"
+        class="between row scheduleRow {{index < scheduleActivities.length - 1 ? 'border' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="goActivities"
         hover-class="eventRow-pressed"
         role="button"
-        aria-label="查看{{item.weekday}}出勤"
+        aria-label="查看{{item.activity}}报名签到"
       >
-        <view class="cal {{index === 1 ? 'friday' : ''}}">
-          <text class="week">{{item.weekday}}</text>
-          <text class="day">{{item.dateShort}}</text>
-        </view>
         <view class="flex">
           <view class="row eventName">
-            <text>{{item.title}}</text>
-            <text wx:if="{{item.difficulty}}" class="difficulty">{{item.difficulty}}</text>
+            <text>{{item.activity}}</text>
           </view>
           <view class="row time">
             <image class="tiny" src="{{theme === 'dark' ? '/assets/Clock3-snow.png' : '/assets/Clock3-gray.png'}}" mode="aspectFit" />
             <text>{{item.timeLabel}}</text>
           </view>
         </view>
-        <view class="row tag {{item.replyTone}}">
-          <view class="dot"></view>
-          <text>{{item.replyStatusLabel}}</text>
+        <view class="scheduleTags">
+          <view class="row tag {{item.tone}}">
+            <view class="dot"></view>
+            <text>{{item.label}}</text>
+          </view>
+          <view wx:if="{{item.hint}}" class="row tag scheduleHint {{item.hintTone}}">{{item.hint}}</view>
         </view>
       </view>
-    </view>
-    <view wx:elif="{{loading}}" class="card event">
-      <view class="empty">正在读取本周安排…</view>
-    </view>
-    <view wx:else class="card event">
-      <view class="empty">本周暂无讨伐安排</view>
     </view>
 
     <view wx:if="{{error}}" class="card pad mt">
-      <view class="center action" bindtap="onRetry" hover-class="primary-pressed">首页加载失败，点击重试：{{error}}</view>
-    </view>
-
-    <view wx:if="{{hasWeeklyReply}}" class="receipt row between">
-      <view class="flex">
-        <view class="row bold">
-          <image class="sm" src="{{theme === 'dark' ? '/assets/CircleCheckBig-soft.png' : '/assets/CircleCheckBig-mint.png'}}" mode="aspectFit" />
-          <text>{{huntReceipt}}</text>
-        </view>
-        <view class="small">已保存，下周仍按常规安排</view>
-      </view>
-      <view class="change" bindtap="openWeekReply" hover-class="primary-pressed" role="button" aria-label="修改回复">
-        <text>修改回复</text>
+      <view class="small">首页加载失败：{{error}}</view>
+      <view class="outline row center retryBtn" bindtap="onRetry" hover-class="primary-pressed" role="button" aria-label="重试">
+        <text>重试</text>
       </view>
     </view>
 
-    <view wx:elif="{{huntExpected}}" class="receipt expected row between">
-      <view class="flex">
-        <view class="row bold">
-          <image class="sm" src="{{theme === 'dark' ? '/assets/CalendarDays-blue.png' : '/assets/CalendarDays-mint.png'}}" mode="aspectFit" />
-          <text>{{huntExpected}}</text>
-        </view>
-        <view class="small">本周尚未单独回复，以上为常规安排预计</view>
-      </view>
-    </view>
-
-    <view wx:if="{{!hasWeeklyReply && canReply && !loading && !error}}" class="card inset quickReply">
-      <view class="small">本周还未回复，选择一项后在弹层中确认保存：</view>
-      <view class="row choices quickChoices">
-        <view
-          wx:for="{{quickOptions}}"
-          wx:key="value"
-          class="choice center"
-          data-value="{{item.value}}"
-          bindtap="quickReply"
-          hover-class="primary-pressed"
-          role="button"
-          aria-label="{{item.label}}"
-        >
-          <text>{{item.label}}</text>
-        </view>
-      </view>
-    </view>
-
-    <view
-      wx:if="{{!loading && !error}}"
-      class="primary row center mt"
-      bindtap="goTeam"
-      hover-class="primary-pressed"
-      role="button"
-      aria-label="查看我的队伍"
-    >
-      <text>查看我的队伍</text>
-      <image class="sm" src="/assets/ArrowRight-ink.png" mode="aspectFit" />
-    </view>
-
-    <view wx:if="{{!loading && !error}}" class="mt">
-      <view
-        class="primary row center {{canReply ? '' : 'disabled'}}"
-        bindtap="openReply"
-        data-mode="week"
-        hover-class="primary-pressed"
-        role="button"
-        aria-label="回复本周"
-        aria-disabled="{{!canReply}}"
-      >
-        <image class="sm" src="/assets/Swords-ink.png" mode="aspectFit" />
-        <text>回复本周</text>
-      </view>
-      <view wx:if="{{!canReply}}" class="replyTip">本周讨伐不足两场，暂无法回复</view>
-    </view>
-
-    <view wx:if="{{hasActivities}}" class="primary row center mt" bindtap="goActivities" hover-class="primary-pressed">
+    <view wx:if="{{hasActivities}}" class="primary row center mt" bindtap="goActivities" hover-class="primary-pressed" role="button" aria-label="活动报名 / 签到">
       <text>活动报名 / 签到</text>
       <image class="sm" src="/assets/ArrowRight-ink.png" mode="aspectFit" />
     </view>
@@ -155,7 +79,7 @@
       <view class="heading">俱乐部事务</view>
     </view>
 
-    <view wx:if="{{shortcuts.length}}" class="shortcuts card row">
+    <view class="shortcuts card row">
       <view
         wx:for="{{shortcuts}}"
         wx:key="id"
@@ -172,61 +96,9 @@
         <text>{{item.title}}</text>
       </view>
     </view>
-    <view wx:elif="{{loading}}" class="card inset">
-      <view class="empty">正在读取俱乐部数据…</view>
-    </view>
-    <view wx:else class="card inset">
-      <view class="empty">暂无可用查询</view>
-    </view>
 
     <text class="caption">数据来自 Web 管理端 · 实时同步</text>
   </view>
 
   <bottom-nav current="home" tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
-
-  <view wx:if="{{showReply}}" class="cover" bindtap="closeReply" catchtouchmove="noop"></view>
-  <view wx:if="{{showReply}}" class="sheet replySheet">
-    <view class="grip"></view>
-    <view class="row between sheetHead">
-      <view class="flex">
-        <view class="strong">{{replyTitle}}</view>
-        <view class="small replySub">{{replySubtitle}}</view>
-      </view>
-      <view class="close center" bindtap="closeReply" hover-class="primary-pressed" role="button" aria-label="关闭">
-        <image class="icon" src="{{theme === 'dark' ? '/assets/X-snow.png' : '/assets/X-gray.png'}}" mode="aspectFit" />
-      </view>
-    </view>
-
-    <view class="choices replyChoices">
-      <view
-        wx:for="{{replyOptions}}"
-        wx:key="value"
-        class="choice center {{replyOption === item.value ? 'chosen' : ''}}"
-        data-value="{{item.value}}"
-        bindtap="chooseReply"
-        hover-class="primary-pressed"
-        role="button"
-        aria-label="{{item.label}}"
-      >
-        <text>{{item.label}}</text>
-      </view>
-    </view>
-
-    <view wx:if="{{replyMode === 'regular' && regularSummary}}" class="note small">当前常规：{{regularSummary}}</view>
-    <view wx:if="{{replyMode === 'week'}}" class="note small">本周回复仅对本周生效；已截止的场次无法修改，请以提交结果为准。</view>
-
-    <view class="row replyActions">
-      <view class="outline flex center" bindtap="closeReply" hover-class="primary-pressed" role="button">取消</view>
-      <view
-        class="primary row center flex {{replySaving ? 'saving' : ''}}"
-        bindtap="submitReply"
-        hover-class="primary-pressed"
-        role="button"
-        aria-label="保存回复"
-        aria-disabled="{{replySaving}}"
-      >
-        <text>{{replySaving ? '保存中…' : replySaveLabel}}</text>
-      </view>
-    </view>
-  </view>
 </view>

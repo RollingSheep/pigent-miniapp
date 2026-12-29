@@ -27,11 +27,6 @@
         <text class="flex bold">我的竞技评分</text>
         <text class="sub">暂无竞技排名</text>
       </view>
-      <view class="listRow row" bindtap="openRegular" hover-class="profile-row-pressed" role="button">
-        <text class="flex bold">每周常规安排</text>
-        <text class="sub">{{regularSummary || '未设置'}}</text>
-        <image class="sm" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
-      </view>
       <view
         class="listRow row"
         bindtap="toggleTheme"

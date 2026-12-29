@@ -7,71 +7,46 @@
   opacity: 0.78;
 }
 
-.receipt {
-  margin-top: 18rpx;
-}
-
-.receipt .change {
-  flex-shrink: 0;
-  margin-left: 16rpx;
-}
-
-.expected {
-  background: var(--alt);
-  color: var(--ink);
-}
-
-.quickReply {
-  margin-top: 18rpx;
-  padding: 20rpx 27rpx;
-}
-
-.quickChoices {
-  flex-wrap: wrap;
-}
-
-.quickChoices .choice {
-  flex: 0 0 calc(50% - 6rpx);
-  min-height: 72rpx;
-  padding: 0 12rpx;
-}
-
 .shortcuts {
   padding-top: 24rpx;
   padding-bottom: 24rpx;
 }
 
-.disabled {
-  opacity: 0.45;
+.scheduleDate {
+  margin-left: 16rpx;
+  color: var(--sub);
+  font-size: 25rpx;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.replyTip {
-  margin-top: 14rpx;
-  color: var(--hot);
-  font-size: 23rpx;
-  text-align: center;
+.scheduleCard {
+  padding-top: 6rpx;
 }
 
-.replySub {
-  margin-top: 4rpx;
+.scheduleRow {
+  min-height: 124rpx;
+  padding: 22rpx 0;
+  gap: 16rpx;
 }
 
-.replyChoices {
+.scheduleTags {
   display: flex;
   flex-direction: column;
-  gap: 12rpx;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 8rpx;
+  margin-left: 16rpx;
 }
 
-.replyChoices .choice.chosen {
-  background: var(--spot);
-  color: var(--teal);
+.scheduleHint {
+  padding: 5rpx 10rpx;
+  border-radius: 12rpx;
+  font-size: 21rpx;
+  font-weight: 500;
 }
 
-.replyActions {
-  gap: 16rpx;
-  margin-top: 26rpx;
-}
-
-.saving {
-  opacity: 0.6;
+.retryBtn {
+  margin-top: 18rpx;
+  min-height: 78rpx;
 }

@@ -514,6 +514,33 @@ function getActivities() {
   });
 }
 
+/**
+ * 首页“下一个活动日”：管理端配置日程中最早一个 >= 今天且有活动的日期，
+ * 返回该日全部场次（由后端按开始时间排序，前端按 id 去重后原样展示）。
+ */
+function getSchedule() {
+  if (isMockMode()) {
+    return Promise.resolve({ today: format.todayText(), date: null, activities: [] });
+  }
+  return request('/api/miniapp/data/schedule').then((data) => {
+    const payload = data || {};
+    const seen = {};
+    const activities = [];
+    (Array.isArray(payload.activities) ? payload.activities : []).forEach((row) => {
+      if (!row) return;
+      const item = normalizeActivity(row);
+      if (!item.id || seen[item.id]) return;
+      seen[item.id] = true;
+      activities.push(item);
+    });
+    return {
+      today: String(payload.today || ''),
+      date: payload.date ? String(payload.date) : null,
+      activities
+    };
+  });
+}
+
 function getDataSections() {
   if (isMockMode()) return Promise.resolve([]);
   return request('/api/miniapp/data').then((data) =>
@@ -613,6 +640,7 @@ module.exports = {
   getAnnouncement,
   getResults,
   getActivities,
+  getSchedule,
   getDataSections,
   getDataSection,
   getProfile,
