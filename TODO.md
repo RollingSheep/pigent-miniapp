@@ -11,9 +11,13 @@
 - [x] 活动、公告、名单菜单按权限显示。
 - [x] Web 账号管理查看小程序绑定状态，管理员可解绑微信。
 - [x] GitHub Secrets 添加 `WX_APPID`、`WX_APP_SECRET`。
-- [ ] 主项目发布并确认流水线把 AppSecret 写入 `/opt/pigent/.env.wechat`。
-- [ ] 生产验证 `/api/miniapp/wx-login` 不再返回 `WX_NOT_CONFIGURED`。
+- [x] 主项目发布并确认流水线把 AppSecret 写入 `/opt/pigent/.env.wechat`。
+- [x] 生产验证 `/api/miniapp/wx-login` 不再返回 `WX_NOT_CONFIGURED`；错误的 code 返回 401 `WX_CODE_INVALID`，说明 AppID/AppSecret 已被微信接受。
+- [x] 微信开发者工具模拟器真实 `wx.login` 成功，首次进入显示“绑定俱乐部账号”页。
+- [x] 用户已修正 `WX_APPID`；误填非 AppID 格式时服务端会回退到正式 AppID。
+- [ ] 如已按建议重置 AppSecret，确认新的值已更新到 `WX_APP_SECRET` 并再次发布验证；当前发布已验证接口接受现有密钥。
 - [ ] 真机验证：首次绑定 → 退出重进自动登录 → 不同角色菜单 → 活动报名/取消/签到 → 公告/名单。
+- [ ] 用真实成员账号完成一次首次绑定，再退出重进验证无需密码自动登录。
 - [ ] 生产真实账号验证公告 200、名单 200/403；成员菜单默认“活动 + 公告”。
 - [ ] 如果使用体验版，把扫码微信 `呵呵怪` 加进正式小程序“体验成员”。
 - [ ] 准备审核测试账号（包含可报名/签到的测试成员），并在提交审核时提供。

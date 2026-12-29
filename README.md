@@ -34,6 +34,8 @@
 - 一个微信 OpenID 只能绑定一个俱乐部账号。
 - 一个俱乐部账号只能绑定一个微信（按小程序 AppID 隔离）。
 - AppSecret 只在服务端使用，不写进仓库，不返回小程序，也不在日志中记录。
+- `WX_APPID` 必须是 `wx` 开头的 18 位 AppID；误填其他格式时服务端会回退到正式小程序 AppID 并记录一条不含配置值的警告。
+- 微信接口出错时返回安全诊断码（如 `WX_APPID_INVALID`、`WX_SECRET_INVALID`、`WX_IP_NOT_ALLOWED`），不会返回 AppID/AppSecret 原值。
 - 绑定票据由 `SESSION_SECRET` 签名，10 分钟有效；小程序改不动 OpenID。
 - `wx.login` 的 `session_key` 不下发、不落库。
 

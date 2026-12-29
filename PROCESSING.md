@@ -11,13 +11,15 @@
 - [x] Web 账号管理显示小程序绑定状态并支持解绑。
 - [x] 本地小程序测试 12 项通过；主后端 typecheck 通过，纯函数/权限测试 11 项通过。
 - [x] GitHub Secrets 已配置 `WX_APPID`、`WX_APP_SECRET`，流水线会把密钥写入服务器 `.env.wechat`。
-- [ ] 提交并等待主项目 CI（类型检查、全量回归、`miniapp-smoke`、发布）。
-- [ ] 生产确认 AppSecret 注入生效，`/api/miniapp/wx-login` 不再返回 `WX_NOT_CONFIGURED`。
-- [ ] 真机验证 OpenID 首次绑定、后续自动登录和权限菜单。
+- [x] 主项目 CI 通过（类型检查、全量回归、`miniapp-smoke`、发布）。
+- [x] 生产确认 AppSecret 注入生效：错误 code 返回 401 `WX_CODE_INVALID`，不再是 503/502。
+- [x] 微信开发者工具模拟器真实 `wx.login` 成功，停在首次绑定页。
+- [ ] 用真实成员账号在真机完成首次绑定后的后续自动登录、报名/签到和权限菜单验证。
 
 ### 2. 生产环境联调
 - [x] 正式域名 `https://liulanggezi.online` 已写入 `config.js`，HTTPS 可用，健康检查返回 200。
 - [x] 正式 AppID `wx818eecb58f2b3c69` 已通过微信开发者工具 CLI `preview` 构建，产物约 158.6 KB。
+- [x] 模拟器真实 `wx.login` 已验证到“首次使用，绑定俱乐部账号”页面。
 - [ ] 在正式小程序 `wx818eecb58f2b3c69` 后台确认 request 合法域名 `https://liulanggezi.online`。
 - [ ] 用真实 Web 账号验证：有成员档案的普通成员看到“活动 + 公告”，访客只看到公告，staff 看到“活动 + 公告 + 名单”。
 - [ ] 用真实账号验证报名/取消报名/签到会同步到 Web 管理端。
@@ -37,5 +39,5 @@
 - 浏览器预览无法调用 `wx.login`，仍用演示账号模拟“已绑定身份”；正式小程序才使用 OpenID 自动登录。
 - 微信开发者工具：已登录、已打开项目、CLI preview 已成功。
 - 当前项目 AppID 为正式小程序 `wx818eecb58f2b3c69`。
-- 主后端最新已发布提交为 `5aa31ce`；本轮 OpenID/报名签到改动待提交。
-- 本地预览服务后台任务：`pwsh-192017edc6634790`。
+- 主后端最新已发布提交为 `f568df1`；OpenID/报名签到/管理端解绑均已上线。
+- 本地预览服务后台任务：`pwsh-91ce6f2915b04c0f`。
