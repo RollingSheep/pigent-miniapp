@@ -28,6 +28,9 @@
 - [x] 小程序测试 7 项通过；主后端 typecheck 通过，纯函数/权限测试 6 项通过。
 - [x] 管理员双 Tab、普通成员单 Tab、未登录 401、成员访问名单 403 已在浏览器预览实测。
 - [x] 生产环境未登录访问公告/名单/session 均返回 401；确认新鉴权版本已生效。
+- [x] 正式域名 `https://liulanggezi.online` 已接入：HTTPS 可用，健康检查 200，未登录接口 401，错误账号登录 401。
+- [x] `miniprogram/config.js` 已切到生产 `dataSource: 'remote'` 和 `https://liulanggezi.online`。
+- [x] 生产配置下微信开发者工具 CLI `preview` 再次构建成功，产物约 132.9 KB。
 
 ### 本机环境
 - [x] 安装微信开发者工具 2.02.2612010（`C:\Program Files (x86)\Tencent\微信web开发者工具`）。
@@ -39,6 +42,6 @@
 ## 当前完成度
 
 - 本地可运行/可演示：约 **95%**。
-- 达到可提交微信审核：约 **80%**。
+- 达到可提交微信审核：约 **85%**。
 
 剩余项见 `PROCESSING.md` 和 `TODO.md`。

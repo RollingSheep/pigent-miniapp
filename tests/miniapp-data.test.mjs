@@ -4,8 +4,12 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const format = require('../miniprogram/utils/format.js');
+const config = require('../miniprogram/config.js');
 const api = require('../miniprogram/services/api.js');
 const seed = require('../miniprogram/data/seed.js');
+
+// Unit tests exercise the built-in mock feeds; production config is remote.
+config.dataSource = 'mock';
 
 test('format: builds Chinese date badges without relying on local timezone parsing', () => {
   assert.deepEqual(format.badgeDate('2026-12-29T09:30:00+08:00'), {

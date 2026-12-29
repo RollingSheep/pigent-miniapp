@@ -4,8 +4,10 @@
 
 ### 1. 生产环境联调
 - [x] 主后端鉴权版本已发布（`5aa31ce`），生产未登录接口返回 401。
-- [ ] 生产 `200/403` 还需真实俱乐部账号、真实域名；当前没有可用凭据，未做登录成功链路验证。
-- [ ] 将正式 HTTPS 域名写入 `miniprogram/config.js` 的 `apiBase`，并改为 `dataSource: 'remote'`。
+- [x] 正式域名 `https://liulanggezi.online` 已写入 `config.js`，HTTPS 可用，健康检查返回 200。
+- [x] 生产配置下微信开发者工具 CLI preview 构建成功。
+- [ ] 生产 `200/403` 还需真实俱乐部账号；当前没有可用凭据，未做登录成功链路验证。
+- [ ] 在微信公众平台后台把 `https://liulanggezi.online` 加入 request 合法域名（需要管理员扫码）。
 - [ ] 用真实 Web 账号验证：staff 看到两个 Tab，member/viewer 只看到公告。
 - [ ] 确认生产 `raffle` 权限配置符合“成员是否可见名单”的预期。
 
