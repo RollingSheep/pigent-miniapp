@@ -1,8 +1,8 @@
 # TODO
 
 ## 上线前必须完成
-- [ ] 登录微信开发者工具（管理员扫码），在 IDE 中导入 `C:\Users\XRF\Documents\pigent-miniapp`。
-- [ ] 用正式 AppID 替换 `project.config.json` 的 `touristappid`（或确认游客/测试号方案）。
+- [x] 登录微信开发者工具（管理员扫码），在 IDE 中导入 `C:\Users\XRF\Documents\pigent-miniapp`。
+- [ ] 确认 `wx6d218e1527fd0cc7` 是正式 AppID；如果只是测试号，上线前替换。
 - [ ] 将生产 HTTPS 域名填入 `miniprogram/config.js`，切换 `dataSource: 'remote'`。
 - [ ] 用真实账号验证权限：
   - [ ] 超级管理员/管理员/管理：公告 + 名单

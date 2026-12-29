@@ -43,7 +43,7 @@ preview/              浏览器版本地预览（手机外框 + 登录 + 角色�
 scripts/
   preview-server.mjs  本地静态资源 + 带登录/权限的只读 API
 tests/                小程序纯函数与演示账号测试
-project.config.json   微信开发者工具项目配置（当前为 touristappid）
+project.config.json   微信开发者工具项目配置（AppID: wx6d218e1527fd0cc7）
 ```
 
 ## 本地预览（不需要安装微信开发者工具）
@@ -87,9 +87,9 @@ GET  /api/miniapp/demo-accounts      仅本地预览用于列出演示账号
 ## 用微信开发者工具打开
 
 1. 先启动本地服务：`npm run preview`。
-2. 微信开发者工具需要先登录（本机 CLI 目前检测到 `login: false`；打开工具后用微信扫码）。
+2. 微信开发者工具需要先登录（本机已登录并打开过项目；如重新登录，用微信扫码）。
 3. 「导入项目」目录选 `C:\Users\XRF\Documents\pigent-miniapp`。
-4. `project.config.json` 当前 `appid` 是 `touristappid`。没有正式 AppID 时，可在导入界面选择测试号/游客模式；CLI 的 `open` 只认当前账号可识别的测试号或真实 AppID，所以 `touristappid` 直接命令行打开会报 code 10。拿到正式 AppID 后替换它。
+4. `project.config.json` 当前 `appid` 是 `wx6d218e1527fd0cc7`（由微信开发者工具导入时写入，CLI 已用它成功生成预览）。如果它只是测试号，正式上线前替换成正式小程序 AppID。
 5. 默认 `miniprogram/config.js` 为 `dataSource: 'mock'`，不启动本地服务也能看界面。
 6. 联调本地接口时改成：
 
@@ -113,7 +113,7 @@ module.exports = {
 };
 ```
 
-本机已安装微信开发者工具 2.02.2612010，并启用了本地 CLI 服务端口 `55975`。启动工具前要保证进程环境里没有 `ELECTRON_RUN_AS_NODE=1`，否则它会按 Node 进程直接退出。
+本机已安装微信开发者工具 2.02.2612010，已扫码登录、打开本项目，CLI 已成功执行一次预览构建（约 132.9 KB）。本地 CLI 服务端口为 `55975`。启动工具前要保证进程环境里没有 `ELECTRON_RUN_AS_NODE=1`，否则它会按 Node 进程直接退出。
 
 ## 生产接口
 
