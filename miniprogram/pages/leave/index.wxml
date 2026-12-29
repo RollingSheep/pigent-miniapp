@@ -1,0 +1,107 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="请假申请" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view wx:if="{{loading}}" class="card pad">
+      <view class="empty">正在读取请假记录…</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card pad">
+      <view class="center action" bindtap="onRetry" hover-class="pressed">加载失败，点击重试：{{error}}</view>
+    </view>
+
+    <block wx:else>
+      <view class="row between sectionTitle">
+        <view class="heading">提交请假申请</view>
+        <text class="small listCount">{{today}}</text>
+      </view>
+
+      <view class="card pad formCard">
+        <view class="formRow row between">
+          <text class="formLabel">开始日期</text>
+          <picker mode="date" value="{{starts}}" start="{{today}}" bindchange="onStartsChange">
+            <view class="datePick row">
+              <text>{{starts}}</text>
+              <image class="sm dateChevron" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
+            </view>
+          </picker>
+        </view>
+
+        <view class="formRow row between">
+          <text class="formLabel">结束日期</text>
+          <picker mode="date" value="{{ends}}" start="{{starts || today}}" bindchange="onEndsChange">
+            <view class="datePick row">
+              <text>{{ends}}</text>
+              <image class="sm dateChevron" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
+            </view>
+          </picker>
+        </view>
+
+        <view class="formField">
+          <view class="row between">
+            <text class="formLabel">请假原因</text>
+            <text class="small reasonCount">{{reason.length}}/300</text>
+          </view>
+          <textarea
+            class="reasonInput"
+            value="{{reason}}"
+            maxlength="300"
+            placeholder="请填写请假原因（最多 300 字）"
+            placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+            auto-height="{{true}}"
+            bindinput="onReasonInput"
+          ></textarea>
+        </view>
+
+        <view
+          class="center submitBtn {{submitting ? 'disabled' : ''}}"
+          bindtap="submitLeave"
+          hover-class="pressed"
+          role="button"
+          aria-label="提交请假申请"
+        >{{submitting ? '提交中…' : '提交申请'}}</view>
+      </view>
+
+      <view class="row between sectionTitle">
+        <view class="heading">我的请假记录</view>
+        <text class="small listCount">共 {{records.length}} 条</text>
+      </view>
+
+      <view wx:if="{{!records.length}}" class="card pad">
+        <view class="empty">
+          <view>暂无请假记录</view>
+          <view class="small">提交申请后可在这里查看审批进度</view>
+        </view>
+      </view>
+
+      <view
+        wx:for="{{records}}"
+        wx:key="id"
+        class="card leaveCard"
+      >
+        <view class="row between leaveHead">
+          <view class="flex">
+            <text class="leaveDate">{{item.dateRangeText}}</text>
+            <view class="small leaveMeta">提交于 {{item.timeText || '时间未记录'}}</view>
+          </view>
+          <text class="tag {{item.statusTone}}">{{item.statusLabel}}</text>
+        </view>
+        <text class="leaveReason">{{item.reason}}</text>
+        <view wx:if="{{item.cancellable}}" class="leaveActions row">
+          <view
+            class="outline center leaveCancel {{cancellingId === item.id ? 'disabled' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="cancelLeave"
+            hover-class="pressed"
+            role="button"
+            aria-label="撤回请假申请"
+          >{{cancellingId === item.id ? '撤回中…' : '撤回申请'}}</view>
+        </view>
+      </view>
+
+      <text class="caption">请假申请仅本人可见 · 审批结果以管理端为准</text>
+    </block>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
+</view>

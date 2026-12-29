@@ -13,6 +13,9 @@
     "pages/announcements/index",
     "pages/guides/index",
     "pages/guide/index",
+    "pages/notifications/index",
+    "pages/leave/index",
+    "pages/members/index",
     "pages/results/index",
     "pages/announcement/index"
   ],

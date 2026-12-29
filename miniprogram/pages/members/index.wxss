@@ -1,0 +1,39 @@
+@import "../../styles/prototype.wxss";
+
+.pressed {
+  opacity: 0.7;
+}
+
+.listCount {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.memberRow {
+  align-items: center;
+}
+
+.memberMain {
+  min-width: 0;
+}
+
+.memberNameLine {
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.memberName {
+  color: var(--ink);
+  font-size: 29rpx;
+  line-height: 1.45;
+}
+
+.memberMeta {
+  margin-top: 6rpx;
+  color: var(--sub);
+  word-break: break-word;
+}
+
+.memberRow.mine .memberName {
+  color: var(--teal);
+}

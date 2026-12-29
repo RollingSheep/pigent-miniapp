@@ -553,6 +553,109 @@ function getGuide(id) {
   });
 }
 
+function normalizeNotification(row) {
+  const source = row || {};
+  return {
+    id: String(source.id || ''),
+    content: String(source.content || '').replace(/\r\n/g, '\n').trim(),
+    author: String(source.author || '').trim(),
+    createdAt: String(source.createdAt || ''),
+    seen: Boolean(source.seen),
+    personal: Boolean(source.personal)
+  };
+}
+
+function normalizeLeaveRecord(row) {
+  const source = row || {};
+  return {
+    id: String(source.id || ''),
+    starts: String(source.starts || ''),
+    ends: String(source.ends || ''),
+    reason: String(source.reason || '').trim(),
+    status: String(source.status || 'pending'),
+    createdAt: String(source.createdAt || ''),
+    cancellable: Boolean(source.cancellable)
+  };
+}
+
+/**
+ * 本人通知列表：按时间倒序，支持 limit + before 游标分页。
+ * mock 模式返回空列表，不抛出异常，避免未接入时阻塞页面。
+ */
+function getNotifications(options) {
+  if (isMockMode()) {
+    return Promise.resolve({ rows: [], unread: 0, nextCursor: null });
+  }
+  const settings = options || {};
+  const rawLimit = Number(settings.limit);
+  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.floor(rawLimit) : 30;
+  let query = '?limit=' + encodeURIComponent(limit);
+  if (settings.before !== undefined && settings.before !== null && String(settings.before) !== '') {
+    query += '&before=' + encodeURIComponent(String(settings.before));
+  }
+  return request('/api/miniapp/notifications' + query).then((data) => {
+    const payload = data || {};
+    return {
+      rows: (Array.isArray(payload.rows) ? payload.rows : [])
+        .map(normalizeNotification)
+        .filter((row) => row.id),
+      unread: normalizeCount(payload.unread),
+      nextCursor: payload.nextCursor === null || payload.nextCursor === undefined || payload.nextCursor === ''
+        ? null
+        : String(payload.nextCursor)
+    };
+  });
+}
+
+/** 批量标记本人通知已读（幂等）；空 ids 不发请求，避免误标全部。 */
+function markNotificationsRead(ids) {
+  const list = (Array.isArray(ids) ? ids : [])
+    .map((id) => String(id === null || id === undefined ? '' : id))
+    .filter(Boolean);
+  if (isMockMode()) return Promise.resolve({ ok: true, unread: 0 });
+  if (!list.length) return Promise.resolve({ ok: true });
+  return request('/api/miniapp/notifications/read', {
+    method: 'PUT',
+    data: { ids: list }
+  }).then((data) => ({
+    ok: true,
+    unread: normalizeCount(data && data.unread)
+  }));
+}
+
+function getLeaveRecords() {
+  if (isMockMode()) return Promise.reject(new Error('本地 mock 模式暂未接入请假'));
+  return request('/api/miniapp/leave').then((data) => {
+    const payload = data || {};
+    return {
+      today: String(payload.today || ''),
+      rows: (Array.isArray(payload.rows) ? payload.rows : [])
+        .map(normalizeLeaveRecord)
+        .filter((row) => row.id)
+    };
+  });
+}
+
+function createLeave(input) {
+  if (isMockMode()) return Promise.reject(new Error('本地 mock 模式暂未接入请假'));
+  const payload = input || {};
+  return request('/api/miniapp/leave', {
+    method: 'POST',
+    data: {
+      starts: String(payload.starts || ''),
+      ends: String(payload.ends || ''),
+      reason: String(payload.reason || '')
+    }
+  }).then((data) => ({ id: String((data && data.id) || '') }));
+}
+
+function cancelLeave(id) {
+  if (isMockMode()) return Promise.reject(new Error('本地 mock 模式暂未接入请假'));
+  return request('/api/miniapp/leave/' + encodeURIComponent(String(id)), {
+    method: 'DELETE'
+  }).then((data) => ({ ok: !(data && data.ok === false) }));
+}
+
 function getActivities() {
   if (isMockMode()) {
     const account = mockCurrentAccount();
@@ -694,6 +797,13 @@ module.exports = {
   normalizeGuideDetail,
   getGuides,
   getGuide,
+  normalizeNotification,
+  normalizeLeaveRecord,
+  getNotifications,
+  markNotificationsRead,
+  getLeaveRecords,
+  createLeave,
+  cancelLeave,
   getActivities,
   getSchedule,
   getDataSections,

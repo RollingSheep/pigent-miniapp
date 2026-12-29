@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "我的通知",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#eaf1f3",
+  "backgroundTextStyle": "dark"
+}

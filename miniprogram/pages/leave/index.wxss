@@ -1,0 +1,128 @@
+@import "../../styles/prototype.wxss";
+
+.pressed {
+  opacity: 0.7;
+}
+
+.disabled {
+  opacity: 0.5;
+}
+
+.listCount {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.formCard {
+  padding-bottom: 30rpx;
+}
+
+.formRow {
+  min-height: 96rpx;
+  border-bottom: 1px solid var(--line);
+}
+
+.formLabel {
+  color: var(--ink);
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.datePick {
+  gap: 8rpx;
+  min-height: 64rpx;
+  padding: 0 20rpx;
+  border-radius: 16rpx;
+  background: var(--alt);
+  color: var(--teal);
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.dateChevron {
+  opacity: 0.8;
+}
+
+.formField {
+  padding-top: 24rpx;
+}
+
+.reasonCount {
+  margin: 0;
+}
+
+.reasonInput {
+  display: block;
+  width: 100%;
+  min-height: 180rpx;
+  margin-top: 16rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+  color: var(--ink);
+  font-size: 27rpx;
+  line-height: 1.7;
+}
+
+.submitBtn {
+  min-height: 92rpx;
+  margin-top: 28rpx;
+  border-radius: 20rpx;
+  background: var(--peach);
+  color: var(--go);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.leaveCard {
+  margin-bottom: 18rpx;
+  padding: 26rpx 28rpx;
+}
+
+.leaveHead {
+  align-items: flex-start;
+  gap: 14rpx;
+}
+
+.leaveDate {
+  display: block;
+  color: var(--ink);
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.leaveMeta {
+  margin-top: 6rpx;
+}
+
+.leaveReason {
+  display: block;
+  margin-top: 16rpx;
+  color: var(--sub);
+  font-size: 26rpx;
+  line-height: 1.7;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.leaveActions {
+  margin-top: 22rpx;
+}
+
+.leaveCancel {
+  min-height: 72rpx;
+  padding: 0 34rpx;
+  border-radius: 18rpx;
+  font-size: 25rpx;
+}
+
+.tag.danger {
+  background: var(--alt);
+  color: var(--danger);
+}
+
+.tag.off {
+  background: var(--alt);
+  color: var(--sub);
+}

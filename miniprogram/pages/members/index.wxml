@@ -1,0 +1,75 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="成员名录" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view wx:if="{{loading}}" class="card pad">
+      <view class="empty">正在读取成员名录…</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card pad">
+      <view class="center action" bindtap="onRetry" hover-class="pressed">加载失败，点击重试：{{error}}</view>
+    </view>
+
+    <block wx:else>
+      <view class="row between sectionTitle">
+        <view class="heading">成员名录</view>
+        <text class="small listCount">{{filteredRows.length}} / {{total}} 人</text>
+      </view>
+
+      <view class="card search row">
+        <image class="sm" src="{{theme === 'dark' ? '/assets/Search-snow.png' : '/assets/Search-gray.png'}}" mode="aspectFit" />
+        <input
+          class="field flex"
+          value="{{query}}"
+          placeholder="搜索姓名 / 职业 / 标签"
+          placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+          confirm-type="search"
+          bindinput="onQueryInput"
+        />
+        <view wx:if="{{query}}" class="center clear" bindtap="clearQuery" role="button" aria-label="清除搜索">
+          <image class="sm" src="{{theme === 'dark' ? '/assets/X-snow.png' : '/assets/X-gray.png'}}" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view class="mt card inset">
+        <block wx:if="{{filteredRows.length}}">
+          <view
+            wx:for="{{filteredRows}}"
+            wx:key="id"
+            class="row listRow memberRow {{item.isMe ? 'mine' : ''}}"
+          >
+            <view class="tile aqua center">
+              <image class="bigIcon" src="/assets/Users-mint.png" mode="aspectFit" />
+            </view>
+            <view class="flex memberMain">
+              <view class="row memberNameLine">
+                <text class="bold memberName">{{item.name || '未命名成员'}}{{item.isMe ? '（我）' : ''}}</text>
+                <text class="tag ok">{{item.membershipLabel}}</text>
+              </view>
+              <view class="small memberMeta">{{item.path || '未填写职业'}}<text wx:if="{{item.cls}}"> · {{item.cls}}</text></view>
+              <view wx:if="{{item.levelText || item.powerDisplay}}" class="small memberMeta">
+                <text wx:if="{{item.levelText}}">等级 {{item.levelText}}</text>
+                <text wx:if="{{item.levelText && item.powerDisplay}}"> · </text>
+                <text wx:if="{{item.powerDisplay}}">战力 {{item.powerDisplay}}</text>
+              </view>
+            </view>
+          </view>
+        </block>
+        <view wx:else class="empty">
+          <block wx:if="{{rows.length && query}}">
+            <view>没有符合条件的成员</view>
+            <view class="link center" bindtap="clearQuery" hover-class="pressed" role="button">清除搜索</view>
+          </block>
+          <block wx:else>
+            <view>暂无成员</view>
+            <view class="small">成员档案由管理端维护</view>
+          </block>
+        </view>
+      </view>
+
+      <text class="caption">成员名录仅展示在会成员 · 数据以 Web 管理端为准</text>
+    </block>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
+</view>

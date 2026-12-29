@@ -1,0 +1,82 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="我的通知" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view class="card pad summary">
+      <view class="row between">
+        <view class="flex">
+          <view class="strong">未读通知</view>
+          <view class="small summaryCount">{{unread}} 条未读</view>
+        </view>
+        <view
+          wx:if="{{unread > 0}}"
+          class="center markAllBtn {{markingAll ? 'disabled' : ''}}"
+          bindtap="markAllRead"
+          hover-class="pressed"
+          role="button"
+          aria-label="全部标为已读"
+        >{{markingAll ? '处理中…' : '全部已读'}}</view>
+      </view>
+    </view>
+
+    <view class="row between sectionTitle">
+      <view class="heading">通知列表</view>
+      <text class="small listCount">共 {{notifications.length}} 条</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="card pad">
+      <view class="empty">正在读取通知…</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card pad">
+      <view class="center action" bindtap="onRetry" hover-class="pressed">加载失败，点击重试：{{error}}</view>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{!notifications.length}}" class="card pad">
+        <view class="empty">
+          <view>暂无通知</view>
+          <view class="small">有新的个人通知或公告时会显示在这里</view>
+        </view>
+      </view>
+
+      <view
+        wx:for="{{notifications}}"
+        wx:key="id"
+        class="card noticeCard {{item.unread ? 'noticeUnread' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onNotificationTap"
+        hover-class="pressed"
+        role="button"
+        aria-label="通知：{{item.content}}"
+      >
+        <view class="row noticeTop">
+          <view wx:if="{{item.unread}}" class="unreadDot"></view>
+          <view class="flex">
+            <view wx:if="{{item.unread || item.personal}}" class="row noticeTags">
+              <text wx:if="{{item.unread}}" class="tag plan">未读</text>
+              <text wx:if="{{item.personal}}" class="tag ok">个人通知</text>
+            </view>
+            <text class="noticeContent">{{item.content}}</text>
+            <view class="row between noticeMeta">
+              <text class="small noticeAuthor">{{item.author || '系统通知'}}</text>
+              <text class="small noticeTime">{{item.timeText}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view
+        wx:if="{{nextCursor}}"
+        class="outline center mt {{loadingMore ? 'disabled' : ''}}"
+        bindtap="loadMore"
+        hover-class="pressed"
+        role="button"
+      >{{loadingMore ? '加载中…' : '加载更多'}}</view>
+    </block>
+
+    <text class="caption">仅显示本人可见的通知 · 未读通知点击后自动标为已读</text>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
+</view>

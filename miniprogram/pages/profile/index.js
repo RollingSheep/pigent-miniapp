@@ -6,7 +6,10 @@ const themeUtil = require('../../utils/theme.js');
 const ENTRIES = [
   { id: 'activities', title: '活动报名 / 签到', icon: '/assets/CalendarDays-blue.png', color: 'ice', url: '/pages/activities/index' },
   { id: 'announcements', title: '俱乐部公告', icon: '/assets/Bell-mint.png', color: 'aqua', url: '/pages/announcements/index' },
+  { id: 'notifications', title: '我的通知', icon: '/assets/Bell-orange.png', color: 'peach', url: '/pages/notifications/index' },
+  { id: 'leave', title: '请假申请', icon: '/assets/CalendarDays-blue.png', color: 'ice', url: '/pages/leave/index' },
   { id: 'results', title: '活动结果名单', icon: '/assets/Trophy-orange.png', color: 'peach', url: '/pages/results/index' },
+  { id: 'members', title: '成员名录', icon: '/assets/Users-mint.png', color: 'aqua', url: '/pages/members/index' },
   { id: 'auction', title: '拍卖排期', icon: '/assets/Gavel-orange.png', color: 'peach', url: '/pages/auction/index' },
   { id: 'rank', title: '竞技榜单', icon: '/assets/Trophy-mint.png', color: 'aqua', url: '/pages/rank/index' },
   { id: 'audit', title: '出勤核对', icon: '/assets/ClipboardCheck-blue.png', color: 'ice', url: '/pages/audit/index' },
