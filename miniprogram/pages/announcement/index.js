@@ -10,10 +10,22 @@ Page({
 
   onLoad(options) {
     this.announcementId = String((options && options.id) || '');
-    this.loadAnnouncement();
+    this.init();
+  },
+
+  init() {
+    api.requirePage('announcements').then((session) => {
+      if (!session) return;
+      this.session = session;
+      this.loadAnnouncement();
+    });
   },
 
   onRetry() {
+    if (!this.session) {
+      this.init();
+      return;
+    }
     this.loadAnnouncement();
   },
 

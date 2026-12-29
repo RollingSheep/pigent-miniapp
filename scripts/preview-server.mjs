@@ -2,6 +2,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,6 +15,7 @@ const PREVIEW_DIR = path.join(ROOT, 'preview');
 const MINIPROGRAM_DIR = path.join(ROOT, 'miniprogram');
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT || 4173);
+const sessions = new Map();
 
 const MIME = {
   '.css': 'text/css; charset=utf-8',
@@ -54,13 +56,70 @@ function results() {
   }));
 }
 
-function json(res, status, payload) {
-  res.writeHead(status, {
+function publicUser(account) {
+  return {
+    id: 'demo-' + account.username,
+    username: account.username,
+    displayName: account.displayName,
+    role: account.role,
+    guildId: 1,
+    memberId: null
+  };
+}
+
+function authAccount(request) {
+  const header = String(request.headers.authorization || '');
+  const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+  return match ? sessions.get(match[1]) : null;
+}
+
+function apiHeaders() {
+  return {
     'content-type': 'application/json; charset=utf-8',
     'cache-control': 'no-store',
-    'access-control-allow-origin': '*'
-  });
+    'access-control-allow-origin': '*',
+    'access-control-allow-headers': 'content-type, authorization',
+    'access-control-allow-methods': 'GET, POST, OPTIONS'
+  };
+}
+
+function json(res, status, payload) {
+  res.writeHead(status, apiHeaders());
   res.end(JSON.stringify(payload));
+}
+
+function requireAuth(res, request) {
+  const account = authAccount(request);
+  if (!account) json(res, 401, { error: '请先登录' });
+  return account;
+}
+
+function requirePage(res, request, page) {
+  const account = requireAuth(res, request);
+  if (!account) return null;
+  if (!account.pages.includes(page)) {
+    json(res, 403, {
+      error: page === 'results' ? '当前账号没有名单查看权限' : '当前账号没有公告查看权限'
+    });
+    return null;
+  }
+  return account;
+}
+
+async function readJson(request) {
+  let size = 0;
+  const chunks = [];
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > 16 * 1024) throw new Error('request body too large');
+    chunks.push(chunk);
+  }
+  if (!size) return {};
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch (error) {
+    return {};
+  }
 }
 
 async function serveFile(res, filePath) {
@@ -98,19 +157,82 @@ const server = createServer(async (req, res) => {
   try {
     const requestUrl = new URL(req.url || '/', `http://${req.headers.host || `${HOST}:${PORT}`}`);
     const pathname = decodeURIComponent(requestUrl.pathname);
+    const method = req.method || 'GET';
+
+    if (method === 'OPTIONS') {
+      res.writeHead(204, apiHeaders());
+      res.end();
+      return;
+    }
 
     if (pathname === '/api/health') {
       json(res, 200, { ok: true, mode: 'local-preview' });
       return;
     }
 
-    if (pathname === '/api/miniapp/announcements') {
+    if (pathname === '/api/miniapp/demo-accounts' && method === 'GET') {
+      json(res, 200, {
+        rows: (seed.demoAccounts || []).map((account) => ({
+          username: account.username,
+          password: account.password,
+          displayName: account.displayName,
+          role: account.role,
+          pages: account.pages,
+          hint: account.hint
+        }))
+      });
+      return;
+    }
+
+    if (pathname === '/api/miniapp/login' && method === 'POST') {
+      const body = await readJson(req);
+      const username = String(body.username || '').trim();
+      const password = String(body.password || '');
+      const account = (seed.demoAccounts || []).find((item) =>
+        item.username === username && item.password === password
+      );
+      if (!account) {
+        json(res, 401, { error: '账号或密码不正确' });
+        return;
+      }
+      const token = randomUUID();
+      sessions.set(token, account);
+      json(res, 200, {
+        ok: true,
+        token,
+        expiresAt: '',
+        user: publicUser(account),
+        pages: account.pages
+      });
+      return;
+    }
+
+    if (pathname === '/api/miniapp/session' && method === 'GET') {
+      const account = requireAuth(res, req);
+      if (!account) return;
+      json(res, 200, { user: publicUser(account), pages: account.pages });
+      return;
+    }
+
+    if (pathname === '/api/miniapp/logout' && method === 'POST') {
+      const header = String(req.headers.authorization || '');
+      const match = /^Bearer\s+(.+)$/i.exec(header.trim());
+      if (match) sessions.delete(match[1]);
+      json(res, 200, { ok: true });
+      return;
+    }
+
+    if (pathname === '/api/miniapp/announcements' && method === 'GET') {
+      const account = requirePage(res, req, 'announcements');
+      if (!account) return;
       json(res, 200, { rows: announcements() });
       return;
     }
 
     const detailMatch = /^\/api\/miniapp\/announcements\/([^/]+)$/.exec(pathname);
-    if (detailMatch) {
+    if (detailMatch && method === 'GET') {
+      const account = requirePage(res, req, 'announcements');
+      if (!account) return;
       const row = announcements().find((item) => item.id === detailMatch[1]);
       if (!row) {
         json(res, 404, { error: '公告不存在或已被撤回' });
@@ -120,7 +242,9 @@ const server = createServer(async (req, res) => {
       return;
     }
 
-    if (pathname === '/api/miniapp/results') {
+    if (pathname === '/api/miniapp/results' && method === 'GET') {
+      const account = requirePage(res, req, 'results');
+      if (!account) return;
       json(res, 200, { rows: results() });
       return;
     }
@@ -158,7 +282,7 @@ const server = createServer(async (req, res) => {
 
 server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') {
-    console.error(`端口 ${PORT} 已被占用，请先关闭占用进程，或使用 PORT=4174 npm run preview。`);
+    console.error(`端口 ${PORT} 已被占用，请先关闭占用进程，或换端口启动。`);
   } else {
     console.error(error);
   }
@@ -168,6 +292,6 @@ server.on('error', (error) => {
 server.listen(PORT, HOST, () => {
   console.log('PIGENT 小程序本地预览已启动');
   console.log(`  页面：http://${HOST}:${PORT}`);
-  console.log('  接口：/api/miniapp/announcements、/api/miniapp/results');
+  console.log('  接口：/api/miniapp/login、/api/miniapp/session、/api/miniapp/announcements、/api/miniapp/results');
   console.log('  数据：miniprogram/data/seed.js（本地演示，不会写入数据库）');
 });

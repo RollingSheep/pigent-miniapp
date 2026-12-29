@@ -9,18 +9,40 @@ Page({
     summary: {
       count: 0,
       winnerCount: 0
-    }
+    },
+    navPages: [],
+    accountName: ''
   },
 
   onLoad() {
-    this.loadResults();
+    this.init();
+  },
+
+  init() {
+    api.requirePage('results').then((session) => {
+      if (!session) return;
+      this.session = session;
+      this.setData({
+        navPages: session.pages,
+        accountName: format.accountLabel(session.user)
+      });
+      this.loadResults();
+    });
   },
 
   onPullDownRefresh() {
+    if (!this.session) {
+      wx.stopPullDownRefresh();
+      return;
+    }
     this.loadResults(true);
   },
 
   onRetry() {
+    if (!this.session) {
+      this.init();
+      return;
+    }
     this.loadResults();
   },
 
@@ -61,5 +83,11 @@ Page({
       .then(() => {
         if (fromPullDown) wx.stopPullDownRefresh();
       });
+  },
+
+  logout() {
+    api.logout().then(() => {
+      wx.reLaunch({ url: '/pages/login/index' });
+    });
   }
 });

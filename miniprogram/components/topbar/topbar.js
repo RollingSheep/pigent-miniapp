@@ -44,7 +44,7 @@ Component({
         wx.navigateBack();
         return;
       }
-      wx.switchTab({ url: '/pages/announcements/index' });
+      wx.reLaunch({ url: '/pages/announcements/index' });
     }
   }
 });

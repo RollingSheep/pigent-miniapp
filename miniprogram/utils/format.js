@@ -35,10 +35,29 @@ function excerpt(value, max) {
   return text.slice(0, limit).trimEnd() + '…';
 }
 
+const ROLE_LABELS = {
+  superadmin: '超级管理员',
+  admin: '管理员',
+  manager: '管理',
+  member: '成员',
+  viewer: '访客'
+};
+
+function roleLabel(role) {
+  return ROLE_LABELS[String(role || '')] || '成员';
+}
+
+function accountLabel(user) {
+  const name = String((user && (user.displayName || user.username)) || '俱乐部账号');
+  return name + ' · ' + roleLabel(user && user.role);
+}
+
 module.exports = {
   dateParts,
   badgeDate,
   dateLabel,
   fullDate,
-  excerpt
+  excerpt,
+  roleLabel,
+  accountLabel
 };

@@ -5,18 +5,40 @@ Page({
   data: {
     loading: true,
     error: '',
-    announcements: []
+    announcements: [],
+    navPages: [],
+    accountName: ''
   },
 
   onLoad() {
-    this.loadAnnouncements();
+    this.init();
+  },
+
+  init() {
+    api.requirePage('announcements').then((session) => {
+      if (!session) return;
+      this.session = session;
+      this.setData({
+        navPages: session.pages,
+        accountName: format.accountLabel(session.user)
+      });
+      this.loadAnnouncements();
+    });
   },
 
   onPullDownRefresh() {
+    if (!this.session) {
+      wx.stopPullDownRefresh();
+      return;
+    }
     this.loadAnnouncements(true);
   },
 
   onRetry() {
+    if (!this.session) {
+      this.init();
+      return;
+    }
     this.loadAnnouncements();
   },
 
@@ -60,5 +82,11 @@ Page({
     const id = event.currentTarget.dataset.id;
     if (!id) return;
     wx.navigateTo({ url: '/pages/announcement/index?id=' + encodeURIComponent(id) });
+  },
+
+  logout() {
+    api.logout().then(() => {
+      wx.reLaunch({ url: '/pages/login/index' });
+    });
   }
 });

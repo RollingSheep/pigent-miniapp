@@ -1,7 +1,7 @@
 <view class="page">
   <app-topbar tag="公告" />
 
-  <view class="container">
+  <view class="container with-dock">
     <view class="hero card">
       <image class="hero-banner" src="/assets/club.png" mode="aspectFill" />
       <view class="hero-copy">
@@ -76,5 +76,11 @@
     </view>
 
     <text class="caption">内容由 Web 管理后台维护 · 仅展示已发布公告</text>
+    <view class="account-line">
+      <text class="account-name">{{accountName}}</text>
+      <text class="account-logout" bindtap="logout" hover-class="account-logout-pressed" role="button">退出登录</text>
+    </view>
   </view>
+
+  <bottom-nav current="announcements" pages="{{navPages}}" />
 </view>

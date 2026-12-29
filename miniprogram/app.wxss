@@ -41,6 +41,39 @@ image {
   padding: 20rpx 30rpx 64rpx;
 }
 
+.with-dock {
+  padding-bottom: calc(188rpx + env(safe-area-inset-bottom));
+}
+
+.account-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 26rpx 0 0;
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.account-name {
+  max-width: 430rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-logout {
+  flex-shrink: 0;
+  padding: 8rpx 12rpx;
+  color: var(--teal);
+  font-weight: 600;
+}
+
+.account-logout-pressed {
+  opacity: 0.65;
+}
+
 .row {
   display: flex;
   align-items: center;

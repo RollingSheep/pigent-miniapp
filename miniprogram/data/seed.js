@@ -61,5 +61,40 @@ module.exports = {
       note: '抽取与登记均在 Web 管理端完成，本页仅作结果公示。',
       publishedAt: '2026-12-20T19:45:00+08:00'
     }
+  ],
+  // 仅用于 mock 模式和浏览器本地预览；生产环境账号由 Web 后台创建。
+  demoAccounts: [
+    {
+      username: 'admin',
+      password: 'pigent-demo',
+      displayName: '管理员',
+      role: 'superadmin',
+      pages: ['announcements', 'results'],
+      hint: '公告 + 名单'
+    },
+    {
+      username: 'manager',
+      password: 'pigent-demo',
+      displayName: '管理',
+      role: 'manager',
+      pages: ['announcements', 'results'],
+      hint: '公告 + 名单'
+    },
+    {
+      username: 'member',
+      password: 'pigent-demo',
+      displayName: '普通成员',
+      role: 'member',
+      pages: ['announcements'],
+      hint: '仅公告'
+    },
+    {
+      username: 'viewer',
+      password: 'pigent-demo',
+      displayName: '访客',
+      role: 'viewer',
+      pages: ['announcements'],
+      hint: '仅公告'
+    }
   ]
 };

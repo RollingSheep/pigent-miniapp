@@ -1,0 +1,103 @@
+<view class="page">
+  <app-topbar tag="只读" />
+
+  <view class="container login-container">
+    <view class="hero card">
+      <image class="hero-banner" src="/assets/club.png" mode="aspectFill" />
+      <view class="hero-copy">
+        <view class="hero-kicker">
+          <image class="hero-mark" src="/assets/mark.png" mode="aspectFit" />
+          <text>PIGENT</text>
+        </view>
+        <text class="hero-title">俱乐部公告</text>
+        <text class="hero-sub">登录后按账号权限查看内容</text>
+      </view>
+    </view>
+
+    <view wx:if="{{checking}}" class="state-card card">
+      <view class="loading-dots">
+        <text></text>
+        <text></text>
+        <text></text>
+      </view>
+      <text class="state-text">正在确认登录状态</text>
+    </view>
+
+    <view wx:elif="{{noAccess}}" class="state-card card">
+      <image class="empty-icon" src="/assets/Bell-mint.png" mode="aspectFit" />
+      <text class="state-title">当前账号暂无可用页面</text>
+      <text class="state-text">{{accountName}}</text>
+      <text class="state-text">请联系管理员在 Web 权限设置中开启公告或名单访问权限。</text>
+      <view class="retry-btn" bindtap="logout" hover-class="login-pressed" role="button">切换账号</view>
+    </view>
+
+    <block wx:else>
+      <view class="login-card card">
+        <text class="login-title">俱乐部账号登录</text>
+        <text class="login-sub">使用 Web 端创建的俱乐部账号，不是微信账号</text>
+
+        <view class="field">
+          <text class="field-label">账号</text>
+          <input
+            class="field-input"
+            placeholder-class="input-placeholder"
+            placeholder="请输入俱乐部账号"
+            maxlength="64"
+            value="{{username}}"
+            bindinput="onUsernameInput"
+          />
+        </view>
+        <view class="field">
+          <text class="field-label">密码</text>
+          <input
+            class="field-input"
+            placeholder-class="input-placeholder"
+            placeholder="请输入密码"
+            maxlength="128"
+            password="{{true}}"
+            value="{{password}}"
+            confirm-type="done"
+            bindinput="onPasswordInput"
+            bindconfirm="submit"
+          />
+        </view>
+
+        <view wx:if="{{error}}" class="login-error">{{error}}</view>
+        <view
+          class="login-button {{loading ? 'is-loading' : ''}}"
+          bindtap="submit"
+          hover-class="login-pressed"
+          role="button"
+        >
+          <text>{{loading ? '登录中…' : '登录'}}</text>
+        </view>
+        <text class="login-note">编辑、抽奖与账号管理仍在 Web 后台进行</text>
+      </view>
+
+      <view wx:if="{{mockMode}}" class="demo-card card">
+        <text class="demo-title">本地演示账号</text>
+        <text class="demo-copy">密码均为 pigent-demo。不同角色看到的页面不同。</text>
+        <view class="demo-list">
+          <view
+            wx:for="{{demoAccounts}}"
+            wx:key="username"
+            class="demo-item"
+            data-username="{{item.username}}"
+            data-password="{{item.password}}"
+            bindtap="fillDemo"
+            hover-class="demo-pressed"
+            role="button"
+          >
+            <view class="flex">
+              <text class="demo-name">{{item.label}}</text>
+              <text class="demo-hint">{{item.username}} · {{item.hint}}</text>
+            </view>
+            <text class="demo-fill">填入</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <text class="caption">公告和结果由 Web 管理端维护 · 小程序只读</text>
+  </view>
+</view>

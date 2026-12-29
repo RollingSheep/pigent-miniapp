@@ -31,9 +31,17 @@
         </button>
       </div>
 
+      <div class="session-card" id="sessionCard" hidden>
+        <div>
+          <span class="session-label">当前演示身份</span>
+          <b id="sessionName"></b>
+        </div>
+        <button type="button" id="logoutButton">切换账号</button>
+      </div>
+
       <div class="hint">
         <span class="hint-dot"></span>
-        本地演示数据 · 无登录 · 用户只能查看
+        本地演示数据 · 登录后按权限展示
       </div>
       <div class="foot">127.0.0.1:4173 · npm run preview</div>
     </aside>

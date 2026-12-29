@@ -1,7 +1,7 @@
 <view class="page">
   <app-topbar tag="名单" />
 
-  <view class="container">
+  <view class="container with-dock">
     <view class="summary-panel">
       <view class="summary-ring ring-one"></view>
       <view class="summary-ring ring-two"></view>
@@ -97,5 +97,11 @@
     </view>
 
     <text class="caption">结果由 Web 管理后台录入 · 小程序不参与抽取</text>
+    <view class="account-line">
+      <text class="account-name">{{accountName}}</text>
+      <text class="account-logout" bindtap="logout" hover-class="account-logout-pressed" role="button">退出登录</text>
+    </view>
   </view>
+
+  <bottom-nav current="results" pages="{{navPages}}" />
 </view>

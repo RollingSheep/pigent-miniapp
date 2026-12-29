@@ -22,6 +22,12 @@ test('format: excerpts collapse whitespace and append an ellipsis only when trun
   assert.equal(format.excerpt('abcdefghij', 4), 'abcd…');
 });
 
+test('format: role labels follow the existing Web role names', () => {
+  assert.equal(format.roleLabel('superadmin'), '超级管理员');
+  assert.equal(format.roleLabel('member'), '成员');
+  assert.equal(format.accountLabel({ displayName: '秦东君', role: 'member' }), '秦东君 · 成员');
+});
+
 test('mock feeds: expose read-only announcement and result lists in newest-first order', async () => {
   const announcements = await api.getAnnouncements();
   const results = await api.getResults();
@@ -49,4 +55,26 @@ test('normalizers: tolerate legacy rows without optional display fields', () => 
     note: '',
     publishedAt: ''
   });
+});
+
+test('mock login: different demo accounts receive different page permissions', async () => {
+  const store = new Map();
+  globalThis.wx = {
+    getStorageSync: (key) => store.get(key) || '',
+    setStorageSync: (key, value) => store.set(key, value),
+    removeStorageSync: (key) => store.delete(key)
+  };
+  try {
+    const admin = await api.login('admin', 'pigent-demo');
+    assert.deepEqual(admin.pages, ['announcements', 'results']);
+    api.clearLocalSession();
+
+    const member = await api.login('member', 'pigent-demo');
+    assert.deepEqual(member.pages, ['announcements']);
+    assert.equal(api.firstPagePath(member), '/pages/announcements/index');
+
+    await assert.rejects(() => api.login('member', 'wrong'), /账号或密码不正确/);
+  } finally {
+    delete globalThis.wx;
+  }
 });

@@ -1,0 +1,40 @@
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  border-top: 1px solid var(--line, #dce7ea);
+  background: var(--card, #fafdfe);
+  padding: 6rpx 12rpx calc(9rpx + env(safe-area-inset-bottom));
+}
+
+.tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  min-height: 99rpx;
+  color: var(--sub, #607686);
+  font-size: 22rpx;
+  line-height: 1.2;
+}
+
+.tab-icon {
+  width: 45rpx;
+  height: 45rpx;
+}
+
+.here {
+  color: var(--teal, #086f69);
+  font-weight: 700;
+}
+
+.tab-pressed {
+  opacity: 0.72;
+}
