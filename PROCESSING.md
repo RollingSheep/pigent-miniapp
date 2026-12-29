@@ -4,7 +4,19 @@
 > 当前阶段：功能开发阶段重新进行中；旧版页面保留，不作为原型对齐完成依据。  
 > 更新时间：2026-12-30
 
-## 0. 最新需求：首页改为管理端活动日程（进行中）
+## 最新进展：小工具页精简、布局修复与开发版 0.2.6 上传（2026-12-30）
+
+- [x] `pages/tools/index` 精简：由 13 个入口（5 工具 + 8 个只读查询）收敛为 6 个常用工具——伤害计算、成本计算、攻略 / 推荐配置、战斗记录、替身面板、分线查询（攻略按 `pages` 权限过滤）；移除俱乐部总榜、成员名录、出勤核对、盟友名录、活动报名 / 签到、俱乐部公告、活动结果名单 7 个查询入口，仍可从首页 /「我的」进入。
+- [x] `miniprogram/assets/portrait.png` 换为黑底白标新头像（512×512 PNG，11310 bytes）；公众号头像多尺寸导出另存 `wechat-avatar/`（位于 `miniprogramRoot` 之外，不进入小程序包）。
+- [x] `0.2.5`（待修版）CLI `upload` 成功（exit 0）：版本 `0.2.5`（上传参数 `--version 0.2.5`，描述「精简小工具页；更新个人中心头像」）、AppID `wx818eecb58f2b3c69`；日志 `reports/miniapp-upload-0.2.5.log` 记录 TOTAL `530.6 KB`（`543351` bytes）、`√ upload`。模拟器实测该版小工具页 6 张卡片掉成单列（各 176×122、grid 360×777），未达到预期的两列三行；疑似 50% 宽 + gap 取整后溢出导致换行。**0.2.5 为待修版。**
+- [x] 修复：`pages/tools/index.wxss` 的 `.toolGrid` 改为 `justify-content: space-between` + `gap: 18rpx 0`，`.toolCard` 宽改为 `calc(50% - 12rpx)`；`pages/dragon/index.wxml` 的 `app-topbar` 增加 `back="{{true}}"`，补分线查询页返回箭头。
+- [x] `0.2.6`（修复版）CLI `upload` 成功（exit 0）：版本 `0.2.6`，描述「修复小工具双列布局；补充分线页返回」、AppID `wx818eecb58f2b3c69`；日志 `reports/miniapp-upload-0.2.6.log` 记录 TOTAL `530.7 KB`（`543438` bytes）、`√ upload`；`reports/miniapp-upload-0.2.6-info.json` 的 `size.total=543438` 一致。
+- [x] 上传前 0.2.5 的 CLI `preview` 退出码 0，TOTAL `530.6 KB`（`543351` bytes）（`reports/ide-ready-0.2.5.json`）；`npm test` 52/52 通过（exit 0，含 10 项雷达图测试）。
+- [x] 0.2.6 模拟器亮/暗主题布局与控制台复验：`reports/tools-page-0.2.6.jpg` 与 `reports/tools-page-0.2.6-dark.jpg` 均显示两列三行、6 个入口完整显示；控制台无 error/exception/fail（仅既有性能提示）；详见 `reports/tools-visual-qa.md`。分线页返回箭头真实点按与新头像真机渲染仍待体验版复核。
+- [ ] 在微信公众平台把 `0.2.6` 设为体验版、提交审核、发布（CLI 上传只生成开发版本；`0.2.5` 为待修版且未走该流程，`0.2.4` 也未走完）。
+- [ ] 提交并推送 0.2.6 改动：上传时仍在工作区（tools 页、`dragon/index.wxml`、`portrait.png`、`README.md`、`DONE.md`、`PROCESSING.md` 修改 + 未跟踪 `wechat-avatar/`）。
+
+## 0. 首页活动日程与管理端数据接入（历史记录，均已上线）
 
 - [x] 后端 `GET /api/miniapp/data/schedule`（提交 `f111d4f`）：`ensureAutoSessions` 补齐未来 8 天，查不早于今天的最近活动日（`attendance_sessions` 中 `operations` / `auto` 来源），返回当天全部活动与本人状态；无活动返回 `date:null`。
 - [x] 小程序首页改用 `api.getSchedule()`：删除固定讨伐、常规安排 / 回复弹层、回复快捷区；展示“下一个活动日”的日期和全部活动、状态，点击进报名签到页；个人中心去掉每周常规安排死入口。
@@ -82,13 +94,13 @@
 
 ## 当前本地状态
 
-- 小程序仓库：`C:\Users\XRF\Documents\pigent-miniapp`；`miniprogram/config.js` 为 `remote` + `https://liulanggezi.online` + `guildId: 1`。
+- 小程序仓库：`C:\Users\Tingyu Huang\Documents\deepseek-harness\default-workspace\pigent-miniapp`；`miniprogram/config.js` 为 `remote` + `https://liulanggezi.online` + `guildId: 1`；最新提交 `3422d6f`（0.2.4 六维雷达图）。
 - 当前 AppID：正式小程序 `wx818eecb58f2b3c69`；`wx6be8fe1fb73d0236` 是小游戏，`wx6d218e1527fd0cc7` 是临时测试号，均不可用于上线。
-- 本轮小程序改动（新页面、底部导航、api、样式等）在主项目外的这个仓库工作区，尚未提交。
-- 主项目 `C:\Users\XRF\Documents\pigent` 最新已发布提交仍为 `f568df1`；本轮后端改动（`miniapp.ts`、新 `miniapp-data.ts` 等）在工作区，尚未提交、发布。
+- 0.2.5 / 0.2.6 改动（`pages/tools/index.*`、`pages/dragon/index.wxml`、`miniprogram/assets/portrait.png`、`README.md`、`DONE.md`、`PROCESSING.md`、未跟踪 `wechat-avatar/`）上传时仍在工作区，尚未提交/推送；0.2.5 为待修版，0.2.6 已修复双列布局与分线页返回并上传为开发版本，设为体验版 / 提审 / 发布仍待公众平台操作。
+- 主项目 `C:\Users\Tingyu Huang\Documents\deepseek-harness\default-workspace\pigent` 最新已发布提交为 `8152979`（活动拖拽编组板，流水线 `52592776173`）；此前 `52575882502` 上线工具接口与活动编组、`52569178097` 上线成员编辑接口。详见根目录 `LOCAL_DEV.md`。
 - 旧版浏览器预览：`npm run preview` → `http://127.0.0.1:4173/`，仅旧 UI 与旧接口，不含新数据接口，不能作为重构验收依据。
 - 小程序 `mock` 数据源尚未覆盖新数据栏目，会提示使用远程接口。
-- 微信开发者工具 2.02.2612010 已安装并登录；旧版代码曾通过 CLI `preview`，重构后需重新构建、真机验证。启动前清除进程中的 `ELECTRON_RUN_AS_NODE=1`，CLI 服务端口为 `55975`。
+- 微信开发者工具 2.02.2612010 已安装并登录；本次上传使用 IDE 服务端口 `31987`；启动前清除进程中的 `ELECTRON_RUN_AS_NODE=1`。真机 / 体验版验证仍待完成。
 - 生产 AppSecret 只在 GitHub Secrets 和服务器 `/opt/pigent/.env.wechat`（0600），不在仓库、文档或聊天记录中。
 
 剩余项与优先级见 `TODO.md`；已达成的历史事项见 `DONE.md`。

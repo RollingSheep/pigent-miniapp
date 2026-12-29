@@ -4,6 +4,19 @@
 >
 > 当前主线是以 `C:\Users\XRF\Downloads\PIGENT_小程序体验版.html` 为唯一 UI/功能规范的整体重构。完成度不再用百分比表示；本轮页面和真实只读数据接口已推送并上线，但交互、视觉验收、真机与提审尚未全部完成。
 
+## 最新进展：小工具页精简、头像替换与开发版 0.2.6 上传（2026-12-30）
+
+- [x] 小工具页精简：`pages/tools/index` 由 13 个入口（5 工具 + 8 个只读查询）收敛为 6 个常用工具——伤害计算、成本计算、攻略 / 推荐配置、战斗记录、替身面板、分线查询（攻略按 `pages` 权限过滤）；移除俱乐部总榜、成员名录、出勤核对、盟友名录、活动报名 / 签到、俱乐部公告、活动结果名单 7 个查询入口（仍可从首页 /「我的」进入）。
+- [x] 个人中心头像替换：`miniprogram/assets/portrait.png` 换为用户提供的黑底白标头像（512×512 PNG，11310 bytes），适配个人中心圆形显示；公众号头像多尺寸导出另存 `wechat-avatar/`（位于 `miniprogramRoot` 之外，不进入小程序包）。
+- [x] `0.2.5`（待修版）：2026-12-30 00:24（Europe/Berlin）CLI `upload` 成功（exit 0），版本 `0.2.5`（上传参数 `--version 0.2.5`，描述「精简小工具页；更新个人中心头像」），AppID `wx818eecb58f2b3c69`；日志 `reports/miniapp-upload-0.2.5.log` 记录 `√ upload`、TOTAL `530.6 KB`（`543351` bytes）。但模拟器实测小工具页 6 张卡片掉成单列纵向排列（各 176×122、grid 360×777），未达预期的两列三行；疑似 `calc(50% - 9rpx)` 加 18rpx gap 取整后总宽 361px 超出内容宽 360px 触发换行。**0.2.5 为待修版，不要当作最终版。**
+- [x] 修复：`miniprogram/pages/tools/index.wxss` 的 `.toolGrid` 改为 `justify-content: space-between` + `gap: 18rpx 0`，`.toolCard` 宽改为 `calc(50% - 12rpx)`；`miniprogram/pages/dragon/index.wxml` 的 `app-topbar` 增加 `back="{{true}}"`，补上分线查询页返回箭头。
+- [x] `0.2.6`（修复版）：2026-12-30 00:28 CLI `upload` 成功（exit 0），版本 `0.2.6`，描述「修复小工具双列布局；补充分线页返回」，AppID `wx818eecb58f2b3c69`；日志 `reports/miniapp-upload-0.2.6.log` 记录 `√ upload`、TOTAL `530.7 KB`（`543438` bytes）；`reports/miniapp-upload-0.2.6-info.json` 的 `size.total=543438` 与之一致。本次只生成微信后台**开发版本**。
+- [x] 上传前 0.2.5 的 CLI `preview` 退出码 0，TOTAL `530.6 KB`（`543351` bytes），与上传日志一致（`reports/ide-ready-0.2.5.json`）；`npm test` 52/52 通过（exit 0，含 10 项雷达图测试）。
+- [x] 0.2.6 模拟器亮/暗主题布局与控制台复验：`reports/tools-page-0.2.6.jpg` 与 `reports/tools-page-0.2.6-dark.jpg` 均显示两列三行、6 个入口完整显示；控制台无 error/exception/fail（仅既有性能提示）；详见 `reports/tools-visual-qa.md`。分线页返回箭头真实点按与新头像真机渲染仍待体验版复核。
+- [ ] 在微信公众平台把 `0.2.6` 设为体验版、提交审核、发布：CLI 上传不会自动完成，仍需管理员操作；`0.2.5` 为待修版且未走该流程，`0.2.4` 也未走完。
+- [ ] 0.2.6 改动提交并推送：上传时尚未提交（工作区含 tools 页、`dragon/index.wxml`、`portrait.png`、`README.md`、`DONE.md`、`PROCESSING.md` 修改及未跟踪 `wechat-avatar/`）。
+- [x] 补记：上一开发版本 `0.2.4`（替身面板六维雷达图，提交 `3422d6f`，约 534.5 KB，见 `LOCAL_DEV.md`）此前已上传，但未写入本文件；其体验版 / 提审 / 发布也未完成。
+
 ## 最新需求：首页活动日程（2026-12-30）
 
 - [x] 后端新增 `GET /api/miniapp/data/schedule`：从管理端活动日程返回下一个活动日的全部活动及本人报名 / 签到 / 请假状态（不再固定讨伐示例）；提交 `f111d4f`，已推送触发流水线 `52563426202`。
