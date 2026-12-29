@@ -17,6 +17,9 @@
 - [ ] 验证流水线 `52565730693` 成功，生产验证 `GET /api/miniapp/data/schedule`、`GET /api/miniapp/guides`。
 - [x] 成员通知/请假/成员名录后端（`fb96504`）与前端（`1369d2f`）；成员编辑后端（`37f07f7`）与前端（`b57741a`），均按功能独立提交。`npx tsc --noEmit`、miniapp-api 22 项通过；`npm test` 42 项通过；CLI preview 约 400.7 KB。
 - [ ] 流水线 `52567692824` 正在发布（verify 通过、全量回归通过，deploy 排队）；成功后验证生产 `/api/miniapp/data/schedule`、`/api/miniapp/guides`、`/api/miniapp/notifications`、`/api/miniapp/leave`、`/api/miniapp/member/edit`、`/api/miniapp/admin/members/:id`。
+- [x] 流水线 `52567692824` 成功；生产 `schedule`/`guides`/`notifications`/`leave` 未登录均返回 401（已上线）。模拟器验证：首页展示管理端活动“高原战 20:45 已报名”，指南/通知/请假/成员名录（79 人）/个人中心入口全部正常；成员编辑页因 `37f07f7` 尚未发布显示 Not found，流水线 `52569178097` 运行中。
+- [x] 流水线 `52569178097` 成功；生产 `/api/miniapp/member/edit`、`/api/miniapp/admin/members/:id` 未登录返回 401（已上线）；模拟器本人编辑页 `pages/member-edit` 加载成功（mode=self、无错误、含 3 个封印物槽位）。
+- [ ] 真实账号在体验版执行一次本人保存 / 管理员编辑他人保存（生产数据谨慎，未自动写入）。
 
 ## 1. 页面与真实数据接口（已推送 / 已上线）
 
