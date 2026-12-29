@@ -1,0 +1,6 @@
+.preview-template/
+.preview-screens/
+node_modules/
+project.private.config.json
+*.log
+.DS_Store

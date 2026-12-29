@@ -1,0 +1,111 @@
+.detail-container {
+  padding-bottom: calc(64rpx + env(safe-area-inset-bottom));
+}
+
+.article {
+  padding: 34rpx 32rpx 30rpx;
+}
+
+.article-top {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.date-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 92rpx;
+  height: 102rpx;
+  border-radius: 22rpx;
+  background: var(--tint);
+  color: var(--hot);
+}
+
+.date-month {
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.date-day {
+  margin-top: 2rpx;
+  font-family: Arial, sans-serif;
+  font-size: 37rpx;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.article-meta-block {
+  flex: 1;
+  min-width: 0;
+}
+
+.article-kicker {
+  display: block;
+  color: var(--teal);
+  font-size: 23rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+
+.article-meta {
+  display: block;
+  margin-top: 8rpx;
+  color: var(--sub);
+  font-size: 23rpx;
+}
+
+.article-title {
+  display: block;
+  margin-top: 32rpx;
+  color: var(--ink);
+  font-size: 40rpx;
+  font-weight: 800;
+  letter-spacing: 0.5rpx;
+  line-height: 1.45;
+}
+
+.article-title-single {
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.9;
+}
+
+.article-divider {
+  height: 1px;
+  margin: 30rpx 0;
+  background: var(--line);
+}
+
+.article-body {
+  display: block;
+  color: #365161;
+  font-size: 29rpx;
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+
+.article-footer {
+  display: flex;
+  align-items: center;
+  margin-top: 44rpx;
+  padding-top: 24rpx;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  font-size: 21rpx;
+}
+
+.footer-mark {
+  width: 30rpx;
+  height: 30rpx;
+  margin-right: 10rpx;
+  opacity: 0.8;
+}
+
+.retry-pressed {
+  opacity: 0.82;
+}

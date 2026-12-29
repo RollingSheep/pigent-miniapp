@@ -1,0 +1,65 @@
+const api = require('../../services/api.js');
+const format = require('../../utils/format.js');
+
+Page({
+  data: {
+    loading: true,
+    error: '',
+    results: [],
+    summary: {
+      count: 0,
+      winnerCount: 0
+    }
+  },
+
+  onLoad() {
+    this.loadResults();
+  },
+
+  onPullDownRefresh() {
+    this.loadResults(true);
+  },
+
+  onRetry() {
+    this.loadResults();
+  },
+
+  loadResults(fromPullDown) {
+    const hasRows = this.data.results.length > 0;
+    if (!hasRows) {
+      this.setData({ loading: true, error: '' });
+    } else {
+      this.setData({ error: '' });
+    }
+
+    return api.getResults()
+      .then((rows) => {
+        const results = rows.map((row) => {
+          const badge = format.badgeDate(row.publishedAt);
+          return Object.assign({}, row, {
+            dateLabel: badge.label
+          });
+        });
+        const winnerCount = results.reduce((total, row) => total + row.winners.length, 0);
+        this.setData({
+          results,
+          loading: false,
+          error: '',
+          summary: { count: results.length, winnerCount }
+        });
+      })
+      .catch((error) => {
+        if (this.data.results.length) {
+          wx.showToast({ title: '刷新失败，请稍后重试', icon: 'none' });
+        } else {
+          this.setData({
+            loading: false,
+            error: (error && error.message) || '名单加载失败'
+          });
+        }
+      })
+      .then(() => {
+        if (fromPullDown) wx.stopPullDownRefresh();
+      });
+  }
+});

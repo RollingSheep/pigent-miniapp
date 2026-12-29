@@ -1,0 +1,9 @@
+{
+  "desc": "PIGENT 公告与活动结果只读小程序",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "pigent-miniapp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PIGENT 公告与活动结果只读小程序",
+  "scripts": {
+    "preview": "node scripts/preview-server.mjs",
+    "test": "node --test tests/miniapp-data.test.mjs"
+  }
+}

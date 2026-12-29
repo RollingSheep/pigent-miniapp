@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PIGENT · 廷根流浪鸽子｜小程序本地预览</title>
+  <link rel="icon" href="/assets/mark.png" />
+  <link rel="stylesheet" href="/preview.css" />
+</head>
+<body>
+  <main class="stage">
+    <aside class="intro">
+      <div class="identity">
+        <img src="/assets/mark.png" alt="" />
+        <b>PIGENT</b>
+        <span>小程序本地预览</span>
+      </div>
+      <h1>廷根流浪鸽子</h1>
+      <p class="lead">公告与活动结果只读小程序。<br />编辑与抽取仍在 Web 管理端，这里只展示结果。</p>
+
+      <div class="paths" aria-label="小程序页面">
+        <button type="button" data-route="announcements" class="active">
+          <span class="path-icon"><img src="/assets/Bell-mint.png" alt="" /></span>
+          <span><b>公告</b><small>本周安排、规则和俱乐部通知</small></span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </button>
+        <button type="button" data-route="results">
+          <span class="path-icon"><img src="/assets/Trophy-mint.png" alt="" /></span>
+          <span><b>名单</b><small>已公示的活动结果与成员名单</small></span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+
+      <div class="hint">
+        <span class="hint-dot"></span>
+        本地演示数据 · 无登录 · 用户只能查看
+      </div>
+      <div class="foot">127.0.0.1:4173 · npm run preview</div>
+    </aside>
+
+    <section class="phone" aria-label="微信小程序预览">
+      <div class="window">
+        <div class="status" aria-hidden="true">
+          <span>9:41</span>
+          <div class="camera"><div class="lens"></div></div>
+          <svg viewBox="0 0 65 16" fill="currentColor" aria-hidden="true">
+            <path d="M1 10h3v4H1zM6 8h3v6H6zM11 5h3v9h-3zM16 2h3v12h-3z" />
+            <path d="M23 6q8-8 16 0l-2 2q-6-6-12 0Zm3 3q5-5 10 0l-2 2q-3-3-6 0Zm3 3q2-2 4 0l-2 2Z" />
+            <rect x="43" y="3" width="19" height="10" rx="3" fill="none" stroke="currentColor" />
+            <rect x="44.7" y="4.6" width="15.6" height="6.8" rx="1.5" />
+            <path d="M63 6h1.3v4H63z" />
+          </svg>
+        </div>
+
+        <div class="screen">
+          <div class="capsule" aria-hidden="true">
+            <span class="dots"></span>
+            <span class="capsule-line"></span>
+            <span class="capsule-ring"></span>
+          </div>
+          <div id="app" class="app"></div>
+        </div>
+
+        <div class="pill" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+  <script src="/preview.js"></script>
+</body>
+</html>

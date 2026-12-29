@@ -1,0 +1,80 @@
+<view class="page">
+  <app-topbar tag="公告" />
+
+  <view class="container">
+    <view class="hero card">
+      <image class="hero-banner" src="/assets/club.png" mode="aspectFill" />
+      <view class="hero-copy">
+        <view class="hero-kicker">
+          <image class="hero-mark" src="/assets/mark.png" mode="aspectFit" />
+          <text>PIGENT</text>
+        </view>
+        <text class="hero-title">俱乐部公告</text>
+        <text class="hero-sub">公告与活动结果，一站查看</text>
+      </view>
+    </view>
+
+    <view class="section-head row between">
+      <text class="section-title">最新公告</text>
+      <text class="section-note">{{loading ? '加载中' : '共 ' + announcements.length + ' 条'}}</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="state-card card">
+      <view class="loading-dots">
+        <text></text>
+        <text></text>
+        <text></text>
+      </view>
+      <text class="state-text">正在整理最新公告</text>
+    </view>
+
+    <view wx:elif="{{error}}" class="state-card card">
+      <image class="empty-icon" src="/assets/Bell-mint.png" mode="aspectFit" />
+      <text class="state-title">暂时无法加载公告</text>
+      <text class="state-text">{{error}}</text>
+      <view class="retry-btn" bindtap="onRetry" hover-class="retry-pressed" role="button">重新加载</view>
+    </view>
+
+    <view wx:elif="{{!announcements.length}}" class="state-card card">
+      <image class="empty-icon" src="/assets/Bell-mint.png" mode="aspectFit" />
+      <text class="state-title">还没有公告</text>
+      <text class="state-text">管理员发布公告后，会显示在这里。</text>
+    </view>
+
+    <view wx:else class="announcement-list">
+      <view
+        wx:for="{{announcements}}"
+        wx:key="id"
+        class="announcement-card card"
+        bindtap="openAnnouncement"
+        data-id="{{item.id}}"
+        hover-class="card-pressed"
+        aria-role="button"
+        aria-label="查看公告：{{item.title}}"
+      >
+        <view class="date-badge {{index === 0 ? 'date-badge-hot' : ''}}">
+          <text class="date-month">{{item.badgeMonth}}</text>
+          <text class="date-day">{{item.badgeDay}}</text>
+        </view>
+
+        <view class="announcement-main">
+          <view class="title-line">
+            <text class="announcement-title">{{item.title}}</text>
+            <text wx:if="{{index === 0}}" class="fresh-tag">最新</text>
+          </view>
+          <text wx:if="{{item.excerpt}}" class="announcement-excerpt">{{item.excerpt}}</text>
+          <view class="announcement-foot">
+            <text class="announcement-author">{{item.author}}</text>
+            <text class="foot-dot">·</text>
+            <text>{{item.dateLabel}}</text>
+            <view class="flex"></view>
+            <text class="read-link">阅读</text>
+            <image class="chevron" src="/assets/ChevronRight-gray.png" mode="aspectFit" />
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <text class="caption">内容由 Web 管理后台维护 · 仅展示已发布公告</text>
+  </view>
+</view>

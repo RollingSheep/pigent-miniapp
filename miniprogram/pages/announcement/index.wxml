@@ -1,0 +1,45 @@
+<view class="page">
+  <app-topbar back="{{true}}" title="公告详情" />
+
+  <view class="container detail-container">
+    <view wx:if="{{loading}}" class="state-card card">
+      <view class="loading-dots">
+        <text></text>
+        <text></text>
+        <text></text>
+      </view>
+      <text class="state-text">正在打开公告</text>
+    </view>
+
+    <view wx:elif="{{error}}" class="state-card card">
+      <image class="empty-icon" src="/assets/Bell-mint.png" mode="aspectFit" />
+      <text class="state-title">无法打开这条公告</text>
+      <text class="state-text">{{error}}</text>
+      <view class="retry-btn" bindtap="onRetry" hover-class="retry-pressed" role="button">重新加载</view>
+    </view>
+
+    <view wx:else class="article card">
+      <view class="article-top">
+        <view class="date-badge">
+          <text class="date-month">{{item.badgeMonth}}</text>
+          <text class="date-day">{{item.badgeDay}}</text>
+        </view>
+        <view class="article-meta-block">
+          <text class="article-kicker">俱乐部公告</text>
+          <text class="article-meta">{{item.author}} · {{item.dateLabel}}</text>
+        </view>
+      </view>
+
+      <text class="article-title {{item.body ? '' : 'article-title-single'}}">{{item.title}}</text>
+      <view wx:if="{{item.body}}" class="article-divider"></view>
+      <text wx:if="{{item.body}}" class="article-body" user-select="{{true}}">{{item.body}}</text>
+
+      <view class="article-footer">
+        <image class="footer-mark" src="/assets/mark.png" mode="aspectFit" />
+        <text>PIGENT · 内容由 Web 管理后台维护</text>
+      </view>
+    </view>
+
+    <text class="caption">小程序仅展示，不支持发布或修改</text>
+  </view>
+</view>

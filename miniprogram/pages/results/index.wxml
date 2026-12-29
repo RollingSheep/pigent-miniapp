@@ -1,0 +1,101 @@
+<view class="page">
+  <app-topbar tag="名单" />
+
+  <view class="container">
+    <view class="summary-panel">
+      <view class="summary-ring ring-one"></view>
+      <view class="summary-ring ring-two"></view>
+
+      <view class="summary-kicker">
+        <image class="summary-icon" src="/assets/Feather-mint.png" mode="aspectFit" />
+        <text>RESULT BOARD</text>
+      </view>
+      <text class="summary-title">活动结果公示</text>
+
+      <view class="summary-stats">
+        <view class="stat">
+          <text class="stat-number">{{loading ? '—' : summary.count}}</text>
+          <text class="stat-label">场公示</text>
+        </view>
+        <view class="stat-divider"></view>
+        <view class="stat">
+          <text class="stat-number">{{loading ? '—' : summary.winnerCount}}</text>
+          <text class="stat-label">位成员</text>
+        </view>
+      </view>
+
+      <text class="summary-note">抽取与登记均在 Web 管理端完成，本页只展示最终名单。</text>
+    </view>
+
+    <view class="section-head row between">
+      <text class="section-title">最新结果</text>
+      <text class="section-note">{{loading ? '加载中' : '共 ' + results.length + ' 场'}}</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="state-card card">
+      <view class="loading-dots">
+        <text></text>
+        <text></text>
+        <text></text>
+      </view>
+      <text class="state-text">正在读取已公示名单</text>
+    </view>
+
+    <view wx:elif="{{error}}" class="state-card card">
+      <image class="empty-icon" src="/assets/Trophy-mint.png" mode="aspectFit" />
+      <text class="state-title">暂时无法加载名单</text>
+      <text class="state-text">{{error}}</text>
+      <view class="retry-btn" bindtap="onRetry" hover-class="retry-pressed" role="button">重新加载</view>
+    </view>
+
+    <view wx:elif="{{!results.length}}" class="state-card card">
+      <image class="empty-icon" src="/assets/Trophy-mint.png" mode="aspectFit" />
+      <text class="state-title">还没有公示结果</text>
+      <text class="state-text">管理端发布结果后，会显示在这里。</text>
+    </view>
+
+    <view wx:else class="result-list">
+      <view wx:for="{{results}}" wx:key="id" class="result-card card">
+        <view class="result-head">
+          <view class="trophy-tile">
+            <image class="trophy-icon" src="/assets/Trophy-orange.png" mode="aspectFit" />
+          </view>
+          <view class="result-heading">
+            <text class="result-title">{{item.title}}</text>
+            <text class="result-date">公示于 {{item.dateLabel}}</text>
+          </view>
+          <text class="status-pill">已公示</text>
+        </view>
+
+        <view class="prize-row">
+          <text class="field-label">奖品</text>
+          <text class="prize-text">{{item.prize || '—'}}</text>
+        </view>
+
+        <view class="winner-box">
+          <view class="winner-head row between">
+            <text class="field-label">名单</text>
+            <text class="winner-count">{{item.winners.length}} 位</text>
+          </view>
+          <view class="winner-chips">
+            <view
+              wx:for="{{item.winners}}"
+              wx:for-item="winner"
+              wx:key="*this"
+              class="winner-chip"
+            >
+              <image class="chip-icon" src="/assets/Crown-orange.png" mode="aspectFit" />
+              <text>{{winner}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{item.note}}" class="result-note">
+          <text>{{item.note}}</text>
+        </view>
+      </view>
+    </view>
+
+    <text class="caption">结果由 Web 管理后台录入 · 小程序不参与抽取</text>
+  </view>
+</view>

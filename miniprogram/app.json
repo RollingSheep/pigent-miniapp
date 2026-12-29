@@ -1,0 +1,38 @@
+{
+  "pages": [
+    "pages/announcements/index",
+    "pages/results/index",
+    "pages/announcement/index"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#eaf1f3",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#607686",
+    "selectedColor": "#086f69",
+    "backgroundColor": "#fafdfe",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/announcements/index",
+        "text": "公告",
+        "iconPath": "assets/tab-announcements.png",
+        "selectedIconPath": "assets/tab-announcements-active.png"
+      },
+      {
+        "pagePath": "pages/results/index",
+        "text": "名单",
+        "iconPath": "assets/tab-results.png",
+        "selectedIconPath": "assets/tab-results-active.png"
+      }
+    ]
+  },
+  "usingComponents": {
+    "app-topbar": "/components/topbar/topbar"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}
