@@ -2,7 +2,7 @@
   "description": "PIGENT 公告与活动结果只读小程序",
   "miniprogramRoot": "miniprogram/",
   "compileType": "miniprogram",
-  "appid": "wx6d218e1527fd0cc7",
+  "appid": "wx818eecb58f2b3c69",
   "projectname": "pigent-miniapp",
   "setting": {
     "urlCheck": false,
