@@ -9,6 +9,12 @@
 - [x] 后端新增 `GET /api/miniapp/data/schedule`：从管理端活动日程返回下一个活动日的全部活动及本人报名 / 签到 / 请假状态（不再固定讨伐示例）；提交 `f111d4f`，已推送触发流水线 `52563426202`。
 - [x] 首页改为“下一个活动日”列表，删除固定讨伐 / 常规安排 / 回复弹层；个人中心去掉旧常规安排入口；`npm test` 42 项通过；CLI preview 约 335.6 KB。
 - [ ] 流水线成功后验证生产接口；重新上传体验版并真机确认。
+- [x] `schedule` 接口修复只返回管理端日程来源（`auto`/`operations`），排除手动考勤场次（`53788da`）。
+- [x] 新增攻略 / 推荐配置只读阅读（`GET /api/miniapp/guides`、`GET /api/miniapp/guides/:id`；页面 `pages/guides`、`pages/guide`；个人中心入口；按 recommendations 权限）——后端 `a878f99`、小程序 `d4994d2`，流水线 `52565730693` 运行中。
+- [x] 首页最新公告卡片、快捷入口按权限过滤（普通成员不显示仅 staff 的出勤核对）；CLI preview 约 347.0 KB。
+- [x] 产品调研完成（只读）：成员个人通知/请假申请（P0 候选）、成员名录页（低成本）、周报感谢、资料库（需可见性与媒体鉴权）、结果名单权限解耦等，详见 TODO 候选列表。
+- [x] 成员自助编辑与管理员编辑成员：`GET /api/miniapp/member/edit`、`POST /api/miniapp/member/loadout`、`GET/PUT /api/miniapp/admin/members/:id`；页面 `pages/member-edit`；本人只能改自己的技能/评分/封印物，管理员可改任意本会成员（同 Web 字段）；主项目 `37f07f7`、小程序 `b57741a`。
+- [x] 个人通知收件箱、请假申请/撤回、成员名录页上线代码：`pages/notifications`、`pages/leave`、`pages/members`；接口 `fb96504`；`pages` 权限同步扩展并更新 miniapp-api 测试（22 项通过）。
 
 ## 本轮已完成（已提交并上线）
 

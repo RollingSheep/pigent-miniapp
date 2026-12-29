@@ -11,6 +11,12 @@
 - [x] `npm test` 42 项通过；`npx tsc --noEmit` 通过；`scripts/miniapp-smoke.mjs` 增加 schedule 覆盖（最近活动日、全部活动、状态、viewer 403、未登录 401）；CLI preview 约 335.6 KB。
 - [ ] 流水线 `52563426202` 成功并验证生产 `GET /api/miniapp/data/schedule`。
 - [ ] 重新上传体验版（含首页日程）并做真机确认。
+- [x] 最新 `schedule` 修复：只返回 `auto` / `operations` 来源，排除手动考勤场次（主项目提交 `53788da`）。
+- [x] 指南只读阅读（主项目 `a878f99` + 小程序 `d4994d2`）：`GET /api/miniapp/guides` / `:id`，页面 `pages/guides`（列表）+ `pages/guide`（详情 rich-text），个人中心入口，按 recommendations 权限；smoke 覆盖 200/401/403/404，miniapp-api 17 项通过。
+- [x] 首页最新公告卡片、快捷入口权限过滤（普通成员不显示 audit）。
+- [ ] 验证流水线 `52565730693` 成功，生产验证 `GET /api/miniapp/data/schedule`、`GET /api/miniapp/guides`。
+- [x] 成员通知/请假/成员名录后端（`fb96504`）与前端（`1369d2f`）；成员编辑后端（`37f07f7`）与前端（`b57741a`），均按功能独立提交。`npx tsc --noEmit`、miniapp-api 22 项通过；`npm test` 42 项通过；CLI preview 约 400.7 KB。
+- [ ] 流水线 `52567692824` 正在发布（verify 通过、全量回归通过，deploy 排队）；成功后验证生产 `/api/miniapp/data/schedule`、`/api/miniapp/guides`、`/api/miniapp/notifications`、`/api/miniapp/leave`、`/api/miniapp/member/edit`、`/api/miniapp/admin/members/:id`。
 
 ## 1. 页面与真实数据接口（已推送 / 已上线）
 

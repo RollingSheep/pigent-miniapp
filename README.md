@@ -9,6 +9,16 @@
 - **已重建并推送**：四 Tab（首页 / 队伍 / 猎龙 / 我的）原生页面，拍卖排期、竞技榜单、出勤核对、盟友名录等二级页；底部导航；真实数据接口接入。
 - **首页活动日程（最新要求）**：首页不再是固定两场讨伐示例，改为读取管理端配置的活动日程：`GET /api/miniapp/data/schedule` 返回不早于今天的最近活动日的全部活动及本人报名 / 签到 / 请假状态；首页展示日期、活动标题、时间与状态，点击进入活动报名 / 签到页。不再在首页显示常规安排 / 讨伐回复弹层（`huntView` 与 `PUT /api/miniapp/data/hunt/reply` 仍保留给后端/出勤核对使用，但首页不消费）。
 - **已上线接口**：`/api/miniapp/profile`、`/api/miniapp/data`、`/api/miniapp/data/:section`、`/api/miniapp/data/hunt/reply`、`/api/miniapp/data/feedback` 已经流水线发布；`/api/miniapp/data/schedule` 正在随最新提交 `f111d4f` 发布（流水线 `52563426202`）。
+- **新增成员价值功能（本地已完成，待最新流水线发布）**：
+  - 攻略 / 推荐配置只读阅读：后端 `GET /api/miniapp/guides`（列表，摘要）与 `GET /api/miniapp/guides/:id`（详情，HTML 经清洗并移除图片/外链，避免小程序无法鉴权加载媒体）；页面 `pages/guides` + `pages/guide`，个人中心“常用入口”显示“攻略 / 推荐配置”，按 `recommendations` 菜单权限控制（默认 member）。主项目提交 `a878f99`。
+  - 首页权限过滤：俱乐部事务快捷入口按会话/数据权限显示，普通成员不再看到仅 staff 可见的“出勤核对”；全部不可用时整区不渲染。
+  - 首页“最新公告”卡片：有公告权限时显示最新一条（标题/日期/摘要），点击进公告详情。
+- **首页日程修复**：`schedule` 接口只返回管理端日程来源（`auto` / `operations`），排除仅用于考勤记录的手动场次；主项目提交 `53788da`。
+- **成员价值功能第二批（本地完成，待发布）**：
+  - 成员编辑：本人可编辑人脉技能、秘偶技能、4 字异变、竞技/冒险评分、最多 3 个封印物；管理员（manager/admin/superadmin）可在成员名录编辑任意本会成员（与 Web 成员编辑字段一致）。接口 `GET /api/miniapp/member/edit`、`POST /api/miniapp/member/loadout`、`GET/PUT /api/miniapp/admin/members/:id`；页面 `pages/member-edit`，个人中心“我的档案 / 编辑资料”，成员名录 staff 行显示“编辑”。主项目提交 `37f07f7`。
+  - 个人通知收件箱：`GET /api/miniapp/notifications`、`GET /api/miniapp/notifications/:id`、`PUT /api/miniapp/notifications/read`；页面 `pages/notifications`，个人中心“我的通知”；包含请假审批结果、催报、评分提醒等本人通知（公告仍单独保留）。
+  - 请假申请：`GET/POST /api/miniapp/leave`、`DELETE /api/miniapp/leave/:id`；页面 `pages/leave`，个人中心“请假申请”；复用 Web 申请/撤回规则，只能操作本人记录。
+  - 成员名录：成员名录页面 `pages/members`（数据来自已有 `/api/miniapp/data/members`），个人中心“成员名录”；staff 可进入编辑任意成员。
 - **交互与深色外观**：队伍确认、拍卖排期确认 / 无法参加已上线；小程序端「深色外观」开关与全页面暗色主题已实现（`utils/theme.js`，storage key `pigent_theme`）。主项目写接口按功能拆分提交 `62ed18e`、`c7c8e23`，smoke 覆盖 `68d0d2e`，流水线 `52559964630` 成功。
 - **原型中标注为本机演示的功能**：猎龙“调线 / 撤销上次调线”、队伍“调整本场职责”“确认本场配置”在 HTML 原型中明确标注为“指挥演示 / 草稿 / 仅保存在本机 / 调整不对外发布”，不是真实后端能力；小程序保留真实数据只读查看，不伪造写入。
 - **已对齐修复（`c17caf8`）**：弹层层级（高于顶栏/底栏）；二级页底栏记住来源主 Tab 高亮、旧三 Tab 根页返回按钮修正；出勤核对场次切换 / 统计进度 / 搜索筛选；榜单俱乐部名、人数、我的排名、清除筛选；队伍职业与“（我）”、猎龙分线人数与排名评分、拍卖按钮层级与人员视角、我的评分文案、盟友底注。
