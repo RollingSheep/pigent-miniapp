@@ -1,0 +1,537 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="{{pageTitle}}" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view wx:if="{{loading}}" class="card pad">
+      <view class="empty">正在读取成员档案…</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card pad">
+      <view class="center action" bindtap="onRetry" hover-class="pressed">加载失败，点击重试：{{error}}</view>
+    </view>
+
+    <block wx:else>
+      <!-- 本人编辑：只读基本信息 + 可编辑的技能/评分/封印物 -->
+      <block wx:if="{{mode === 'self'}}">
+        <view class="row between sectionTitle">
+          <view class="heading">我的档案</view>
+          <text class="small listCount">仅本人可编辑</text>
+        </view>
+
+        <view class="card pad">
+          <view class="infoRow row between">
+            <text class="infoLabel">姓名</text>
+            <text class="infoValue">{{form.name || '—'}}</text>
+          </view>
+          <view class="infoRow row between">
+            <text class="infoLabel">途径</text>
+            <text class="infoValue">{{form.path || '—'}}</text>
+          </view>
+          <view class="infoRow row between">
+            <text class="infoLabel">职业</text>
+            <text class="infoValue">{{form.cls || '—'}}</text>
+          </view>
+          <view class="infoRow row between">
+            <text class="infoLabel">角色 / 职能</text>
+            <text class="infoValue">{{form.role || '—'}}</text>
+          </view>
+          <view class="infoRow row between">
+            <text class="infoLabel">成员身份</text>
+            <text class="infoValue">{{membershipLabel}}</text>
+          </view>
+          <view class="infoRow row between">
+            <text class="infoLabel">等级</text>
+            <text class="infoValue">{{form.level || '—'}}</text>
+          </view>
+          <view class="infoRow row between">
+            <text class="infoLabel">入帮天数</text>
+            <text class="infoValue">{{form.joinedDays || '0'}}</text>
+          </view>
+          <view class="infoRow row between">
+            <text class="infoLabel">标签</text>
+            <text class="infoValue">{{form.tagsText || '—'}}</text>
+          </view>
+        </view>
+
+        <view class="row between sectionTitle">
+          <view class="heading">技能与评分</view>
+          <text class="small listCount">保存后立即生效</text>
+        </view>
+
+        <view class="card pad formCard">
+          <view class="formField">
+            <text class="formLabel">人脉技能</text>
+            <input
+              class="inputBox formInput"
+              value="{{form.contactSkill}}"
+              placeholder="请输入人脉技能"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="contactSkill"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">秘偶技能</text>
+            <input
+              class="inputBox formInput"
+              value="{{form.puppetSkill}}"
+              placeholder="请输入秘偶技能"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="puppetSkill"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">4字异变</text>
+            <input
+              class="inputBox formInput"
+              value="{{form.mutation}}"
+              maxlength="4"
+              placeholder="最多 4 个字"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="mutation"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">竞技评分</text>
+            <input
+              class="inputBox formInput"
+              type="number"
+              value="{{form.power}}"
+              placeholder="0 - 999999999 的整数"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="power"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">冒险评分</text>
+            <input
+              class="inputBox formInput"
+              type="number"
+              value="{{form.adventurePower}}"
+              placeholder="可留空，留空表示未设置"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="adventurePower"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField sealEditor">
+            <view class="row between formLabelRow">
+              <text class="formLabel">封印物及物质</text>
+              <text class="formHint">最多 3 个，可留空</text>
+            </view>
+            <view wx:for="{{seals}}" wx:key="key" class="sealCard">
+              <view class="sealTitle">封印物 {{index + 1}}</view>
+              <view class="sealLine row">
+                <picker
+                  class="sealType"
+                  mode="selector"
+                  range="{{sealTypeLabels}}"
+                  value="{{item.typeIndex}}"
+                  data-index="{{index}}"
+                  bindchange="onSealTypeChange"
+                >
+                  <view class="sealTypeBox row between">
+                    <text>{{item.type}}</text>
+                    <image class="sm pickChevron" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
+                  </view>
+                </picker>
+                <input
+                  class="sealInput"
+                  value="{{item.name}}"
+                  maxlength="40"
+                  placeholder="封印物名称"
+                  placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+                  data-index="{{index}}"
+                  data-key="name"
+                  bindinput="onSealInput"
+                />
+              </view>
+              <view class="sealLine sealLineSecond row">
+                <input
+                  class="sealInput"
+                  value="{{item.materials[0]}}"
+                  maxlength="40"
+                  placeholder="物质 1"
+                  placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+                  data-index="{{index}}"
+                  data-material="0"
+                  bindinput="onSealInput"
+                />
+                <input
+                  class="sealInput"
+                  value="{{item.materials[1]}}"
+                  maxlength="40"
+                  placeholder="物质 2"
+                  placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+                  data-index="{{index}}"
+                  data-material="1"
+                  bindinput="onSealInput"
+                />
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view
+          class="primary center saveBtn {{saving ? 'disabled' : ''}}"
+          bindtap="saveMember"
+          hover-class="pressed"
+          role="button"
+          aria-label="保存我的档案"
+        >{{saving ? '保存中…' : '保存修改'}}</view>
+
+        <text class="caption">仅可编辑本人档案 · 其余资料由管理员在 Web 管理端维护</text>
+      </block>
+
+      <!-- 管理员编辑：完整表单 -->
+      <block wx:else>
+        <view class="row between sectionTitle">
+          <view class="heading">编辑成员</view>
+          <text class="small listCount">管理员操作</text>
+        </view>
+
+        <view class="card pad formCard">
+          <view class="formField">
+            <text class="formLabel">姓名<text class="required">*</text></text>
+            <input
+              class="inputBox formInput"
+              value="{{form.name}}"
+              placeholder="必填"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="name"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">会员身份</text>
+            <picker
+              mode="selector"
+              range="{{membershipLabels}}"
+              value="{{form.membershipIndex}}"
+              bindchange="onMembershipChange"
+            >
+              <view class="inputBox pickBox row between">
+                <text>{{membershipLabel}}</text>
+                <image class="sm pickChevron" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
+              </view>
+            </picker>
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">角色 / 职能</text>
+            <input
+              class="inputBox formInput"
+              value="{{form.role}}"
+              placeholder="如：理事 · 防守组员"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="role"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">途径</text>
+            <input
+              class="inputBox formInput"
+              value="{{form.path}}"
+              placeholder="请输入途径"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="path"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">职业</text>
+            <input
+              class="inputBox formInput"
+              value="{{form.cls}}"
+              placeholder="请输入职业"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="cls"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">分支</text>
+            <input
+              class="inputBox formInput"
+              value="{{form.branch}}"
+              placeholder="请输入分支"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="branch"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">等级</text>
+            <input
+              class="inputBox formInput"
+              type="number"
+              value="{{form.level}}"
+              placeholder="可留空"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="level"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">分组</text>
+            <input
+              class="inputBox formInput"
+              value="{{form.group}}"
+              placeholder="如：未分组"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="group"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">入帮天数</text>
+            <input
+              class="inputBox formInput"
+              type="number"
+              value="{{form.joinedDays}}"
+              placeholder="留空按 0 处理"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="joinedDays"
+              bindinput="onFieldInput"
+            />
+          </view>
+        </view>
+
+        <view class="row between sectionTitle">
+          <view class="heading">评分与活跃</view>
+          <text class="small listCount">整数 0 - 999999999</text>
+        </view>
+
+        <view class="card pad formCard">
+          <view class="formField">
+            <text class="formLabel">竞技评分</text>
+            <input
+              class="inputBox formInput"
+              type="number"
+              value="{{form.power}}"
+              placeholder="留空按 0 处理"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="power"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">冒险评分</text>
+            <input
+              class="inputBox formInput"
+              type="number"
+              value="{{form.adventurePower}}"
+              placeholder="可留空，留空表示未设置"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="adventurePower"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">风格分</text>
+            <input
+              class="inputBox formInput"
+              type="number"
+              value="{{form.style}}"
+              placeholder="留空按 0 处理"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="style"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">活跃度</text>
+            <input
+              class="inputBox formInput"
+              type="number"
+              value="{{form.activity}}"
+              placeholder="留空按 0 处理"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="activity"
+              bindinput="onFieldInput"
+            />
+          </view>
+        </view>
+
+        <view class="row between sectionTitle">
+          <view class="heading">技能与异变</view>
+          <text class="small listCount">最多 3 个封印物</text>
+        </view>
+
+        <view class="card pad formCard">
+          <view class="formField">
+            <text class="formLabel">人脉技能</text>
+            <input
+              class="inputBox formInput"
+              value="{{form.contactSkill}}"
+              placeholder="请输入人脉技能"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="contactSkill"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">秘偶技能</text>
+            <input
+              class="inputBox formInput"
+              value="{{form.puppetSkill}}"
+              placeholder="请输入秘偶技能"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="puppetSkill"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">4字异变</text>
+            <input
+              class="inputBox formInput"
+              value="{{form.mutation}}"
+              maxlength="4"
+              placeholder="最多 4 个字"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="mutation"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField sealEditor">
+            <view class="row between formLabelRow">
+              <text class="formLabel">封印物及物质</text>
+              <text class="formHint">最多 3 个，可留空</text>
+            </view>
+            <view wx:for="{{seals}}" wx:key="key" class="sealCard">
+              <view class="sealTitle">封印物 {{index + 1}}</view>
+              <view class="sealLine row">
+                <picker
+                  class="sealType"
+                  mode="selector"
+                  range="{{sealTypeLabels}}"
+                  value="{{item.typeIndex}}"
+                  data-index="{{index}}"
+                  bindchange="onSealTypeChange"
+                >
+                  <view class="sealTypeBox row between">
+                    <text>{{item.type}}</text>
+                    <image class="sm pickChevron" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
+                  </view>
+                </picker>
+                <input
+                  class="sealInput"
+                  value="{{item.name}}"
+                  maxlength="40"
+                  placeholder="封印物名称"
+                  placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+                  data-index="{{index}}"
+                  data-key="name"
+                  bindinput="onSealInput"
+                />
+              </view>
+              <view class="sealLine sealLineSecond row">
+                <input
+                  class="sealInput"
+                  value="{{item.materials[0]}}"
+                  maxlength="40"
+                  placeholder="物质 1"
+                  placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+                  data-index="{{index}}"
+                  data-material="0"
+                  bindinput="onSealInput"
+                />
+                <input
+                  class="sealInput"
+                  value="{{item.materials[1]}}"
+                  maxlength="40"
+                  placeholder="物质 2"
+                  placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+                  data-index="{{index}}"
+                  data-material="1"
+                  bindinput="onSealInput"
+                />
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="row between sectionTitle">
+          <view class="heading">标签与备注</view>
+          <text class="small listCount">仅管理员可见备注</text>
+        </view>
+
+        <view class="card pad formCard">
+          <view class="formField">
+            <text class="formLabel">标签</text>
+            <textarea
+              class="inputBox textareaBox"
+              value="{{form.tagsText}}"
+              maxlength="500"
+              placeholder="多个标签用逗号或顿号分隔"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              auto-height="{{true}}"
+              data-field="tagsText"
+              bindinput="onFieldInput"
+            ></textarea>
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">曾用名</text>
+            <input
+              class="inputBox formInput"
+              value="{{form.formerNamesText}}"
+              placeholder="多个名字用逗号或顿号分隔"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              data-field="formerNamesText"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="formField">
+            <text class="formLabel">管理员备注</text>
+            <textarea
+              class="inputBox textareaBox"
+              value="{{form.adminNote}}"
+              maxlength="500"
+              placeholder="仅管理员可见，不会下发给普通成员"
+              placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+              auto-height="{{true}}"
+              data-field="adminNote"
+              bindinput="onFieldInput"
+            ></textarea>
+          </view>
+        </view>
+
+        <view
+          class="primary center saveBtn {{saving ? 'disabled' : ''}}"
+          bindtap="saveMember"
+          hover-class="pressed"
+          role="button"
+          aria-label="保存成员资料"
+        >{{saving ? '保存中…' : '保存修改'}}</view>
+
+        <text class="caption">仅管理员可编辑其他成员 · 保存后同步至 Web 管理端</text>
+      </block>
+    </block>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
+</view>

@@ -4,6 +4,7 @@ const dataView = require('../../utils/data-view.js');
 const themeUtil = require('../../utils/theme.js');
 
 const ENTRIES = [
+  { id: 'profile', title: '我的档案 / 编辑资料', icon: '/assets/UserRound-gray.png', color: 'lav', url: '/pages/member-edit/index' },
   { id: 'activities', title: '活动报名 / 签到', icon: '/assets/CalendarDays-blue.png', color: 'ice', url: '/pages/activities/index' },
   { id: 'announcements', title: '俱乐部公告', icon: '/assets/Bell-mint.png', color: 'aqua', url: '/pages/announcements/index' },
   { id: 'notifications', title: '我的通知', icon: '/assets/Bell-orange.png', color: 'peach', url: '/pages/notifications/index' },

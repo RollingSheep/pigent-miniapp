@@ -17,7 +17,8 @@
     "pages/leave/index",
     "pages/members/index",
     "pages/results/index",
-    "pages/announcement/index"
+    "pages/announcement/index",
+    "pages/member-edit/index"
   ],
   "window": {
     "navigationStyle": "custom",

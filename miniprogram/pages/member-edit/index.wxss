@@ -1,0 +1,172 @@
+@import "../../styles/prototype.wxss";
+
+.pressed {
+  opacity: 0.7;
+}
+
+.disabled {
+  opacity: 0.5;
+}
+
+.listCount {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.infoRow {
+  min-height: 74rpx;
+  padding: 14rpx 0;
+  gap: 20rpx;
+  border-bottom: 1px solid var(--line);
+}
+
+.infoRow:last-child {
+  border-bottom: 0;
+}
+
+.infoLabel {
+  flex-shrink: 0;
+  color: var(--sub);
+  font-size: 25rpx;
+}
+
+.infoValue {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 26rpx;
+  font-weight: 600;
+  text-align: right;
+  word-break: break-word;
+}
+
+.formCard {
+  padding-bottom: 16rpx;
+}
+
+.formField {
+  padding: 22rpx 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.formField:last-child {
+  border-bottom: 0;
+}
+
+.formLabelRow {
+  margin-bottom: 12rpx;
+  gap: 16rpx;
+}
+
+.formLabel {
+  display: block;
+  margin-bottom: 12rpx;
+  color: var(--ink);
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.formLabelRow .formLabel {
+  margin-bottom: 0;
+}
+
+.required {
+  margin-left: 6rpx;
+  color: var(--danger);
+}
+
+.formHint {
+  margin: 0;
+  color: var(--sub);
+  font-size: 22rpx;
+}
+
+.inputBox {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 82rpx;
+  padding: 16rpx 22rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+  color: var(--ink);
+  font-size: 27rpx;
+  line-height: 1.5;
+}
+
+.formInput {
+  height: 82rpx;
+}
+
+.pickBox {
+  min-height: 82rpx;
+}
+
+.pickChevron {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.textareaBox {
+  display: block;
+  min-height: 140rpx;
+  line-height: 1.6;
+}
+
+.saveBtn {
+  margin-top: 28rpx;
+}
+
+.sealEditor {
+  padding-bottom: 24rpx;
+}
+
+.sealCard {
+  margin-top: 18rpx;
+  padding: 18rpx;
+  border: 1px solid var(--line);
+  border-radius: 20rpx;
+  background: var(--card);
+}
+
+.sealTitle {
+  margin-bottom: 14rpx;
+  color: var(--sub);
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.sealLine {
+  gap: 14rpx;
+}
+
+.sealLineSecond {
+  margin-top: 14rpx;
+}
+
+.sealType {
+  flex-shrink: 0;
+  width: 190rpx;
+}
+
+.sealTypeBox {
+  box-sizing: border-box;
+  width: 100%;
+  height: 82rpx;
+  padding: 0 20rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+  color: var(--ink);
+  font-size: 27rpx;
+}
+
+.sealInput {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 82rpx;
+  padding: 0 20rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+  color: var(--ink);
+  font-size: 27rpx;
+}

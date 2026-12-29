@@ -53,6 +53,15 @@
                 <text wx:if="{{item.powerDisplay}}">战力 {{item.powerDisplay}}</text>
               </view>
             </view>
+            <view
+              wx:if="{{isStaff}}"
+              class="outline center memberEdit"
+              data-id="{{item.id}}"
+              bindtap="editMember"
+              hover-class="pressed"
+              role="button"
+              aria-label="编辑成员 {{item.name || ''}}"
+            >编辑</view>
           </view>
         </block>
         <view wx:else class="empty">

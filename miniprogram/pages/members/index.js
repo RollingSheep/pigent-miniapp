@@ -2,6 +2,10 @@ const api = require('../../services/api.js');
 const dataView = require('../../utils/data-view.js');
 const themeUtil = require('../../utils/theme.js');
 
+function isStaffRole(role) {
+  return role === 'manager' || role === 'admin' || role === 'superadmin';
+}
+
 /** 复用 dataView.membersView 的字段映射与格式化，同时标记等级/战力是否有原始值。 */
 function decorateRows(raw) {
   const view = dataView.membersView(raw || {});
@@ -33,7 +37,8 @@ Page({
     rows: [],
     filteredRows: [],
     query: '',
-    total: 0
+    total: 0,
+    isStaff: false
   },
 
   onLoad() {
@@ -62,7 +67,11 @@ Page({
     api.requirePage('members').then((session) => {
       if (!session) return;
       this.session = session;
-      this.setData({ navTabs: api.sessionTabs(session) });
+      const role = session.user && session.user.role;
+      this.setData({
+        navTabs: api.sessionTabs(session),
+        isStaff: isStaffRole(role)
+      });
       this.loadMembers();
     });
   },
@@ -120,5 +129,12 @@ Page({
 
   clearQuery() {
     this.setData({ query: '', filteredRows: this.data.rows });
+  },
+
+  editMember(event) {
+    if (!this.data.isStaff) return;
+    const id = String((event.currentTarget && event.currentTarget.dataset.id) || '');
+    if (!id) return;
+    wx.navigateTo({ url: '/pages/member-edit/index?id=' + encodeURIComponent(id) });
   }
 });

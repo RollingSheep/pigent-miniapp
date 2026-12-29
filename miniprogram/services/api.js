@@ -578,6 +578,93 @@ function normalizeLeaveRecord(row) {
   };
 }
 
+function normalizeMemberNumber(value, fallback) {
+  if (value === null || value === undefined || value === '') return fallback;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+}
+
+function normalizeMemberStringList(value) {
+  return (Array.isArray(value) ? value : [])
+    .map((item) => String(item === null || item === undefined ? '' : item).trim())
+    .filter(Boolean);
+}
+
+function normalizeMemberSeal(row) {
+  const source = row || {};
+  const materials = Array.isArray(source.materials) ? source.materials : [];
+  return {
+    type: source.type === '防御' ? '防御' : '攻击',
+    name: String(source.name === null || source.name === undefined ? '' : source.name).trim(),
+    materials: [
+      String(materials[0] === null || materials[0] === undefined ? '' : materials[0]).trim(),
+      String(materials[1] === null || materials[1] === undefined ? '' : materials[1]).trim()
+    ]
+  };
+}
+
+/** 编辑页固定展示 3 个封印物槽位；不足 3 个时补空槽位，空项不提交。 */
+function normalizeMemberSeals(value) {
+  const list = Array.isArray(value) ? value.slice(0, 3) : [];
+  const seals = [];
+  for (let index = 0; index < 3; index += 1) seals.push(normalizeMemberSeal(list[index]));
+  return seals;
+}
+
+function submittedMemberSeals(value) {
+  return (Array.isArray(value) ? value.slice(0, 3) : [])
+    .map(normalizeMemberSeal)
+    .filter((seal) => seal.name || seal.materials[0] || seal.materials[1]);
+}
+
+function normalizeMemberBase(row) {
+  const source = row || {};
+  const membership = source.membership === 'reserve' || source.membership === 'trial'
+    ? source.membership
+    : 'official';
+  const contactSkill = source.contactSkill !== undefined ? source.contactSkill : source.contact_skill;
+  const puppetSkill = source.puppetSkill !== undefined ? source.puppetSkill : source.puppet_skill;
+  const adventurePower = source.adventurePower !== undefined ? source.adventurePower : source.adventure_power;
+  const joinedDays = source.joinedDays !== undefined ? source.joinedDays : source.joined_days;
+  return {
+    id: String(source.id || ''),
+    name: String(source.name === null || source.name === undefined ? '' : source.name).trim(),
+    path: String(source.path === null || source.path === undefined ? '' : source.path).trim(),
+    cls: String(source.cls === null || source.cls === undefined ? '' : source.cls).trim(),
+    role: String(source.role === null || source.role === undefined ? '' : source.role).trim(),
+    membership,
+    level: normalizeMemberNumber(source.level, null),
+    power: normalizeMemberNumber(source.power, 0),
+    adventurePower: normalizeMemberNumber(adventurePower, null),
+    style: normalizeMemberNumber(source.style, 0),
+    activity: normalizeMemberNumber(source.activity, 0),
+    joinedDays: normalizeMemberNumber(joinedDays, 0),
+    contactSkill: String(contactSkill === null || contactSkill === undefined ? '' : contactSkill).trim(),
+    puppetSkill: String(puppetSkill === null || puppetSkill === undefined ? '' : puppetSkill).trim(),
+    mutation: String(source.mutation === null || source.mutation === undefined ? '' : source.mutation).trim(),
+    seals: normalizeMemberSeals(source.seals),
+    tags: normalizeMemberStringList(source.tags)
+  };
+}
+
+function normalizeMemberEdit(row) {
+  return normalizeMemberBase(row);
+}
+
+function normalizeMemberAdmin(row) {
+  const source = row || {};
+  return Object.assign(normalizeMemberBase(source), {
+    group: String(source.group === null || source.group === undefined ? '' : source.group).trim(),
+    adminNote: String(source.adminNote === null || source.adminNote === undefined ? '' : source.adminNote).trim(),
+    branch: String(source.branch === null || source.branch === undefined ? '' : source.branch).trim(),
+    formerNames: normalizeMemberStringList(source.formerNames),
+    guildId: source.guildId === null || source.guildId === undefined || source.guildId === ''
+      ? null
+      : String(source.guildId),
+    inGuild: source.inGuild === undefined ? true : Boolean(source.inGuild)
+  });
+}
+
 /**
  * 本人通知列表：按时间倒序，支持 limit + before 游标分页。
  * mock 模式返回空列表，不抛出异常，避免未接入时阻塞页面。
@@ -715,6 +802,94 @@ function getProfile() {
   return request('/api/miniapp/profile');
 }
 
+/** 本人编辑页：读取自己的完整档案（只含本人可改字段与只读展示字段）。 */
+function getMyMemberEdit() {
+  if (isMockMode()) {
+    return Promise.reject(new Error('本地 mock 模式暂未接入成员编辑'));
+  }
+  return request('/api/miniapp/member/edit').then((data) => {
+    const payload = data || {};
+    return {
+      member: payload.member ? normalizeMemberEdit(payload.member) : null,
+      staff: Boolean(payload.staff)
+    };
+  });
+}
+
+/** 本人保存技能/异变/评分/封印物；后端仍会校验仅本人可改。 */
+function saveMyLoadout(input) {
+  if (isMockMode()) {
+    return Promise.reject(new Error('本地 mock 模式暂未接入成员编辑'));
+  }
+  const payload = input || {};
+  return request('/api/miniapp/member/loadout', {
+    method: 'POST',
+    data: {
+      contactSkill: String(payload.contactSkill === null || payload.contactSkill === undefined ? '' : payload.contactSkill).trim(),
+      puppetSkill: String(payload.puppetSkill === null || payload.puppetSkill === undefined ? '' : payload.puppetSkill).trim(),
+      mutation: String(payload.mutation === null || payload.mutation === undefined ? '' : payload.mutation).trim(),
+      seals: submittedMemberSeals(payload.seals),
+      power: Number(payload.power),
+      adventurePower: payload.adventurePower === null || payload.adventurePower === undefined || payload.adventurePower === ''
+        ? null
+        : Number(payload.adventurePower)
+    }
+  });
+}
+
+/** 管理员编辑页：读取指定成员的完整档案（含管理员字段）。 */
+function getMemberForAdmin(id) {
+  if (isMockMode()) {
+    return Promise.reject(new Error('本地 mock 模式暂未接入成员编辑'));
+  }
+  if (!id) return Promise.reject(new Error('缺少成员 ID'));
+  return request('/api/miniapp/admin/members/' + encodeURIComponent(String(id))).then((data) => {
+    const payload = data || {};
+    return { member: payload.member ? normalizeMemberAdmin(payload.member) : null };
+  });
+}
+
+function optionalMemberNumber(value, fallback) {
+  if (value === null || value === undefined || value === '') return fallback;
+  return Number(value);
+}
+
+/** 管理员保存指定成员档案；权限与字段校验均由后端兜底。 */
+function saveMemberAsAdmin(id, input) {
+  if (isMockMode()) {
+    return Promise.reject(new Error('本地 mock 模式暂未接入成员编辑'));
+  }
+  if (!id) return Promise.reject(new Error('缺少成员 ID'));
+  const payload = input || {};
+  return request('/api/miniapp/admin/members/' + encodeURIComponent(String(id)), {
+    method: 'PUT',
+    data: {
+      name: String(payload.name === null || payload.name === undefined ? '' : payload.name).trim(),
+      membership: payload.membership === 'reserve' || payload.membership === 'trial'
+        ? payload.membership
+        : 'official',
+      role: String(payload.role === null || payload.role === undefined ? '' : payload.role).trim(),
+      path: String(payload.path === null || payload.path === undefined ? '' : payload.path).trim(),
+      cls: String(payload.cls === null || payload.cls === undefined ? '' : payload.cls).trim(),
+      branch: String(payload.branch === null || payload.branch === undefined ? '' : payload.branch).trim(),
+      level: optionalMemberNumber(payload.level, null),
+      power: optionalMemberNumber(payload.power, 0),
+      adventurePower: optionalMemberNumber(payload.adventurePower, null),
+      style: optionalMemberNumber(payload.style, 0),
+      activity: optionalMemberNumber(payload.activity, 0),
+      group: String(payload.group === null || payload.group === undefined ? '' : payload.group).trim(),
+      joinedDays: optionalMemberNumber(payload.joinedDays, 0),
+      contactSkill: String(payload.contactSkill === null || payload.contactSkill === undefined ? '' : payload.contactSkill).trim(),
+      puppetSkill: String(payload.puppetSkill === null || payload.puppetSkill === undefined ? '' : payload.puppetSkill).trim(),
+      mutation: String(payload.mutation === null || payload.mutation === undefined ? '' : payload.mutation).trim(),
+      tags: normalizeMemberStringList(payload.tags),
+      seals: submittedMemberSeals(payload.seals),
+      adminNote: String(payload.adminNote === null || payload.adminNote === undefined ? '' : payload.adminNote).trim(),
+      formerNames: normalizeMemberStringList(payload.formerNames)
+    }
+  });
+}
+
 function getDataSection(section, options) {
   if (isMockMode()) {
     return Promise.reject(new Error('本地 mock 模式暂未接入数据查询，请使用远程接口'));
@@ -799,6 +974,8 @@ module.exports = {
   getGuide,
   normalizeNotification,
   normalizeLeaveRecord,
+  normalizeMemberEdit,
+  normalizeMemberAdmin,
   getNotifications,
   markNotificationsRead,
   getLeaveRecords,
@@ -809,6 +986,10 @@ module.exports = {
   getDataSections,
   getDataSection,
   getProfile,
+  getMyMemberEdit,
+  saveMyLoadout,
+  getMemberForAdmin,
+  saveMemberAsAdmin,
   replyHunt,
   submitFeedback,
   signupActivity,
