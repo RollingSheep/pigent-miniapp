@@ -4,7 +4,7 @@
 - [x] 登录微信开发者工具（管理员扫码），在 IDE 中导入 `C:\Users\XRF\Documents\pigent-miniapp`。
 - [ ] 确认 `wx6d218e1527fd0cc7` 是正式 AppID；如果只是测试号，上线前替换。
 - [x] 将生产 HTTPS 域名填入 `miniprogram/config.js`，切换 `dataSource: 'remote'`。
-- [ ] 在微信公众平台后台配置 request 合法域名 `https://liulanggezi.online`。
+- [x] 在微信公众平台后台配置 request 合法域名 `https://liulanggezi.online`。
 - [ ] 用真实账号验证权限：
   - [ ] 超级管理员/管理员/管理：公告 + 名单
   - [ ] 普通成员/访客：默认仅公告

@@ -31,6 +31,7 @@
 - [x] 正式域名 `https://liulanggezi.online` 已接入：HTTPS 可用，健康检查 200，未登录接口 401，错误账号登录 401。
 - [x] `miniprogram/config.js` 已切到生产 `dataSource: 'remote'` 和 `https://liulanggezi.online`。
 - [x] 生产配置下微信开发者工具 CLI `preview` 再次构建成功，产物约 132.9 KB。
+- [x] 微信公众平台后台已添加 request 合法域名 `https://liulanggezi.online`（用户确认）。
 
 ### 本机环境
 - [x] 安装微信开发者工具 2.02.2612010（`C:\Program Files (x86)\Tencent\微信web开发者工具`）。
@@ -42,6 +43,6 @@
 ## 当前完成度
 
 - 本地可运行/可演示：约 **95%**。
-- 达到可提交微信审核：约 **85%**。
+- 达到可提交微信审核：约 **90%**。
 
 剩余项见 `PROCESSING.md` 和 `TODO.md`。
