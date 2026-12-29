@@ -4,6 +4,14 @@
 > 当前阶段：功能开发阶段重新进行中；旧版页面保留，不作为原型对齐完成依据。  
 > 更新时间：2026-12-30
 
+## 0. 最新需求：首页改为管理端活动日程（进行中）
+
+- [x] 后端 `GET /api/miniapp/data/schedule`（提交 `f111d4f`）：`ensureAutoSessions` 补齐未来 8 天，查不早于今天的最近活动日（`attendance_sessions` 中 `operations` / `auto` 来源），返回当天全部活动与本人状态；无活动返回 `date:null`。
+- [x] 小程序首页改用 `api.getSchedule()`：删除固定讨伐、常规安排 / 回复弹层、回复快捷区；展示“下一个活动日”的日期和全部活动、状态，点击进报名签到页；个人中心去掉每周常规安排死入口。
+- [x] `npm test` 42 项通过；`npx tsc --noEmit` 通过；`scripts/miniapp-smoke.mjs` 增加 schedule 覆盖（最近活动日、全部活动、状态、viewer 403、未登录 401）；CLI preview 约 335.6 KB。
+- [ ] 流水线 `52563426202` 成功并验证生产 `GET /api/miniapp/data/schedule`。
+- [ ] 重新上传体验版（含首页日程）并做真机确认。
+
 ## 1. 页面与真实数据接口（已推送 / 已上线）
 
 - [x] `miniprogram/app.json` 注册四个主页面 `home / team / dragon / profile`，以及二级页 `auction / rank / audit / allies`；旧版 `activities / announcements / announcement / results` 保留。
