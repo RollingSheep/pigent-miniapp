@@ -1,0 +1,79 @@
+@import "../../styles/prototype.wxss";
+
+.guides-pressed {
+  opacity: 0.7;
+}
+
+.article {
+  padding: 34rpx 32rpx 30rpx;
+}
+
+.article-top {
+  min-width: 0;
+}
+
+.article-kicker {
+  display: block;
+  color: var(--teal);
+  font-size: 23rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+.article-title {
+  display: block;
+  margin-top: 14rpx;
+  color: var(--ink);
+  font-size: 40rpx;
+  font-weight: 800;
+  letter-spacing: 0.5rpx;
+  line-height: 1.45;
+}
+
+.article-meta {
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+.guide-path {
+  flex-shrink: 0;
+}
+
+.article-author {
+  margin: 0;
+}
+
+.article-summary {
+  display: block;
+  margin-top: 22rpx;
+  padding: 18rpx 22rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+  color: var(--sub);
+  font-size: 25rpx;
+  line-height: 1.7;
+}
+
+.article-divider {
+  height: 1px;
+  margin: 30rpx 0;
+  background: var(--line);
+}
+
+.article-body {
+  display: block;
+  color: #365161;
+  font-size: 29rpx;
+  line-height: 1.9;
+  word-break: break-word;
+}
+
+.article-empty {
+  padding: 36rpx 0;
+  font-size: 25rpx;
+}
+
+.theme-dark .article-body {
+  color: var(--ink);
+}

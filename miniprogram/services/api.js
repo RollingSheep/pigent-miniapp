@@ -18,6 +18,7 @@ const PAGE_PATHS = {
   audit: '/pages/audit/index',
   allies: '/pages/allies/index',
   announcements: '/pages/announcements/index',
+  guides: '/pages/guides/index',
   results: '/pages/results/index'
 };
 
@@ -72,6 +73,38 @@ function normalizeActivity(row) {
     signupAllowed: Boolean(row.signupAllowed),
     canCheckin: Boolean(row.canCheckin)
   };
+}
+
+function normalizeGuideBase(row) {
+  const source = row || {};
+  return {
+    id: String(source.id || ''),
+    title: String(source.title || '').trim(),
+    path: String(source.path || '').trim(),
+    summary: String(source.summary || '').trim(),
+    author: String(source.author || '').trim(),
+    updatedAt: String(source.updatedAt || '')
+  };
+}
+
+function normalizeCount(value) {
+  const count = Number(value);
+  return Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
+}
+
+function normalizeGuide(row) {
+  const source = row || {};
+  return Object.assign(normalizeGuideBase(source), {
+    likeCount: normalizeCount(source.likeCount),
+    commentCount: normalizeCount(source.commentCount)
+  });
+}
+
+function normalizeGuideDetail(row) {
+  const source = row || {};
+  return Object.assign(normalizeGuideBase(source), {
+    contentHtml: String(source.contentHtml || '')
+  });
 }
 
 function mockAnnouncements() {
@@ -502,6 +535,24 @@ function getResults() {
   });
 }
 
+function getGuides() {
+  if (isMockMode()) return Promise.resolve([]);
+  return request('/api/miniapp/guides').then((data) => {
+    const rows = Array.isArray(data.rows) ? data.rows : [];
+    return rows.map(normalizeGuide).filter((row) => row.id);
+  });
+}
+
+function getGuide(id) {
+  if (isMockMode()) {
+    return Promise.reject(new Error('本地 mock 模式暂未接入攻略'));
+  }
+  return request('/api/miniapp/guides/' + encodeURIComponent(id)).then((data) => {
+    const row = data && data.row ? data.row : data;
+    return normalizeGuideDetail(row);
+  });
+}
+
 function getActivities() {
   if (isMockMode()) {
     const account = mockCurrentAccount();
@@ -639,6 +690,10 @@ module.exports = {
   getAnnouncements,
   getAnnouncement,
   getResults,
+  normalizeGuide,
+  normalizeGuideDetail,
+  getGuides,
+  getGuide,
   getActivities,
   getSchedule,
   getDataSections,

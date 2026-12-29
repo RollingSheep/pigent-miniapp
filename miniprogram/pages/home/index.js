@@ -12,6 +12,23 @@ const SHORTCUTS = [
 
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
+function idList(value) {
+  return (Array.isArray(value) ? value : [])
+    .map((item) => (item && typeof item === 'object' ? item.id : item))
+    .map((id) => String(id || ''))
+    .filter(Boolean);
+}
+
+// 首页快捷入口按会话页面权限与数据栏目可用性过滤；audit 仅 staff 的后端页面权限可见。
+function filterShortcuts(pages, sections) {
+  const pageIds = idList(pages);
+  const sectionIds = idList(sections);
+  return SHORTCUTS.filter((item) => {
+    if (item.id === 'audit') return pageIds.indexOf('audit') >= 0;
+    return pageIds.indexOf(item.id) >= 0 || sectionIds.indexOf(item.id) >= 0;
+  });
+}
+
 // 用中午时间解析日期，避免时区把日期/星期算偏。
 function dateLabel(date) {
   const text = String(date || '').trim();
@@ -107,11 +124,12 @@ Page({
     ownName: '',
     ownPath: '',
     clubName: '廷根流浪鸽子',
-    shortcuts: SHORTCUTS,
+    shortcuts: [],
     hasActivities: false,
     scheduleDate: '',
     scheduleDateLabel: '',
     scheduleActivities: [],
+    latestAnnouncement: null,
   },
 
   onLoad() {
@@ -137,6 +155,8 @@ Page({
       return;
     }
     this.loadData(true);
+    this.loadSections();
+    this.loadAnnouncement();
   },
 
   init() {
@@ -152,9 +172,54 @@ Page({
         ownName: session.user.displayName || session.user.username || '俱乐部成员',
         ownPath: format.roleLabel(session.user.role),
         hasActivities: pages.indexOf('activities') >= 0,
+        shortcuts: filterShortcuts(pages, []),
       });
       this.loadData();
+      this.loadSections();
+      this.loadAnnouncement();
     });
+  },
+
+  // 数据栏目可能对访客等账号 403；失败时保留按页面权限得到的快捷入口，不影响首页主内容。
+  loadSections() {
+    return Promise.resolve()
+      .then(() => api.getDataSections())
+      .catch(() => [])
+      .then((sections) => {
+        const pages = this.session && Array.isArray(this.session.pages) ? this.session.pages : [];
+        this.setData({ shortcuts: filterShortcuts(pages, sections) });
+      })
+      .catch(() => {});
+  },
+
+  // 仅公告权限账号请求；失败或为空时静默隐藏卡片，不设置页面 error。
+  loadAnnouncement() {
+    const pages = this.session && Array.isArray(this.session.pages) ? this.session.pages : [];
+    if (pages.indexOf('announcements') < 0) {
+      if (this.data.latestAnnouncement) this.setData({ latestAnnouncement: null });
+      return Promise.resolve();
+    }
+    return Promise.resolve()
+      .then(() => api.getAnnouncements())
+      .then((rows) => {
+        const row = Array.isArray(rows) && rows.length ? rows[0] : null;
+        if (!row) {
+          this.setData({ latestAnnouncement: null });
+          return;
+        }
+        this.setData({
+          latestAnnouncement: {
+            id: String(row.id || ''),
+            title: String(row.title || '').trim() || '未命名公告',
+            excerpt: format.excerpt(row.body || '', 56),
+            dateLabel: format.badgeDate(row.publishedAt).label,
+            author: String(row.author || '').trim(),
+          },
+        });
+      })
+      .catch(() => {
+        this.setData({ latestAnnouncement: null });
+      });
   },
 
   loadData(fromPullDown) {
@@ -228,5 +293,19 @@ Page({
     const url = event.currentTarget.dataset.url;
     if (!url) return;
     wx.navigateTo({ url });
+  },
+
+  goAnnouncement() {
+    const pages = this.session && Array.isArray(this.session.pages) ? this.session.pages : [];
+    if (pages.indexOf('announcements') < 0) {
+      wx.showToast({ title: '公告暂不可用', icon: 'none' });
+      return;
+    }
+    const item = this.data.latestAnnouncement;
+    if (item && item.id) {
+      wx.navigateTo({ url: '/pages/announcement/index?id=' + encodeURIComponent(item.id) });
+      return;
+    }
+    wx.navigateTo({ url: '/pages/announcements/index' });
   },
 });

@@ -3,7 +3,8 @@
 .hero-pressed,
 .primary-pressed,
 .shortcut-pressed,
-.eventRow-pressed {
+.eventRow-pressed,
+.noticeCard-pressed {
   opacity: 0.78;
 }
 
@@ -49,4 +50,81 @@
 .retryBtn {
   margin-top: 18rpx;
   min-height: 78rpx;
+}
+
+.noticeDate {
+  margin-left: 16rpx;
+  color: var(--sub);
+  font-size: 25rpx;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.noticeCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+  padding: 26rpx 24rpx;
+}
+
+.noticeIcon {
+  flex-shrink: 0;
+  width: 78rpx;
+  height: 78rpx;
+  border-radius: 22rpx;
+  background: var(--spot);
+}
+
+.noticeIconImg {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.noticeBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.noticeTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 31rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.noticeExcerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 8rpx;
+  color: var(--sub);
+  font-size: 24rpx;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.noticeFoot {
+  margin-top: 14rpx;
+  gap: 8rpx;
+  color: var(--sub);
+  font-size: 21rpx;
+}
+
+.noticeAuthor {
+  max-width: 210rpx;
+  overflow: hidden;
+  color: var(--teal);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.noticeLink {
+  color: var(--teal);
+  font-weight: 600;
 }

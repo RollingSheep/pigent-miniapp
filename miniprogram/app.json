@@ -11,6 +11,8 @@
     "pages/allies/index",
     "pages/activities/index",
     "pages/announcements/index",
+    "pages/guides/index",
+    "pages/guide/index",
     "pages/results/index",
     "pages/announcement/index"
   ],

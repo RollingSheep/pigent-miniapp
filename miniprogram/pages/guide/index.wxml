@@ -1,0 +1,44 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="攻略详情" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view wx:if="{{loading}}" class="card pad">
+      <view class="empty">正在打开攻略…</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card pad">
+      <view class="center action" bindtap="onRetry" hover-class="guides-pressed">加载失败，点击重试：{{error}}</view>
+    </view>
+
+    <view wx:elif="{{item}}" class="card article">
+      <view class="article-top">
+        <text class="article-kicker">攻略 / 推荐配置</text>
+        <text class="article-title">{{item.title || '未命名攻略'}}</text>
+        <view wx:if="{{item.path || item.metaText}}" class="row article-meta">
+          <text wx:if="{{item.path}}" class="tag ok guide-path">{{item.path}}</text>
+          <text wx:if="{{item.metaText}}" class="small article-author">{{item.metaText}}</text>
+        </view>
+      </view>
+
+      <text wx:if="{{item.summary}}" class="article-summary" user-select="{{true}}">{{item.summary}}</text>
+
+      <view class="article-divider"></view>
+
+      <rich-text
+        wx:if="{{item.contentHtml}}"
+        class="article-body"
+        nodes="{{item.contentHtml}}"
+        user-select="{{true}}"
+      ></rich-text>
+      <view wx:else class="empty article-empty">暂无正文</view>
+    </view>
+
+    <view wx:else class="card pad">
+      <view class="empty">暂无攻略内容</view>
+    </view>
+
+    <text class="caption">小程序仅展示，不支持发布或修改 · 内容由 Web 管理后台维护</text>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
+</view>

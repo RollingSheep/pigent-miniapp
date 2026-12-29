@@ -11,6 +11,7 @@ const ENTRIES = [
   { id: 'rank', title: '竞技榜单', icon: '/assets/Trophy-mint.png', color: 'aqua', url: '/pages/rank/index' },
   { id: 'audit', title: '出勤核对', icon: '/assets/ClipboardCheck-blue.png', color: 'ice', url: '/pages/audit/index' },
   { id: 'allies', title: '盟友名录', icon: '/assets/Handshake-lilac.png', color: 'lav', url: '/pages/allies/index' },
+  { id: 'guides', title: '攻略 / 推荐配置', icon: '/assets/Route-mint.png', color: 'aqua', url: '/pages/guides/index' },
 ];
 
 Page({

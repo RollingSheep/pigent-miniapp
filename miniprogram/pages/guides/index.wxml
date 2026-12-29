@@ -1,0 +1,52 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="攻略" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view wx:if="{{loading}}" class="card pad">
+      <view class="empty">正在读取攻略…</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card pad">
+      <view class="center action" bindtap="onRetry" hover-class="guides-pressed">加载失败，点击重试：{{error}}</view>
+    </view>
+
+    <view wx:elif="{{!guides.length}}" class="card pad">
+      <view class="empty">
+        <view>暂无攻略</view>
+        <view class="small">管理员发布攻略或推荐配置后，会显示在这里</view>
+      </view>
+    </view>
+
+    <block wx:else>
+      <view class="row between sectionTitle">
+        <text class="heading">攻略 / 推荐配置</text>
+        <text class="small listCount">共 {{guides.length}} 篇</text>
+      </view>
+
+      <view
+        wx:for="{{guides}}"
+        wx:key="id"
+        class="card guide-card"
+        data-id="{{item.id}}"
+        bindtap="openGuide"
+        hover-class="guides-pressed"
+        role="button"
+        aria-label="查看攻略：{{item.title || '未命名攻略'}}"
+      >
+        <view class="guide-head">
+          <text class="guide-title">{{item.title || '未命名攻略'}}</text>
+          <text wx:if="{{item.path}}" class="tag ok guide-path">{{item.path}}</text>
+        </view>
+        <text wx:if="{{item.summary}}" class="guide-summary">{{item.summary}}</text>
+        <view class="row between guide-foot">
+          <text wx:if="{{item.metaText}}" class="small guide-meta">{{item.metaText}}</text>
+          <text wx:if="{{item.statsText}}" class="small guide-stats">{{item.statsText}}</text>
+        </view>
+      </view>
+    </block>
+
+    <text class="caption">内容由 Web 管理后台维护 · 仅展示已发布攻略</text>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
+</view>

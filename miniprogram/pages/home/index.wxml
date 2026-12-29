@@ -75,27 +75,58 @@
       <image class="sm" src="/assets/ArrowRight-ink.png" mode="aspectFit" />
     </view>
 
-    <view class="row between sectionTitle">
-      <view class="heading">俱乐部事务</view>
-    </view>
-
-    <view class="shortcuts card row">
-      <view
-        wx:for="{{shortcuts}}"
-        wx:key="id"
-        class="shortcut flex"
-        data-url="{{item.url}}"
-        bindtap="goShortcut"
-        hover-class="shortcut-pressed"
-        role="button"
-        aria-label="{{item.title}}"
-      >
-        <view class="tile center {{item.color}}">
-          <image class="bigIcon" src="{{item.icon}}" mode="aspectFit" />
-        </view>
-        <text>{{item.title}}</text>
+    <block wx:if="{{latestAnnouncement}}">
+      <view class="row between sectionTitle">
+        <view class="heading">最新公告</view>
+        <view class="noticeDate">{{latestAnnouncement.dateLabel}}</view>
       </view>
-    </view>
+
+      <view
+        class="card noticeCard"
+        bindtap="goAnnouncement"
+        hover-class="noticeCard-pressed"
+        role="button"
+        aria-label="查看公告：{{latestAnnouncement.title}}"
+      >
+        <view class="center noticeIcon">
+          <image class="noticeIconImg" src="/assets/Bell-mint.png" mode="aspectFit" />
+        </view>
+        <view class="flex noticeBody">
+          <text class="noticeTitle">{{latestAnnouncement.title}}</text>
+          <text wx:if="{{latestAnnouncement.excerpt}}" class="noticeExcerpt">{{latestAnnouncement.excerpt}}</text>
+          <view class="row noticeFoot">
+            <text wx:if="{{latestAnnouncement.author}}" class="noticeAuthor">{{latestAnnouncement.author}}</text>
+            <view class="flex"></view>
+            <text class="noticeLink">查看</text>
+            <image class="tiny" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{shortcuts.length}}">
+      <view class="row between sectionTitle">
+        <view class="heading">俱乐部事务</view>
+      </view>
+
+      <view class="shortcuts card row">
+        <view
+          wx:for="{{shortcuts}}"
+          wx:key="id"
+          class="shortcut flex"
+          data-url="{{item.url}}"
+          bindtap="goShortcut"
+          hover-class="shortcut-pressed"
+          role="button"
+          aria-label="{{item.title}}"
+        >
+          <view class="tile center {{item.color}}">
+            <image class="bigIcon" src="{{item.icon}}" mode="aspectFit" />
+          </view>
+          <text>{{item.title}}</text>
+        </view>
+      </view>
+    </block>
 
     <text class="caption">数据来自 Web 管理端 · 实时同步</text>
   </view>
