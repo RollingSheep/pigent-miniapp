@@ -21,7 +21,15 @@
 
     <view class="row between sectionTitle">
       <view class="heading">本周怪物讨伐</view>
-      <view class="row action" bindtap="showRegular" hover-class="primary-pressed" role="button">
+      <view
+        class="row action {{canReply ? '' : 'disabled'}}"
+        bindtap="openReply"
+        data-mode="regular"
+        hover-class="primary-pressed"
+        role="button"
+        aria-label="常规安排"
+        aria-disabled="{{!canReply}}"
+      >
         <image class="sm" src="/assets/Settings2-gray.png" mode="aspectFit" />
         <text>常规安排</text>
       </view>
@@ -73,6 +81,22 @@
       </view>
     </view>
 
+    <view wx:if="{{!loading && !error}}" class="mt">
+      <view
+        class="primary row center {{canReply ? '' : 'disabled'}}"
+        bindtap="openReply"
+        data-mode="week"
+        hover-class="primary-pressed"
+        role="button"
+        aria-label="回复本周"
+        aria-disabled="{{!canReply}}"
+      >
+        <image class="sm" src="/assets/Swords-ink.png" mode="aspectFit" />
+        <text>回复本周</text>
+      </view>
+      <view wx:if="{{!canReply}}" class="replyTip">本周讨伐不足两场，暂无法回复</view>
+    </view>
+
     <view wx:if="{{hasActivities}}" class="primary row center mt" bindtap="goActivities" hover-class="primary-pressed">
       <text>活动报名 / 签到</text>
       <image class="sm" src="/assets/ArrowRight-ink.png" mode="aspectFit" />
@@ -110,4 +134,50 @@
   </view>
 
   <bottom-nav current="home" tabs="{{navTabs}}" />
+
+  <view wx:if="{{showReply}}" class="cover" bindtap="closeReply" catchtouchmove="noop"></view>
+  <view wx:if="{{showReply}}" class="sheet replySheet">
+    <view class="grip"></view>
+    <view class="row between sheetHead">
+      <view class="flex">
+        <view class="strong">{{replyMode === 'regular' ? '常规安排' : '回复本周'}}</view>
+        <view class="small replySub">{{replyMode === 'regular' ? '设置每周默认安排，可随时调整' : '选择本周两场的安排，仅提交本人回复'}}</view>
+      </view>
+      <view class="close center" bindtap="closeReply" hover-class="primary-pressed" role="button" aria-label="关闭">
+        <image class="icon" src="/assets/X-gray.png" mode="aspectFit" />
+      </view>
+    </view>
+
+    <view class="choices replyChoices">
+      <view
+        wx:for="{{replyOptions}}"
+        wx:key="value"
+        class="choice center {{replyOption === item.value ? 'chosen' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="chooseReply"
+        hover-class="primary-pressed"
+        role="button"
+        aria-label="{{item.label}}"
+      >
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{replyMode === 'regular' && regularSummary}}" class="note small">当前常规：{{regularSummary}}</view>
+    <view wx:if="{{replyMode === 'week'}}" class="note small">本周回复仅对本周生效；已截止的场次无法修改，请以提交结果为准。</view>
+
+    <view class="row replyActions">
+      <view class="outline flex center" bindtap="closeReply" hover-class="primary-pressed" role="button">取消</view>
+      <view
+        class="primary row center flex {{replySaving ? 'saving' : ''}}"
+        bindtap="submitReply"
+        hover-class="primary-pressed"
+        role="button"
+        aria-label="保存回复"
+        aria-disabled="{{replySaving}}"
+      >
+        <text>{{replySaving ? '保存中…' : '保存'}}</text>
+      </view>
+    </view>
+  </view>
 </view>

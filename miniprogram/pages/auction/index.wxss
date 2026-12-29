@@ -1,5 +1,16 @@
 @import "../../styles/prototype.wxss";
 
-.auction-pressed {
+.auction-pressed,
+.choice-pressed {
   opacity: 0.7;
+}
+
+.choice.picked {
+  background: var(--spot);
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.choice.disabled {
+  opacity: 0.5;
 }

@@ -23,7 +23,7 @@
               <image class="sm" src="/assets/CalendarDays-blue.png" mode="aspectFit" />
               <text>{{item.dateLabel}}　{{item.weekday}}</text>
             </view>
-            <view wx:if="{{!auction.staff}}" class="tag {{item.feedbackTone}}">
+            <view wx:if="{{item.isMine}}" class="tag {{item.feedbackTone}}">
               <text>{{item.feedback}}</text>
             </view>
           </view>
@@ -32,6 +32,33 @@
           <view class="small">{{item.memberText}}</view>
           <view wx:if="{{item.pending}}" class="small">待核对：{{item.pending}}</view>
           <view wx:if="{{item.support}}" class="small">支援：{{item.support}}</view>
+          <view wx:if="{{item.isMine}}" class="row choices">
+            <view
+              class="choice flex {{item.choice === 'confirmed' ? 'picked' : ''}} {{actingKey ? 'disabled' : ''}}"
+              data-key="{{item.key}}"
+              data-choice="confirmed"
+              bindtap="onFeedback"
+              hover-class="choice-pressed"
+              role="button"
+              aria-label="确认参加"
+              aria-disabled="{{actingKey ? true : false}}"
+            >
+              <text>{{actingKey === item.key && actingChoice === 'confirmed' ? '处理中…' : '确认参加'}}</text>
+            </view>
+            <view
+              class="choice flex {{item.choice === 'unavailable' ? 'picked' : ''}} {{actingKey ? 'disabled' : ''}}"
+              data-key="{{item.key}}"
+              data-choice="unavailable"
+              bindtap="onFeedback"
+              hover-class="choice-pressed"
+              role="button"
+              aria-label="无法参加"
+              aria-disabled="{{actingKey ? true : false}}"
+            >
+              <text>{{actingKey === item.key && actingChoice === 'unavailable' ? '处理中…' : '无法参加'}}</text>
+            </view>
+          </view>
+          <view wx:if="{{item.isMine && !auction.published}}" class="note small warn">当前为草稿版本，发布后才能提交确认。</view>
         </view>
       </view>
       <view wx:else class="card inset">
@@ -39,7 +66,7 @@
       </view>
     </block>
 
-    <view class="caption center">当前为查询页 · 确认或无法参加请在 Web 活动调度反馈</view>
+    <view class="caption center">反馈会同步到 Web 活动调度 · 仅可确认本人所在场次</view>
   </view>
 
   <bottom-nav tabs="{{navTabs}}" />

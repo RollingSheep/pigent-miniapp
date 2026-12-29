@@ -329,6 +329,7 @@ const teamRaw = {
   week: '2026-12-29',
   own: 'm3',
   selected: { version: 'v3', published: true },
+  published: 'v3',
   roster: [
     { id: 'm1', name: '甲', path: '战士' },
     { id: 'm2', name: '乙', path: '窥秘人' },
@@ -405,8 +406,12 @@ test('data-view teamView: groups rows, pads six seats, maps seats and identifies
   const result = view.teamView(teamRaw);
   assert.equal(result.date, '12月29日');
   assert.equal(result.week, '2026-12-29');
+  assert.equal(result.rawDate, '2026-12-29');
   assert.equal(result.status, '已发布');
   assert.equal(result.published, true);
+  assert.equal(result.version, 'v3');
+  assert.equal(result.publishedVersion, 'v3');
+  assert.equal(result.kind, 'teams');
   assert.equal(result.filledCount, 5);
   assert.deepEqual(result.ownTeam, { raid: 1, squad: 1, seat: 6 });
   assert.equal(result.ownName, '丙');
@@ -423,6 +428,7 @@ test('data-view teamView: groups rows, pads six seats, maps seats and identifies
   assert.equal(firstGroup.filled, 3);
   assert.deepEqual(firstGroup.seats[0], {
     seat: 1,
+    rowIndex: null,
     empty: true,
     name: '空位',
     path: '',
@@ -430,10 +436,12 @@ test('data-view teamView: groups rows, pads six seats, maps seats and identifies
     contact: '',
     puppet: '',
     isMe: false,
+    choice: '',
     feedback: '',
   });
 
   const seat2 = firstGroup.seats[1];
+  assert.equal(seat2.rowIndex, 2);
   assert.equal(seat2.empty, false);
   assert.equal(seat2.name, '甲');
   assert.equal(seat2.path, '战士');
@@ -441,16 +449,20 @@ test('data-view teamView: groups rows, pads six seats, maps seats and identifies
   assert.equal(seat2.contact, '人脉-甲');
   assert.equal(seat2.puppet, '秘偶-甲');
   assert.equal(seat2.isMe, false);
+  assert.equal(seat2.choice, 'confirmed');
   assert.equal(seat2.feedback, '已确认参加');
 
   const seat3 = firstGroup.seats[2];
+  assert.equal(seat3.rowIndex, 3);
   assert.equal(seat3.name, '乙');
   assert.equal(seat3.empty, false);
   assert.equal(seat3.contact, '', 'a filled seat uses the member contact, not the empty-seat preset');
   assert.equal(seat3.puppet, '', 'a filled seat uses the member puppet, not the empty-seat preset');
+  assert.equal(seat3.choice, '');
   assert.equal(seat3.feedback, '');
 
   const seat4 = firstGroup.seats[3];
+  assert.equal(seat4.rowIndex, 4);
   assert.equal(seat4.empty, true);
   assert.equal(seat4.name, '空位');
   assert.equal(seat4.path, '');
@@ -458,19 +470,24 @@ test('data-view teamView: groups rows, pads six seats, maps seats and identifies
   assert.equal(seat4.puppet, '空位秘偶4');
   assert.equal(seat4.isMe, false);
 
+  assert.equal(firstGroup.seats[4].rowIndex, null);
+  assert.equal(firstGroup.seats[4].choice, '');
   assert.equal(firstGroup.seats[4].empty, true);
 
   const seat6 = firstGroup.seats[5];
+  assert.equal(seat6.rowIndex, 5, 'feedback writes use the original raw rows index, not the seat number');
   assert.equal(seat6.name, '丙');
   assert.equal(seat6.path, '歌颂者');
   assert.equal(seat6.role, '颂歌');
   assert.equal(seat6.contact, '人脉-丙');
   assert.equal(seat6.puppet, '');
   assert.equal(seat6.isMe, true);
+  assert.equal(seat6.choice, 'unavailable');
   assert.equal(seat6.feedback, '无法参加');
 
   const secondGroup = result.groups[1];
   assert.equal(secondGroup.filled, 1);
+  assert.equal(secondGroup.seats[0].rowIndex, 1);
   assert.equal(secondGroup.seats[0].name, '丁');
   assert.equal(secondGroup.seats[0].role, '坦克');
   assert.equal(secondGroup.seats[0].contact, '');
@@ -479,6 +496,7 @@ test('data-view teamView: groups rows, pads six seats, maps seats and identifies
 
   const thirdGroup = result.groups[2];
   assert.equal(thirdGroup.filled, 1);
+  assert.equal(thirdGroup.seats[0].rowIndex, 0);
   assert.equal(thirdGroup.seats[0].name, '丁');
   assert.equal(thirdGroup.seats[0].contact, '');
   assert.equal(thirdGroup.seats[0].puppet, '');
@@ -488,6 +506,9 @@ test('data-view teamView: tolerates drafts, empty plans and roster-less members'
   const draft = view.teamView({ selected: { published: false }, rows: [] });
   assert.equal(draft.status, '草稿版本');
   assert.equal(draft.published, false);
+  assert.equal(draft.version, '');
+  assert.equal(draft.publishedVersion, '');
+  assert.equal(draft.rawDate, '');
   assert.deepEqual(draft.groups, []);
   assert.equal(draft.ownTeam, null);
 
@@ -496,6 +517,8 @@ test('data-view teamView: tolerates drafts, empty plans and roster-less members'
   assert.equal(empty.published, false);
   assert.equal(empty.date, '');
   assert.equal(empty.week, '');
+  assert.equal(empty.version, '');
+  assert.equal(empty.publishedVersion, '');
   assert.equal(empty.ownTeam, null);
   assert.equal(empty.ownName, '');
 
@@ -777,6 +800,7 @@ test('data-view auctionView: sorts by date/time, maps members, feedback and uniq
     staff: false,
     date: '2026-12-29',
     selected: { published: true },
+    published: 'v9',
     own: 'm2',
     roster: [
       { id: 'm1', name: '甲' },
@@ -788,15 +812,23 @@ test('data-view auctionView: sorts by date/time, maps members, feedback and uniq
   const result = view.auctionView(raw);
   assert.equal(result.staff, false);
   assert.equal(result.date, '12月29日');
+  assert.equal(result.rawDate, '2026-12-29');
   assert.equal(result.status, '已发布');
   assert.equal(result.published, true);
+  assert.equal(result.version, 'v9');
+  assert.equal(result.publishedVersion, 'v9');
+  assert.equal(result.kind, 'auction');
   assert.equal(result.rows.length, 3);
   assert.deepEqual(result.rows.map((row) => row.time), ['09:00', '20:00', '21:00']);
   assert.deepEqual(result.rows.map((row) => row.key), ['0', '1', '2']);
+  assert.deepEqual(result.rows.map((row) => row.rowIndex), [2, 1, 0]);
   assert.equal(new Set(result.rows.map((row) => row.key)).size, 3);
   assert.deepEqual(inputRows.map((row) => row.time), ['21:00', '20:00', '09:00'], 'input rows stay untouched');
 
   const first = result.rows[0];
+  assert.equal(first.rowIndex, 2, 'display sorting must not change the raw rows index');
+  assert.equal(first.kind, 'auction');
+  assert.equal(first.version, 'v9');
   assert.equal(first.date, '2026-12-29');
   assert.equal(first.dateLabel, '12月29日');
   assert.equal(first.weekday, '周二');
@@ -808,11 +840,13 @@ test('data-view auctionView: sorts by date/time, maps members, feedback and uniq
   assert.equal(first.memberCount, 2);
   assert.equal(first.pending, '');
   assert.equal(first.support, '');
+  assert.equal(first.choice, '');
   assert.equal(first.feedback, '未反馈');
   assert.equal(first.feedbackTone, 'idle');
   assert.equal(first.isMine, false);
 
   const second = result.rows[1];
+  assert.equal(second.rowIndex, 1);
   assert.equal(second.dateLabel, '12月29日');
   assert.equal(second.weekday, '周二');
   assert.equal(second.place, '地点待定');
@@ -820,11 +854,13 @@ test('data-view auctionView: sorts by date/time, maps members, feedback and uniq
   assert.deepEqual(second.names, []);
   assert.equal(second.memberText, '暂未指定成员');
   assert.equal(second.memberCount, 0);
+  assert.equal(second.choice, '');
   assert.equal(second.feedback, '未反馈');
   assert.equal(second.feedbackTone, 'idle');
   assert.equal(second.isMine, false);
 
   const third = result.rows[2];
+  assert.equal(third.rowIndex, 0);
   assert.equal(third.dateLabel, '12月31日');
   assert.equal(third.weekday, '周四');
   assert.equal(third.place, '大厅');
@@ -834,6 +870,7 @@ test('data-view auctionView: sorts by date/time, maps members, feedback and uniq
   assert.equal(third.memberCount, 2);
   assert.equal(third.pending, '待定一人');
   assert.equal(third.support, '支援A');
+  assert.equal(third.choice, 'confirmed');
   assert.equal(third.feedback, '已确认');
   assert.equal(third.feedbackTone, 'ok');
   assert.equal(third.isMine, true);
@@ -857,9 +894,14 @@ test('data-view auctionView: maps own feedback variants and plan status', () => 
   });
   assert.deepEqual(mine.rows.map((row) => row.feedback), ['无法参加', '未反馈', '未反馈']);
   assert.deepEqual(mine.rows.map((row) => row.feedbackTone), ['off', 'idle', 'idle']);
+  assert.deepEqual(mine.rows.map((row) => row.choice), ['unavailable', '', '']);
+  assert.deepEqual(mine.rows.map((row) => row.rowIndex), [0, 1, 2]);
+  assert.deepEqual(mine.rows.map((row) => row.version), ['', '', '']);
   assert.deepEqual(mine.rows.map((row) => row.isMine), [true, true, true]);
   assert.equal(mine.status, '暂无拍卖安排');
   assert.equal(mine.published, false);
+  assert.equal(mine.version, '');
+  assert.equal(mine.publishedVersion, '');
   assert.equal(mine.staff, false);
   assert.equal(mine.date, '');
 
@@ -871,6 +913,7 @@ test('data-view auctionView: maps own feedback variants and plan status', () => 
   });
   assert.equal(draft.status, '草稿版本');
   assert.equal(draft.published, false);
+  assert.equal(draft.version, '');
   assert.equal(draft.staff, true);
   assert.equal(draft.date, '12月29日');
   assert.deepEqual(draft.rows, []);
@@ -878,6 +921,40 @@ test('data-view auctionView: maps own feedback variants and plan status', () => 
   const published = view.auctionView({ selected: { published: true } });
   assert.equal(published.status, '已发布');
   assert.equal(published.published, true);
+  assert.equal(published.version, '', 'selected.version must not be used as the feedback version');
+});
+
+test('data-view teamView/auctionView: feedback version only comes from top-level published', () => {
+  const team = view.teamView({
+    date: '2026-12-29',
+    selected: { version: 'draft-2', published: false },
+    published: 'pub-1',
+    rows: [],
+  });
+  assert.equal(team.version, 'pub-1');
+  assert.equal(team.publishedVersion, 'pub-1');
+  assert.equal(team.published, false, 'a staff-selected draft is not reported as published');
+
+  const draftOnly = view.teamView({
+    selected: { version: 'draft-1', published: true },
+    rows: [],
+  });
+  assert.equal(draftOnly.version, '');
+  assert.equal(draftOnly.publishedVersion, '');
+
+  const auction = view.auctionView({
+    date: '2026-12-29',
+    selected: { version: 'draft-1', published: true },
+    published: 7,
+    rows: [{ date: '2026-12-29', time: '10:00', members: [] }],
+  });
+  assert.equal(auction.version, 7);
+  assert.equal(auction.publishedVersion, 7);
+  assert.equal(auction.rows[0].version, 7);
+
+  const auctionDraft = view.auctionView({ selected: { version: 'draft-1', published: true } });
+  assert.equal(auctionDraft.version, '');
+  assert.equal(auctionDraft.publishedVersion, '');
 });
 
 test('data-view alliesView: separates local and cross and filters inactive entries', () => {
@@ -1187,6 +1264,9 @@ test('data-view: every view tolerates missing raw input', () => {
     assert.equal(team.filledCount, 0);
     assert.equal(team.ownTeam, null);
     assert.equal(team.status, '暂无队伍安排');
+    assert.equal(team.version, '');
+    assert.equal(team.publishedVersion, '');
+    assert.equal(team.rawDate, '');
 
     const hunt = view.huntView(raw);
     assert.equal(hunt.staff, false);
@@ -1200,6 +1280,9 @@ test('data-view: every view tolerates missing raw input', () => {
     assert.deepEqual(auction.rows, []);
     assert.equal(auction.status, '暂无拍卖安排');
     assert.equal(auction.published, false);
+    assert.equal(auction.version, '');
+    assert.equal(auction.publishedVersion, '');
+    assert.equal(auction.rawDate, '');
 
     const allies = view.alliesView(raw);
     assert.deepEqual(allies, { rows: [], local: [], cross: [] });

@@ -14,3 +14,38 @@
   padding-top: 24rpx;
   padding-bottom: 24rpx;
 }
+
+.disabled {
+  opacity: 0.45;
+}
+
+.replyTip {
+  margin-top: 14rpx;
+  color: var(--hot);
+  font-size: 23rpx;
+  text-align: center;
+}
+
+.replySub {
+  margin-top: 4rpx;
+}
+
+.replyChoices {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.replyChoices .choice.chosen {
+  background: var(--spot);
+  color: var(--teal);
+}
+
+.replyActions {
+  gap: 16rpx;
+  margin-top: 26rpx;
+}
+
+.saving {
+  opacity: 0.6;
+}

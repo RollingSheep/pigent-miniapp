@@ -44,6 +44,16 @@ function rosterMap(raw) {
   return map;
 }
 
+function planVersion(raw) {
+  // Feedback writes are validated against the latest published plan version.
+  // Only trust the response's top-level published version; selected.version
+  // can be a staff-only draft and must never be submitted.
+  const published = raw && raw.published;
+  if (typeof published === 'string' && published !== '') return published;
+  if (typeof published === 'number') return published;
+  return '';
+}
+
 function membersView(raw) {
   const ownId = raw && raw.ownId ? String(raw.ownId) : '';
   const rows = (Array.isArray(raw && raw.rows) ? raw.rows : []).map((row) => {
@@ -148,15 +158,17 @@ function teamView(raw) {
   const ownId = raw && raw.own ? String(raw.own) : '';
   const rows = Array.isArray(raw && raw.rows) ? raw.rows : [];
   const selected = raw && raw.selected ? raw.selected : null;
+  const publishedVersion = planVersion(raw);
   const byTeam = new Map();
-  for (const row of rows) {
+  rows.forEach((row, rowIndex) => {
+    if (!row) return;
     const raid = Number(row.raid || 0);
     const squad = Number(row.squad || 0);
-    if (!raid || !squad) continue;
+    if (!raid || !squad) return;
     const key = raid + '/' + squad;
     if (!byTeam.has(key)) byTeam.set(key, { raid, squad, rows: [] });
-    byTeam.get(key).rows.push(row);
-  }
+    byTeam.get(key).rows.push({ row, rowIndex });
+  });
   const groups = [];
   let filledCount = 0;
   let ownTeam = null;
@@ -165,16 +177,21 @@ function teamView(raw) {
     .forEach((team) => {
       const seats = Array.from({ length: 6 }, (_, index) => {
         const seatNumber = index + 1;
-        const row = team.rows.find((item) => Number(item.seat) === seatNumber) || null;
+        const found = team.rows.find((item) => Number(item.row.seat) === seatNumber) || null;
+        const row = found ? found.row : null;
         const member = row && row.member ? roster[String(row.member)] : null;
         const empty = !row || !row.member;
         const answer = !empty && row.answers ? row.answers[String(row.member)] : null;
+        const choice = answer && answer.choice ? String(answer.choice) : '';
         if (!empty) filledCount += 1;
         if (!empty && String(row.member) === ownId) {
           ownTeam = { raid: team.raid, squad: team.squad, seat: seatNumber };
         }
         return {
           seat: seatNumber,
+          // Original index in the plan's raw rows array; the API addresses
+          // feedback by this index, not by the padded seat position.
+          rowIndex: found ? found.rowIndex : null,
           empty,
           name: empty ? '空位' : String(member ? member.name : row.member),
           path: empty ? '' : String((member && member.path) || ''),
@@ -184,9 +201,8 @@ function teamView(raw) {
           contact: empty ? String((row && row.presetContact) || '') : String(row.contact || ''),
           puppet: empty ? String((row && row.presetPuppet) || '') : String(row.puppet || ''),
           isMe: !empty && String(row.member) === ownId,
-          feedback: answer && answer.choice
-            ? (answer.choice === 'confirmed' ? '已确认参加' : '无法参加')
-            : '',
+          choice,
+          feedback: choice ? (choice === 'confirmed' ? '已确认参加' : '无法参加') : '',
         };
       });
       groups.push({
@@ -199,7 +215,12 @@ function teamView(raw) {
     });
   return {
     date: raw && raw.date ? format.dateLabel(raw.date) : '',
+    rawDate: raw && raw.date ? String(raw.date) : '',
     week: raw && raw.week || '',
+    // Version sent to PUT /api/miniapp/data/feedback as `version`.
+    version: publishedVersion,
+    publishedVersion,
+    kind: 'teams',
     status: !selected ? '暂无队伍安排' : (selected.published ? '已发布' : '草稿版本'),
     published: Boolean(selected && selected.published),
     groups,
@@ -278,16 +299,23 @@ function huntView(raw) {
 function auctionView(raw) {
   const roster = rosterMap(raw);
   const ownId = raw && raw.own ? String(raw.own) : '';
+  const publishedVersion = planVersion(raw);
   const rows = (Array.isArray(raw && raw.rows) ? raw.rows : [])
-    .slice()
-    .sort((left, right) => String((left.date || '') + (left.time || '')).localeCompare(String((right.date || '') + (right.time || ''))))
-    .map((row, index) => {
+    .map((row, rowIndex) => ({ row: row || {}, rowIndex }))
+    .sort((left, right) => String((left.row.date || '') + (left.row.time || '')).localeCompare(String((right.row.date || '') + (right.row.time || ''))))
+    .map((entry, index) => {
+      const row = entry.row;
       const members = Array.isArray(row.members) ? row.members.map(String) : [];
       const names = members.map((id) => String((roster[id] && roster[id].name) || id));
       const ownAnswer = ownId && row.answers ? row.answers[ownId] : null;
       const choice = ownAnswer && ownAnswer.choice ? String(ownAnswer.choice) : '';
       return {
         key: String(index),
+        // Original index in the plan's raw rows array; rows are re-sorted for
+        // display, so this must stay the unsorted index for feedback writes.
+        rowIndex: entry.rowIndex,
+        kind: 'auction',
+        version: publishedVersion,
         date: String(row.date || ''),
         dateLabel: format.dateLabel(row.date),
         weekday: weekdayLabel(row.date),
@@ -299,6 +327,7 @@ function auctionView(raw) {
         memberCount: names.length,
         pending: String(row.pending || ''),
         support: String(row.support || ''),
+        choice,
         feedback: choice === 'confirmed' ? '已确认' : (choice === 'unavailable' ? '无法参加' : '未反馈'),
         feedbackTone: choice === 'confirmed' ? 'ok' : (choice === 'unavailable' ? 'off' : 'idle'),
         isMine: Boolean(ownId && members.indexOf(ownId) >= 0),
@@ -307,6 +336,11 @@ function auctionView(raw) {
   return {
     staff: Boolean(raw && raw.staff),
     date: raw && raw.date ? format.dateLabel(raw.date) : '',
+    rawDate: raw && raw.date ? String(raw.date) : '',
+    // Version sent to PUT /api/miniapp/data/feedback as `version`.
+    version: publishedVersion,
+    publishedVersion,
+    kind: 'auction',
     status: raw && raw.selected ? (raw.selected.published ? '已发布' : '草稿版本') : '暂无拍卖安排',
     published: Boolean(raw && raw.selected && raw.selected.published),
     rows,

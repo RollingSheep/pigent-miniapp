@@ -10,6 +10,8 @@ Page({
     group: null,
     ownSeat: null,
     expandedSeat: 0,
+    submitting: false,
+    submittingChoice: '',
   },
 
   onLoad() {
@@ -85,5 +87,64 @@ Page({
     const seat = Number(event.currentTarget.dataset.seat || 0);
     if (!seat) return;
     this.setData({ expandedSeat: this.data.expandedSeat === seat ? 0 : seat });
+  },
+
+  onFeedback(event) {
+    if (this.data.submitting || this._feedbackPending) return;
+    const choice = String((event.currentTarget.dataset || {}).choice || '');
+    if (choice !== 'confirmed' && choice !== 'unavailable') return;
+    const team = this.data.team;
+    const ownSeat = this.data.ownSeat;
+    if (!team || !ownSeat || !ownSeat.isMe) return;
+
+    const rowIndex = ownSeat.rowIndex;
+    if (typeof rowIndex !== 'number' || !Number.isFinite(rowIndex) || rowIndex < 0 || Math.floor(rowIndex) !== rowIndex) {
+      this.showFeedbackError('无法定位本人所在的队伍行，请刷新后重试');
+      return;
+    }
+    const date = team.rawDate;
+    if (!date) {
+      this.showFeedbackError('无法获取队伍安排日期，请刷新后重试');
+      return;
+    }
+    if (!team.published) {
+      this.showFeedbackError('当前队伍安排为草稿版本，发布后才能提交确认，请刷新后重试');
+      return;
+    }
+    const version = team.publishedVersion;
+    if (version === '' || version === null || version === undefined) {
+      this.showFeedbackError('当前队伍安排缺少已发布版本号，暂时无法提交确认，请刷新后重试');
+      return;
+    }
+
+    this._feedbackPending = true;
+    this.setData({ submitting: true, submittingChoice: choice });
+    api.submitFeedback({
+      kind: 'teams',
+      date,
+      index: rowIndex,
+      choice,
+      version,
+    })
+      .then(() => {
+        wx.showToast({
+          title: choice === 'confirmed' ? '已确认参加' : '已反馈无法参加',
+          icon: 'success',
+        });
+        return this.loadData();
+      })
+      .catch((error) => this.showFeedbackError(error))
+      .then(() => {
+        this._feedbackPending = false;
+        this.setData({ submitting: false, submittingChoice: '' });
+      });
+  },
+
+  showFeedbackError(error) {
+    wx.showModal({
+      title: '操作没有成功',
+      content: (error && error.message) || (typeof error === 'string' && error) || '反馈提交失败，请稍后重试',
+      showCancel: false,
+    });
   },
 });

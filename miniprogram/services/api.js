@@ -543,6 +543,16 @@ function getDataSection(section, options) {
   return request('/api/miniapp/data/' + encodeURIComponent(section) + query);
 }
 
+function replyHunt(input) {
+  if (isMockMode()) return Promise.reject(new Error('本地 mock 模式暂不支持周常回复'));
+  return request('/api/miniapp/data/hunt/reply', { method: 'PUT', data: input });
+}
+
+function submitFeedback(input) {
+  if (isMockMode()) return Promise.reject(new Error('本地 mock 模式暂不支持反馈'));
+  return request('/api/miniapp/data/feedback', { method: 'PUT', data: input });
+}
+
 function signupActivity(id, choice) {
   if (isMockMode()) {
     const account = mockCurrentAccount();
@@ -606,6 +616,8 @@ module.exports = {
   getDataSections,
   getDataSection,
   getProfile,
+  replyHunt,
+  submitFeedback,
   signupActivity,
   checkInActivity,
   wechatLogin,

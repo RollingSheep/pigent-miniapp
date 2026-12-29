@@ -9,6 +9,31 @@ const SHORTCUTS = [
   { id: 'allies', title: '盟友名录', icon: '/assets/Handshake-lilac.png', color: 'lav', url: '/pages/allies/index' },
 ];
 
+const REPLY_OPTIONS = [
+  { value: 'both', label: '两场都来', choices: ['yes', 'yes'] },
+  { value: 'wed', label: '只周三', choices: ['yes', 'no'] },
+  { value: 'fri', label: '只周五', choices: ['no', 'yes'] },
+  { value: 'none', label: '两场请假', choices: ['no', 'no'] },
+  { value: 'unknown', label: '暂不确定', choices: ['pending', 'pending'] },
+];
+
+const OPTION_BY_CHOICES = {
+  'yes,yes': 'both',
+  'yes,no': 'wed',
+  'no,yes': 'fri',
+  'no,no': 'none',
+  'pending,pending': 'unknown',
+};
+
+function optionFromChoices(first, second) {
+  return OPTION_BY_CHOICES[String(first) + ',' + String(second)] || 'unknown';
+}
+
+function optionFromSessions(sessions, field) {
+  if (!Array.isArray(sessions) || sessions.length < 2) return 'unknown';
+  return optionFromChoices(sessions[0] && sessions[0][field], sessions[1] && sessions[1][field]);
+}
+
 Page({
   data: {
     loading: true,
@@ -20,6 +45,13 @@ Page({
     huntSessions: [],
     huntReceipt: '',
     regularSummary: '',
+    huntWeek: '',
+    canReply: false,
+    showReply: false,
+    replyMode: 'week',
+    replyOption: 'unknown',
+    replyOptions: REPLY_OPTIONS.map((item) => ({ value: item.value, label: item.label })),
+    replySaving: false,
     shortcuts: [],
     hasActivities: false,
   },
@@ -83,7 +115,15 @@ Page({
       })
       .then((raw) => {
         if (!raw) {
-          this.setData({ loading: false, huntSessions: [], huntReceipt: '' });
+          this.setData({
+            loading: false,
+            huntSessions: [],
+            huntReceipt: '',
+            huntWeek: '',
+            regularSummary: '',
+            canReply: false,
+            showReply: false,
+          });
           return;
         }
         const hunt = dataView.huntView(raw);
@@ -95,9 +135,13 @@ Page({
               : '--.--',
           });
         });
+        const canReply = huntSessions.length >= 2;
         this.setData({
           loading: false,
           huntSessions,
+          huntWeek: hunt.week || '',
+          canReply,
+          showReply: canReply ? this.data.showReply : false,
           regularSummary: hunt.ownExists
             ? hunt.sessions.map((item) => item.weekday + ' ' + item.ownRegularLabel).join(' / ')
             : '',
@@ -111,6 +155,9 @@ Page({
           loading: false,
           error: (error && error.message) || '首页数据加载失败',
           huntSessions: [],
+          huntWeek: '',
+          canReply: false,
+          showReply: false,
           shortcuts: [],
         });
       })
@@ -141,12 +188,92 @@ Page({
     wx.navigateTo({ url });
   },
 
-  showRegular() {
-    wx.showModal({
-      title: '每周常规安排',
-      content: this.data.regularSummary || '暂未设置常规安排',
-      showCancel: false,
-      confirmText: '知道了',
+  openReply(event) {
+    const dataset = (event && event.currentTarget && event.currentTarget.dataset) || {};
+    const mode = dataset.mode === 'regular' ? 'regular' : 'week';
+    const sessions = this.data.huntSessions || [];
+    if (sessions.length < 2) {
+      wx.showToast({ title: '本周讨伐不足两场，暂无法回复', icon: 'none' });
+      return;
+    }
+    let option = 'unknown';
+    if (mode === 'regular') {
+      option = optionFromSessions(sessions, 'ownRegular');
+    } else if (sessions.some((item) => Boolean(item.ownChoice))) {
+      option = optionFromSessions(sessions, 'ownChoice');
+    } else {
+      option = optionFromSessions(sessions, 'ownRegular');
+    }
+    this.setData({
+      showReply: true,
+      replyMode: mode,
+      replyOption: option,
     });
   },
+
+  closeReply() {
+    if (this.data.replySaving) return;
+    this.setData({ showReply: false });
+  },
+
+  chooseReply(event) {
+    if (this.data.replySaving) return;
+    const value = event.currentTarget.dataset.value;
+    if (!value) return;
+    this.setData({ replyOption: value });
+  },
+
+  submitReply() {
+    if (this.data.replySaving || this.savingReply) return;
+    const sessions = this.data.huntSessions || [];
+    if (sessions.length < 2) {
+      wx.showToast({ title: '本周讨伐不足两场，暂无法回复', icon: 'none' });
+      return;
+    }
+    const selected = REPLY_OPTIONS.find((item) => item.value === this.data.replyOption);
+    if (!selected) {
+      wx.showToast({ title: '请选择回复选项', icon: 'none' });
+      return;
+    }
+    if (!this.data.huntWeek) {
+      wx.showModal({
+        title: '无法保存',
+        content: '缺少本周周次信息，请下拉刷新后重试',
+        showCancel: false,
+        confirmText: '知道了',
+      });
+      return;
+    }
+    const isRegular = this.data.replyMode === 'regular';
+    const input = {
+      week: this.data.huntWeek,
+      choices: selected.choices.slice(),
+      regular: isRegular,
+      versions: sessions.map((item) => item.version || ''),
+    };
+    this.savingReply = true;
+    this.setData({ replySaving: true });
+    api.replyHunt(input)
+      .then(() => {
+        this.savingReply = false;
+        this.setData({ showReply: false, replySaving: false });
+        wx.showToast({
+          title: isRegular ? '常规安排已保存' : '本周回复已保存',
+          icon: 'success',
+        });
+        this.loadData();
+      })
+      .catch((error) => {
+        this.savingReply = false;
+        this.setData({ replySaving: false });
+        wx.showModal({
+          title: '保存失败',
+          content: (error && error.message) || '保存失败，请稍后重试',
+          showCancel: false,
+          confirmText: '知道了',
+        });
+      });
+  },
+
+  noop() {},
 });

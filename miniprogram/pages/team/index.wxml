@@ -22,7 +22,7 @@
 
       <view wx:if="{{ownSeat}}" class="row between sectionTitle">
         <view class="heading">我的配置</view>
-        <view class="tag {{ownSeat.feedback ? 'ok' : 'plan'}}">
+        <view class="tag {{ownSeat.choice === 'confirmed' ? 'ok' : (ownSeat.choice === 'unavailable' ? 'off' : 'plan')}}">
           <view class="dot"></view>
           <text>{{ownSeat.feedback || '待确认'}}</text>
         </view>
@@ -43,7 +43,32 @@
           </view>
         </view>
         <view wx:if="{{ownSeat.role}}" class="note">本场职责：{{ownSeat.role}}</view>
-        <view class="note small">确认或调整配置请在 Web 活动调度完成。</view>
+        <view class="row choices">
+          <view
+            class="choice flex {{ownSeat.choice === 'confirmed' ? 'picked' : ''}} {{submitting ? 'disabled' : ''}}"
+            data-choice="confirmed"
+            bindtap="onFeedback"
+            hover-class="choice-pressed"
+            role="button"
+            aria-label="确认参加"
+            aria-disabled="{{submitting}}"
+          >
+            <text>{{submitting && submittingChoice === 'confirmed' ? '处理中…' : '确认参加'}}</text>
+          </view>
+          <view
+            class="choice flex {{ownSeat.choice === 'unavailable' ? 'picked' : ''}} {{submitting ? 'disabled' : ''}}"
+            data-choice="unavailable"
+            bindtap="onFeedback"
+            hover-class="choice-pressed"
+            role="button"
+            aria-label="无法参加"
+            aria-disabled="{{submitting}}"
+          >
+            <text>{{submitting && submittingChoice === 'unavailable' ? '处理中…' : '无法参加'}}</text>
+          </view>
+        </view>
+        <view wx:if="{{!team.published}}" class="note small warn">当前为草稿版本，发布后才能提交确认。</view>
+        <view class="note small">反馈会同步到 Web 活动调度；席位、人脉和秘偶调整仍请在 Web 完成。</view>
       </view>
       <view wx:else class="card pad">
         <view class="empty">当前账号还没有编入这支队伍</view>
@@ -95,7 +120,7 @@
       <view class="empty">暂无已发布的队伍安排</view>
     </view>
 
-    <view class="caption center">队伍配置由 Web 活动调度发布 · 本页为查询</view>
+    <view class="caption center">队伍配置由 Web 活动调度发布 · 可在此确认本人参加情况</view>
   </view>
 
   <bottom-nav current="team" tabs="{{navTabs}}" />

@@ -8,6 +8,8 @@ Page({
     navTabs: [],
     auction: null,
     rows: [],
+    actingKey: '',
+    actingChoice: '',
   },
 
   onLoad() {
@@ -62,5 +64,65 @@ Page({
       return;
     }
     this.loadData();
+  },
+
+  onFeedback(event) {
+    if (this.data.actingKey || this._feedbackPending) return;
+    const dataset = event.currentTarget.dataset || {};
+    const key = String(dataset.key || '');
+    const choice = String(dataset.choice || '');
+    if (!key || (choice !== 'confirmed' && choice !== 'unavailable')) return;
+    const auction = this.data.auction;
+    const row = this.data.rows.find((item) => item.key === key) || null;
+    if (!auction || !row || !row.isMine) return;
+
+    const rowIndex = row.rowIndex;
+    if (typeof rowIndex !== 'number' || !Number.isFinite(rowIndex) || rowIndex < 0 || Math.floor(rowIndex) !== rowIndex) {
+      this.showFeedbackError('无法定位本人所在的拍卖场次，请刷新后重试');
+      return;
+    }
+    if (!row.date) {
+      this.showFeedbackError('无法获取拍卖场次日期，请刷新后重试');
+      return;
+    }
+    if (!auction.published) {
+      this.showFeedbackError('当前拍卖排期为草稿版本，发布后才能提交确认，请刷新后重试');
+      return;
+    }
+    const version = auction.publishedVersion;
+    if (version === '' || version === null || version === undefined) {
+      this.showFeedbackError('当前拍卖排期缺少已发布版本号，暂时无法提交确认，请刷新后重试');
+      return;
+    }
+
+    this._feedbackPending = true;
+    this.setData({ actingKey: key, actingChoice: choice });
+    api.submitFeedback({
+      kind: 'auction',
+      date: row.date,
+      index: rowIndex,
+      choice,
+      version,
+    })
+      .then(() => {
+        wx.showToast({
+          title: choice === 'confirmed' ? '已确认参加' : '已反馈无法参加',
+          icon: 'success',
+        });
+        return this.loadData();
+      })
+      .catch((error) => this.showFeedbackError(error))
+      .then(() => {
+        this._feedbackPending = false;
+        this.setData({ actingKey: '', actingChoice: '' });
+      });
+  },
+
+  showFeedbackError(error) {
+    wx.showModal({
+      title: '操作没有成功',
+      content: (error && error.message) || (typeof error === 'string' && error) || '反馈提交失败，请稍后重试',
+      showCancel: false,
+    });
   },
 });
