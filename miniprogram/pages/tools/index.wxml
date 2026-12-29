@@ -11,48 +11,16 @@
     </view>
 
     <block wx:else>
-      <view class="card pad intro">
-        <view class="tag introTag">工具箱</view>
-        <view class="bigTitle">小工具</view>
-        <view class="sub">伤害、成本、攻略与查询资料</view>
-      </view>
-
       <view class="row between sectionTitle">
-        <text class="heading">工具入口</text>
-        <text class="small">共 {{entries.length}} 项</text>
+        <text class="heading">常用工具</text>
+        <text class="small">{{entries.length}} 项</text>
       </view>
 
-      <view
-        wx:for="{{entries}}"
-        wx:key="id"
-        class="card toolCard row"
-        data-url="{{item.url}}"
-        bindtap="openTool"
-        hover-class="tools-pressed"
-        role="button"
-        aria-label="{{item.title}}"
-      >
-        <view class="tile center {{item.color}}">
-          <image class="toolTileIcon" src="{{item.icon}}" mode="aspectFit" />
-        </view>
-        <view class="flex">
-          <view class="bold toolTitle">{{item.title}}</view>
-          <view class="small toolDesc">{{item.desc}}</view>
-        </view>
-        <image class="sm toolArrow" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
-      </view>
-
-      <block wx:if="{{lookupEntries.length}}">
-        <view class="row between sectionTitle moreSection">
-          <text class="heading">更多只读查询</text>
-          <text class="small">共 {{lookupEntries.length}} 项</text>
-        </view>
-        <view class="small lookupHint">仅展示当前账号已开放权限的查询与资料页面</view>
-
+      <view class="toolGrid">
         <view
-          wx:for="{{lookupEntries}}"
+          wx:for="{{entries}}"
           wx:key="id"
-          class="card toolCard row"
+          class="card toolCard"
           data-url="{{item.url}}"
           bindtap="openTool"
           hover-class="tools-pressed"
@@ -62,16 +30,13 @@
           <view class="tile center {{item.color}}">
             <image class="toolTileIcon" src="{{item.icon}}" mode="aspectFit" />
           </view>
-          <view class="flex">
-            <view class="bold toolTitle">{{item.title}}</view>
-            <view class="small toolDesc">{{item.desc}}</view>
-          </view>
-          <image class="sm toolArrow" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
+          <view class="bold toolTitle">{{item.title}}</view>
+          <view class="small toolDesc">{{item.desc}}</view>
         </view>
-      </block>
+      </view>
     </block>
 
-    <view class="caption center">工具数据与 Web 端保持一致 · 仅展示已开放入口</view>
+    <view class="caption center">更多查询请从首页或「我的」进入 · 数据与 Web 端一致</view>
   </view>
 
   <bottom-nav current="dragon" tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
