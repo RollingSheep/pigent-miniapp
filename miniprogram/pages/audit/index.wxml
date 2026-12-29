@@ -1,0 +1,87 @@
+<view class="root">
+  <app-topbar title="出勤核对" back="{{true}}" />
+
+  <view class="content">
+    <view wx:if="{{loading}}" class="card pad">
+      <view class="empty">正在读取讨伐出勤…</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card pad">
+      <view class="center action" bindtap="onRetry" hover-class="audit-pressed">加载失败，点击重试：{{error}}</view>
+    </view>
+
+    <block wx:else>
+      <view class="group panel">
+        <view class="between row">
+          <view class="label">讨伐出勤核对 · 本周</view>
+          <view class="lightBadge">仅管理可见</view>
+        </view>
+        <view class="bigTitle">{{auditSessions.length}} 场</view>
+        <view class="pale">回复状态和实到记录分开显示，核对不会修改报名</view>
+      </view>
+
+      <view wx:if="{{auditSessions.length}}">
+        <view wx:for="{{auditSessions}}" wx:key="key" class="card pad mt">
+          <view class="between row">
+            <view class="strong">{{item.title}}</view>
+            <view class="tag {{item.closed ? 'off' : 'ok'}}">
+              <view class="dot"></view>
+              <text>{{item.statusLabel}}</text>
+            </view>
+          </view>
+          <view class="small">{{item.dateLabel}} {{item.weekday}} · {{item.timeLabel}}{{item.difficulty ? ' · ' + item.difficulty : ''}}</view>
+
+          <view class="audit-stats row">
+            <view class="flex">
+              <view class="small">回复参加</view>
+              <view class="audit-number">{{item.counts.yes}}</view>
+            </view>
+            <view class="flex">
+              <view class="small">不参加</view>
+              <view class="audit-number">{{item.counts.no}}</view>
+            </view>
+            <view class="flex">
+              <view class="small">待定 / 未回</view>
+              <view class="audit-number">{{item.counts.pending + item.counts.noReply}}</view>
+            </view>
+            <view class="flex">
+              <view class="small">实际到场</view>
+              <view class="audit-number">{{item.counts.recorded ? item.counts.actual : '—'}}</view>
+            </view>
+          </view>
+
+          <view
+            class="link row"
+            data-key="{{item.key}}"
+            bindtap="toggleSession"
+            hover-class="audit-pressed"
+            role="button"
+          >
+            <text>{{item.expanded ? '收起成员明细' : '查看成员明细'}}</text>
+            <image class="tiny {{item.expanded ? 'down' : ''}}" src="/assets/ChevronRight-gray.png" mode="aspectFit" />
+          </view>
+
+          <view wx:if="{{item.expanded}}" class="card inset mt">
+            <view wx:for="{{item.members}}" wx:for-item="member" wx:key="id" class="row listRow">
+              <view class="flex">
+                <view class="bold">{{member.name}}</view>
+                <view class="small">{{member.path || '—'}} · 常规 {{member.regularLabel}}</view>
+              </view>
+              <view class="audit-member-tags">
+                <view class="tag {{member.choice === 'yes' ? 'ok' : member.choice === 'no' ? 'off' : 'idle'}}">{{member.choiceLabel}}</view>
+                <view class="tag {{member.actual === true ? 'ok' : member.actual === false ? 'off' : 'idle'}}">{{member.actualLabel}}</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="card inset mt">
+        <view class="empty">本周暂无讨伐安排</view>
+      </view>
+    </block>
+
+    <view class="caption center">只读核对 · 报名和实到以 Web 活动调度为准</view>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" />
+</view>

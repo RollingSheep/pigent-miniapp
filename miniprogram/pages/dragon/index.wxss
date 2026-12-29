@@ -1,0 +1,15 @@
+@import "../../styles/prototype.wxss";
+
+.dragon-pressed {
+  opacity: 0.7;
+}
+
+.lineTabs {
+  flex-wrap: wrap;
+  margin-top: 23rpx;
+}
+
+.lineTabs .lineTab {
+  flex: 1 1 150rpx;
+  min-width: 150rpx;
+}

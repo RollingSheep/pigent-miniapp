@@ -1,0 +1,85 @@
+<view class="root">
+  <app-topbar title="猎龙分线" />
+
+  <view class="content">
+    <view wx:if="{{loading}}" class="group panel">
+      <view class="empty">正在读取分线安排…</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card pad">
+      <view class="center action" bindtap="onRetry" hover-class="dragon-pressed">分线加载失败，点击重试：{{error}}</view>
+    </view>
+
+    <block wx:else>
+      <view class="group panel">
+        <view class="between row">
+          <view class="label">战前调度 · {{dragon.phaseLabel}}</view>
+          <view class="lightBadge">{{dragon.scopeLabel}}</view>
+        </view>
+        <view class="bigTitle">{{groups.length}} 条分线</view>
+        <view class="pale">计划 {{totalPlanned}} 人 · 实际 {{totalActual}} 人</view>
+      </view>
+
+      <view class="toggle row">
+        <view
+          class="flex segment center {{scope === 'local' ? 'chosen' : ''}}"
+          data-scope="local"
+          bindtap="changeScope"
+          role="button"
+        >本服</view>
+        <view
+          class="flex segment center {{scope === 'cross' ? 'chosen' : ''}}"
+          data-scope="cross"
+          bindtap="changeScope"
+          role="button"
+        >跨服</view>
+      </view>
+
+      <view wx:if="{{groups.length}}" class="row lineTabs">
+        <view
+          wx:for="{{groups}}"
+          wx:key="line"
+          class="flex lineTab {{item.line === activeLine ? 'active' : ''}}"
+          data-line="{{item.line}}"
+          bindtap="selectLine"
+          role="button"
+        >
+          <text>{{item.line}}</text>
+          <view class="lineTotal">{{item.plannedTotal}}</view>
+        </view>
+      </view>
+
+      <block wx:if="{{group}}">
+        <view class="row between bar">
+          <text class="strong">{{group.line}}</text>
+          <text class="sub">{{group.clubs.length}} 个俱乐部 · 计划 {{group.plannedTotal}} 人</text>
+        </view>
+        <view wx:if="{{group.clubs.length}}" class="card inset">
+          <view wx:for="{{group.clubs}}" wx:key="key" class="lineClub row">
+            <view class="flex">
+              <view class="bold">
+                <text>{{item.club}}</text>
+                <text wx:if="{{item.isAlly}}" class="teal"> · 盟友</text>
+              </view>
+              <view class="small">{{item.chief}} · 计划 {{item.plannedText}} · 实际 {{item.actualText}}</view>
+              <view wx:if="{{item.support}}" class="small">{{item.support}}</view>
+              <view wx:if="{{item.transfer}}" class="small">
+                支援 {{item.transfer.target}} · {{item.transfer.count}} 人 · {{item.transfer.stateLabel}}
+              </view>
+            </view>
+          </view>
+        </view>
+        <view wx:else class="card inset">
+          <view class="empty">这条线还没有俱乐部</view>
+        </view>
+      </block>
+      <view wx:else class="card inset">
+        <view class="empty">暂无分线数据</view>
+      </view>
+    </block>
+
+    <view class="caption center">仅统计已知人数 · 分线数据由 Web 活动调度发布</view>
+  </view>
+
+  <bottom-nav current="dragon" tabs="{{navTabs}}" />
+</view>

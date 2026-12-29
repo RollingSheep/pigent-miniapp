@@ -10,7 +10,7 @@ Page({
       count: 0,
       winnerCount: 0
     },
-    navPages: [],
+    navTabs: [],
     accountName: ''
   },
 
@@ -23,7 +23,7 @@ Page({
       if (!session) return;
       this.session = session;
       this.setData({
-        navPages: session.pages,
+        navTabs: api.sessionTabs(session),
         accountName: format.accountLabel(session.user)
       });
       this.loadResults();

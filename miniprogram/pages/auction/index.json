@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "拍卖排期",
+  "backgroundColor": "#eaf1f3",
+  "backgroundTextStyle": "dark",
+  "enablePullDownRefresh": true
+}

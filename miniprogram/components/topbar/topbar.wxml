@@ -10,7 +10,7 @@
       <image class="back-icon" src="/assets/ChevronLeft-gray.png" mode="aspectFit" />
     </view>
     <image wx:else class="brand" src="/assets/mark.png" mode="aspectFit" />
-    <text class="title {{back ? '' : 'latin'}}">{{back ? title : 'PIGENT'}}</text>
+    <text class="title {{!back && title === 'PIGENT' ? 'latin' : ''}}">{{title || 'PIGENT'}}</text>
     <text wx:if="{{!back && tag}}" class="tag">{{tag}}</text>
   </view>
 </view>

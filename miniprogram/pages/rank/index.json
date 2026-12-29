@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "竞技榜单",
+  "backgroundColor": "#eaf1f3",
+  "backgroundTextStyle": "dark",
+  "enablePullDownRefresh": true
+}

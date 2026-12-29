@@ -1,6 +1,6 @@
 Component({
   options: {
-    styleIsolation: 'apply-shared'
+    styleIsolation: 'isolated'
   },
   properties: {
     title: {
@@ -44,7 +44,7 @@ Component({
         wx.navigateBack();
         return;
       }
-      wx.reLaunch({ url: '/pages/announcements/index' });
+      wx.reLaunch({ url: '/pages/home/index' });
     }
   }
 });

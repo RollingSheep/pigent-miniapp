@@ -1,0 +1,113 @@
+<view class="root">
+  <app-topbar tag="成员端" />
+
+  <view class="content">
+    <view class="hero" bindtap="goProfile" hover-class="hero-pressed">
+      <image class="banner" src="/assets/club.png" mode="aspectFill" />
+      <view class="heroText">
+        <view class="row brow">
+          <image class="pin" src="/assets/MapPin-gray.png" mode="aspectFit" />
+          <text>贝克兰德</text>
+        </view>
+        <view class="clubTitle">{{clubName}}</view>
+        <view class="row who">
+          <text>{{ownName}}</text>
+          <text class="divide"></text>
+          <text>{{ownPath}}</text>
+          <image class="tiny" src="/assets/ChevronRight-gray.png" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+
+    <view class="row between sectionTitle">
+      <view class="heading">本周怪物讨伐</view>
+      <view class="row action" bindtap="showRegular" hover-class="primary-pressed" role="button">
+        <image class="sm" src="/assets/Settings2-gray.png" mode="aspectFit" />
+        <text>常规安排</text>
+      </view>
+    </view>
+
+    <view wx:if="{{huntSessions.length}}" class="card event">
+      <view
+        wx:for="{{huntSessions}}"
+        wx:key="index"
+        class="between row eventRow {{index === 0 ? 'border' : ''}}"
+      >
+        <view class="cal {{index === 1 ? 'friday' : ''}}">
+          <text class="week">{{item.weekday}}</text>
+          <text class="day">{{item.dateShort}}</text>
+        </view>
+        <view class="flex">
+          <view class="row eventName">
+            <text>{{item.title}}</text>
+            <text wx:if="{{item.difficulty}}" class="difficulty">{{item.difficulty}}</text>
+          </view>
+          <view class="row time">
+            <image class="tiny" src="/assets/Clock3-gray.png" mode="aspectFit" />
+            <text>{{item.timeLabel}}</text>
+          </view>
+        </view>
+        <view class="row tag {{item.replyTone}}">
+          <view class="dot"></view>
+          <text>{{item.replyStatusLabel}}</text>
+        </view>
+      </view>
+    </view>
+    <view wx:elif="{{loading}}" class="card event">
+      <view class="empty">正在读取本周安排…</view>
+    </view>
+    <view wx:else class="card event">
+      <view class="empty">本周暂无讨伐安排</view>
+    </view>
+
+    <view wx:if="{{error}}" class="card pad mt">
+      <view class="center action" bindtap="onRetry" hover-class="primary-pressed">首页加载失败，点击重试：{{error}}</view>
+    </view>
+
+    <view wx:if="{{huntReceipt}}" class="receipt row between">
+      <view>
+        <view class="row bold">
+          <image class="sm" src="/assets/CircleCheckBig-mint.png" mode="aspectFit" />
+          <text>{{huntReceipt}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{hasActivities}}" class="primary row center mt" bindtap="goActivities" hover-class="primary-pressed">
+      <text>活动报名 / 签到</text>
+      <image class="sm" src="/assets/ArrowRight-ink.png" mode="aspectFit" />
+    </view>
+
+    <view class="row between sectionTitle">
+      <view class="heading">俱乐部事务</view>
+    </view>
+
+    <view wx:if="{{shortcuts.length}}" class="shortcuts card row">
+      <view
+        wx:for="{{shortcuts}}"
+        wx:key="id"
+        class="shortcut flex"
+        data-url="{{item.url}}"
+        bindtap="goShortcut"
+        hover-class="shortcut-pressed"
+        role="button"
+        aria-label="{{item.title}}"
+      >
+        <view class="tile center {{item.color}}">
+          <image class="bigIcon" src="{{item.icon}}" mode="aspectFit" />
+        </view>
+        <text>{{item.title}}</text>
+      </view>
+    </view>
+    <view wx:elif="{{loading}}" class="card inset">
+      <view class="empty">正在读取俱乐部数据…</view>
+    </view>
+    <view wx:else class="card inset">
+      <view class="empty">暂无可用查询</view>
+    </view>
+
+    <text class="caption">数据来自 Web 管理端 · 实时同步</text>
+  </view>
+
+  <bottom-nav current="home" tabs="{{navTabs}}" />
+</view>

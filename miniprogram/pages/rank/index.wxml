@@ -1,0 +1,92 @@
+<view class="root">
+  <app-topbar title="竞技榜单" back="{{true}}" />
+
+  <view class="content">
+    <view wx:if="{{loading}}" class="card pad">
+      <view class="empty">正在读取竞技榜单…</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card pad">
+      <view class="center action" bindtap="onRetry" hover-class="rank-pressed">加载失败，点击重试：{{error}}</view>
+    </view>
+
+    <block wx:else>
+      <view class="group panel">
+        <view class="between row">
+          <view class="label">成员竞技榜 · {{summary.region}}</view>
+          <view class="lightBadge">{{summary.badgeText}}</view>
+        </view>
+        <view class="row totals">
+          <view class="flex">
+            <view class="pale">正式成员总分</view>
+            <view class="number">{{summary.officialScore}}</view>
+          </view>
+          <view class="flex">
+            <view class="pale">全员竞技总分</view>
+            <view class="number">{{summary.totalScore}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="row between sectionTitle">
+        <view class="heading">成员竞技榜</view>
+        <view class="link row" bindtap="toggleMine" hover-class="rank-pressed" role="button">
+          <text>{{rankOnlyMine ? '查看全部' : '只看我的排名'}}</text>
+        </view>
+      </view>
+
+      <view class="card search row">
+        <image class="sm" src="/assets/Search-gray.png" mode="aspectFit" />
+        <input
+          class="field flex"
+          value="{{rankQuery}}"
+          placeholder="搜索角色名、职业"
+          placeholder-style="color:#81939f"
+          confirm-type="search"
+          bindinput="onRankQuery"
+        />
+        <view wx:if="{{rankQuery}}" class="center clear" bindtap="clearRank" role="button" aria-label="清除搜索">
+          <image class="sm" src="/assets/X-gray.png" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view class="row filters">
+        <view
+          wx:for="{{scopes}}"
+          wx:key="id"
+          class="center filt {{rankScope === item.id ? 'selected' : ''}}"
+          data-scope="{{item.id}}"
+          bindtap="onScopeTap"
+          role="button"
+        >
+          <text>{{item.label}}</text>
+        </view>
+        <text class="small push">共 {{filteredRows.length}} 人</text>
+      </view>
+
+      <view class="card inset">
+        <block wx:if="{{filteredRows.length}}">
+          <view
+            wx:for="{{filteredRows}}"
+            wx:key="id"
+            class="row listRow {{item.isMe ? 'mine' : ''}}"
+          >
+            <text class="num {{item.rank <= 3 ? 'winner' : ''}}">{{item.rank}}</text>
+            <text class="bold flex">{{item.name}}</text>
+            <text class="sub">{{item.path || '—'}} · {{item.scopeLabel}}</text>
+            <text class="score">{{item.scoreText}}</text>
+          </view>
+        </block>
+        <view wx:else class="empty">
+          没有符合条件的角色
+          <view wx:if="{{rankOnlyMine}}" class="small">当前账号可能没有成员档案或未在榜</view>
+        </view>
+      </view>
+
+      <view wx:if="{{summary.ownRank}}" class="caption center">我的排名：第 {{summary.ownRank}} 名</view>
+      <view class="caption center">成员榜显示全会 · 数据以 Web 管理端为准</view>
+    </block>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" />
+</view>

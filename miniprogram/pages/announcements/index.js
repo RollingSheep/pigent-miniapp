@@ -6,7 +6,7 @@ Page({
     loading: true,
     error: '',
     announcements: [],
-    navPages: [],
+    navTabs: [],
     accountName: ''
   },
 
@@ -19,7 +19,7 @@ Page({
       if (!session) return;
       this.session = session;
       this.setData({
-        navPages: session.pages,
+        navTabs: api.sessionTabs(session),
         accountName: format.accountLabel(session.user)
       });
       this.loadAnnouncements();

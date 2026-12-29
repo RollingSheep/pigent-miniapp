@@ -1,0 +1,55 @@
+<view class="root">
+  <app-topbar title="盟友名录" back="{{true}}" />
+
+  <view class="content">
+    <view wx:if="{{loading}}" class="card pad">
+      <view class="empty">正在读取盟友名录…</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card pad">
+      <view class="center action" bindtap="onRetry" hover-class="allies-pressed">加载失败，点击重试：{{error}}</view>
+    </view>
+
+    <block wx:else>
+      <view class="row toggle">
+        <view
+          class="flex segment center {{scope === 'local' ? 'chosen' : ''}}"
+          data-scope="local"
+          bindtap="changeScope"
+          role="button"
+        >本服盟友</view>
+        <view
+          class="flex segment center {{scope === 'cross' ? 'chosen' : ''}}"
+          data-scope="cross"
+          bindtap="changeScope"
+          role="button"
+        >跨服盟友</view>
+      </view>
+
+      <view class="mt card inset">
+        <block wx:if="{{rows.length}}">
+          <view wx:for="{{rows}}" wx:key="key" class="listRow row">
+            <view class="tile lav center">
+              <image class="bigIcon" src="/assets/Handshake-lilac.png" mode="aspectFit" />
+            </view>
+            <view class="flex">
+              <view class="bold">{{item.name}}</view>
+              <view wx:if="{{item.chief || item.region || item.alias}}" class="small">
+                {{item.chief || item.alias || item.region}}
+              </view>
+            </view>
+            <text class="tag ok">{{item.scopeLabel}}</text>
+          </view>
+        </block>
+        <view wx:else class="empty">
+          {{scope === 'local' ? '本服盟友名单暂空' : '跨服盟友名单暂空'}}
+          <view class="small">由管理员在俱乐部后台维护</view>
+        </view>
+      </view>
+    </block>
+
+    <view class="caption center">{{scope === 'local' ? '本服盟友' : '跨服盟友'}} · 同线俱乐部不会自动成为盟友</view>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" />
+</view>

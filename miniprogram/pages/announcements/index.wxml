@@ -1,5 +1,5 @@
 <view class="page">
-  <app-topbar tag="公告" />
+  <app-topbar title="公告" back="{{true}}" />
 
   <view class="container with-dock">
     <view class="hero card">
@@ -82,5 +82,5 @@
     </view>
   </view>
 
-  <bottom-nav current="announcements" pages="{{navPages}}" />
+  <bottom-nav tabs="{{navTabs}}" />
 </view>

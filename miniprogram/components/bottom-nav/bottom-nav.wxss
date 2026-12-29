@@ -7,8 +7,8 @@
   display: flex;
   align-items: stretch;
   justify-content: space-around;
-  border-top: 1px solid var(--line, #dce7ea);
-  background: var(--card, #fafdfe);
+  border-top: 1px solid #dce7ea;
+  background: #fafdfe;
   padding: 6rpx 12rpx calc(9rpx + env(safe-area-inset-bottom));
 }
 
@@ -20,7 +20,7 @@
   justify-content: center;
   gap: 6rpx;
   min-height: 99rpx;
-  color: var(--sub, #607686);
+  color: #607686;
   font-size: 22rpx;
   line-height: 1.2;
 }
@@ -31,7 +31,7 @@
 }
 
 .here {
-  color: var(--teal, #086f69);
+  color: #086f69;
   font-weight: 700;
 }
 

@@ -5,8 +5,18 @@ const format = require('../utils/format.js');
 const TOKEN_KEY = 'pigent_token';
 const SESSION_KEY = 'pigent_session';
 const MOCK_ACTIVITY_PREFIX = 'pigent_activity_state_';
+const MAIN_TABS = ['home', 'team', 'dragon', 'profile'];
+const LEGACY_TABS = ['activities', 'announcements', 'results'];
 const PAGE_PATHS = {
+  home: '/pages/home/index',
+  team: '/pages/team/index',
+  dragon: '/pages/dragon/index',
+  profile: '/pages/profile/index',
   activities: '/pages/activities/index',
+  auction: '/pages/auction/index',
+  rank: '/pages/rank/index',
+  audit: '/pages/audit/index',
+  allies: '/pages/allies/index',
   announcements: '/pages/announcements/index',
   results: '/pages/results/index'
 };
@@ -178,6 +188,7 @@ function saveSession(token, session) {
   storageSet(SESSION_KEY, {
     user: session.user || null,
     pages: Array.isArray(session.pages) ? session.pages : [],
+    tabs: Array.isArray(session.tabs) ? session.tabs : [],
     expiresAt: session.expiresAt || ''
   });
 }
@@ -189,8 +200,20 @@ function clearLocalSession() {
 
 function firstPagePath(session) {
   const pages = session && Array.isArray(session.pages) ? session.pages : [];
-  const page = pages.find((id) => PAGE_PATHS[id]);
+  const tabs = session && Array.isArray(session.tabs) ? session.tabs : [];
+  const page = (tabs.length ? tabs : pages).find((id) => PAGE_PATHS[id] && pages.indexOf(id) >= 0)
+    || pages.find((id) => PAGE_PATHS[id]);
   return page ? PAGE_PATHS[page] : '';
+}
+
+/** 新四 Tab 优先；本地 mock/旧后端没有 tabs 时，回退到旧版三页导航，避免底栏消失。 */
+function sessionTabs(session) {
+  const tabs = session && Array.isArray(session.tabs) ? session.tabs.filter((id) => MAIN_TABS.indexOf(id) >= 0) : [];
+  if (tabs.length) return tabs;
+  const pages = session && Array.isArray(session.pages) ? session.pages : [];
+  const main = MAIN_TABS.filter((id) => pages.indexOf(id) >= 0);
+  if (main.length) return main;
+  return LEGACY_TABS.filter((id) => pages.indexOf(id) >= 0);
 }
 
 function currentRoute() {
@@ -302,6 +325,7 @@ function sessionPayload(data) {
   return {
     user: data.user,
     pages: Array.isArray(data.pages) ? data.pages : [],
+    tabs: Array.isArray(data.tabs) ? data.tabs : [],
     expiresAt: data.expiresAt || ''
   };
 }
@@ -490,6 +514,35 @@ function getActivities() {
   });
 }
 
+function getDataSections() {
+  if (isMockMode()) return Promise.resolve([]);
+  return request('/api/miniapp/data').then((data) =>
+    (Array.isArray(data.sections) ? data.sections : [])
+      .filter((item) => item && item.id)
+      .map((item) => ({ id: String(item.id), label: String(item.label || item.id) }))
+  );
+}
+
+function getProfile() {
+  if (isMockMode()) {
+    try {
+      return Promise.resolve(Object.assign({ member: null, guildName: '廷根流浪鸽子' }, mockSession()));
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  }
+  return request('/api/miniapp/profile');
+}
+
+function getDataSection(section, options) {
+  if (isMockMode()) {
+    return Promise.reject(new Error('本地 mock 模式暂未接入数据查询，请使用远程接口'));
+  }
+  const scope = options && options.scope;
+  const query = scope ? '?scope=' + encodeURIComponent(scope) : '';
+  return request('/api/miniapp/data/' + encodeURIComponent(section) + query);
+}
+
 function signupActivity(id, choice) {
   if (isMockMode()) {
     const account = mockCurrentAccount();
@@ -550,6 +603,9 @@ module.exports = {
   getAnnouncement,
   getResults,
   getActivities,
+  getDataSections,
+  getDataSection,
+  getProfile,
   signupActivity,
   checkInActivity,
   wechatLogin,
@@ -562,6 +618,7 @@ module.exports = {
   getStoredSession,
   clearLocalSession,
   firstPagePath,
+  sessionTabs,
   getDemoAccounts,
   isMockMode
 };

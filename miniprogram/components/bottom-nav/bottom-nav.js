@@ -1,8 +1,8 @@
 const META = {
   activities: {
     label: '活动',
-    icon: '/assets/tab-activities.png',
-    activeIcon: '/assets/tab-activities-active.png',
+    icon: '/assets/CalendarDays-blue.png',
+    activeIcon: '/assets/CalendarDays-mint.png',
     path: '/pages/activities/index'
   },
   announcements: {
@@ -16,17 +16,45 @@ const META = {
     icon: '/assets/tab-results.png',
     activeIcon: '/assets/tab-results-active.png',
     path: '/pages/results/index'
+  },
+  home: {
+    label: '首页',
+    icon: '/assets/House-gray.png',
+    activeIcon: '/assets/House-mint.png',
+    path: '/pages/home/index'
+  },
+  team: {
+    label: '队伍',
+    icon: '/assets/Users-gray.png',
+    activeIcon: '/assets/Users-mint.png',
+    path: '/pages/team/index'
+  },
+  dragon: {
+    label: '猎龙',
+    icon: '/assets/Compass-gray.png',
+    activeIcon: '/assets/Compass-mint.png',
+    path: '/pages/dragon/index'
+  },
+  profile: {
+    label: '我的',
+    icon: '/assets/UserRound-gray.png',
+    activeIcon: '/assets/UserRound-mint.png',
+    path: '/pages/profile/index'
   }
 };
 
 Component({
   options: {
-    styleIsolation: 'apply-shared'
+    styleIsolation: 'isolated'
   },
   properties: {
     current: {
       type: String,
       value: ''
+    },
+    tabs: {
+      type: Array,
+      value: []
     },
     pages: {
       type: Array,
@@ -37,8 +65,9 @@ Component({
     items: []
   },
   observers: {
-    'current, pages': function onPagesChange(current, pages) {
-      const list = (Array.isArray(pages) ? pages : [])
+    'current, tabs, pages': function onTabsChange(current, tabs, pages) {
+      const source = Array.isArray(tabs) && tabs.length ? tabs : pages;
+      const list = (Array.isArray(source) ? source : [])
         .filter((id) => META[id])
         .map((id) => ({
           id,

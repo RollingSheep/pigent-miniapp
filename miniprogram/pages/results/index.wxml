@@ -1,5 +1,5 @@
 <view class="page">
-  <app-topbar tag="名单" />
+  <app-topbar title="名单" back="{{true}}" />
 
   <view class="container with-dock">
     <view class="summary-panel">
@@ -103,5 +103,5 @@
     </view>
   </view>
 
-  <bottom-nav current="results" pages="{{navPages}}" />
+  <bottom-nav tabs="{{navTabs}}" />
 </view>

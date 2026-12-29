@@ -70,7 +70,7 @@ Page({
     upcoming: [],
     summary: { today: 0, signed: 0 },
     actingId: '',
-    navPages: [],
+    navTabs: [],
     accountName: '',
     memberName: ''
   },
@@ -84,7 +84,7 @@ Page({
       if (!session) return;
       this.session = session;
       this.setData({
-        navPages: session.pages,
+        navTabs: api.sessionTabs(session),
         accountName: format.accountLabel(session.user),
         memberName: session.user.displayName || ''
       });

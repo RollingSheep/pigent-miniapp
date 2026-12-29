@@ -1,5 +1,5 @@
 <view class="page">
-  <app-topbar tag="活动" />
+  <app-topbar title="报名 / 签到" back="{{true}}" />
 
   <view class="container with-dock">
     <view class="summary-panel">
@@ -150,5 +150,5 @@
     </view>
   </view>
 
-  <bottom-nav current="activities" pages="{{navPages}}" />
+  <bottom-nav tabs="{{navTabs}}" />
 </view>

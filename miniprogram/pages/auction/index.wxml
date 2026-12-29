@@ -1,0 +1,46 @@
+<view class="root">
+  <app-topbar title="拍卖排期" back="{{true}}" />
+
+  <view class="content">
+    <view wx:if="{{loading}}" class="card pad">
+      <view class="empty">正在读取拍卖排期…</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card pad">
+      <view class="center action" bindtap="onRetry" hover-class="auction-pressed">加载失败，点击重试：{{error}}</view>
+    </view>
+
+    <block wx:else>
+      <view class="row between bar">
+        <view class="heading">{{auction.staff ? '拍卖排期' : '我的拍卖'}}</view>
+        <view class="sub">共 {{rows.length}} 场</view>
+      </view>
+
+      <view wx:if="{{rows.length}}">
+        <view wx:for="{{rows}}" wx:key="key" class="card pad auction">
+          <view class="between row">
+            <view class="row">
+              <image class="sm" src="/assets/CalendarDays-blue.png" mode="aspectFit" />
+              <text>{{item.dateLabel}}　{{item.weekday}}</text>
+            </view>
+            <view wx:if="{{!auction.staff}}" class="tag {{item.feedbackTone}}">
+              <text>{{item.feedback}}</text>
+            </view>
+          </view>
+          <view class="mt strong">{{item.place}}</view>
+          <view class="note sub">{{item.time}}{{item.time ? '　·　' : ''}}{{item.memberCount}} 人</view>
+          <view class="small">{{item.memberText}}</view>
+          <view wx:if="{{item.pending}}" class="small">待核对：{{item.pending}}</view>
+          <view wx:if="{{item.support}}" class="small">支援：{{item.support}}</view>
+        </view>
+      </view>
+      <view wx:else class="card inset">
+        <view class="empty">{{auction.staff ? '暂无拍卖安排' : '暂无需要我参加的拍卖'}}</view>
+      </view>
+    </block>
+
+    <view class="caption center">当前为查询页 · 确认或无法参加请在 Web 活动调度反馈</view>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" />
+</view>

@@ -1,0 +1,5 @@
+@import "../../styles/prototype.wxss";
+
+.allies-pressed {
+  opacity: 0.7;
+}

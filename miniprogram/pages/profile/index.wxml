@@ -1,0 +1,68 @@
+<view class="root">
+  <app-topbar title="个人中心" />
+
+  <view class="content">
+    <view class="group panel row">
+      <image class="portrait" src="/assets/portrait.png" mode="aspectFill" />
+      <view class="flex">
+        <view class="strong">
+          <text>{{ownName}}</text>
+          <text class="unit">　{{ownPath}}</text>
+        </view>
+        <view class="pale">{{clubName}} · {{membershipLabel}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{error}}" class="card pad mt">
+      <view class="center action" bindtap="onRetry" hover-class="profile-pressed">加载失败，点击重试：{{error}}</view>
+    </view>
+
+    <view class="mt card inset">
+      <view wx:if="{{rankAllowed}}" class="listRow row" bindtap="goRank" hover-class="profile-row-pressed" role="button">
+        <text class="flex bold">我的竞技评分</text>
+        <text class="sub">{{rankLabel || '暂无评分'}}</text>
+        <image class="sm" src="/assets/ChevronRight-gray.png" mode="aspectFit" />
+      </view>
+      <view wx:else class="listRow row">
+        <text class="flex bold">我的竞技评分</text>
+        <text class="sub">竞技 {{powerText}}</text>
+      </view>
+      <view class="listRow row" bindtap="showRegular" hover-class="profile-row-pressed" role="button">
+        <text class="flex bold">每周常规安排</text>
+        <text class="sub">{{regularSummary || '未设置'}}</text>
+        <image class="sm" src="/assets/ChevronRight-gray.png" mode="aspectFit" />
+      </view>
+    </view>
+
+    <view class="row sectionTitle">
+      <view class="heading">常用入口</view>
+    </view>
+
+    <view wx:if="{{commonEntries.length}}" class="card inset">
+      <view
+        wx:for="{{commonEntries}}"
+        wx:key="id"
+        class="listRow row"
+        data-url="{{item.url}}"
+        bindtap="goEntry"
+        hover-class="profile-row-pressed"
+        role="button"
+        aria-label="{{item.title}}"
+      >
+        <view class="tile center {{item.color}}">
+          <image class="icon" src="{{item.icon}}" mode="aspectFit" />
+        </view>
+        <text class="flex bold">{{item.title}}</text>
+        <image class="sm" src="/assets/ChevronRight-gray.png" mode="aspectFit" />
+      </view>
+    </view>
+    <view wx:else class="card inset">
+      <view class="empty">暂无可用入口</view>
+    </view>
+
+    <view class="outline center mt" bindtap="logout" hover-class="profile-pressed" role="button">退出登录</view>
+    <view class="caption center">{{accountName}}</view>
+  </view>
+
+  <bottom-nav current="profile" tabs="{{navTabs}}" />
+</view>
