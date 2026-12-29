@@ -1,16 +1,67 @@
 # PIGENT 小程序
 
-「廷根流浪鸽子」俱乐部的原生微信小程序：成员报名、签到、公告与活动结果名单。
+「廷根流浪鸽子」俱乐部的原生微信小程序。当前主线是**以 `C:\Users\XRF\Downloads\PIGENT_小程序体验版.html` 为唯一 UI/功能规范的整体重构**，不再沿用旧版“活动 / 公告 / 名单”界面的完成度口径。
 
-## 已实现
+## 当前进度
 
-- **首次进入绑定**：`wx.login` → 服务端用 `code` 换微信 OpenID → 用户输入俱乐部账号密码完成绑定。
-- **之后自动登录**：再次进入只需要 `wx.login`，服务端用 OpenID 找到成员账号并签发会话，不再输入密码。
-- **活动报名**：运营/日程场次可报名、取消报名；开场前截止。
-- **当天签到**：当天场次可直接签到，已报名或未报名都可以；重复签到保持第一次签到时间。
-- **按权限显示菜单**：活动、公告、名单三个 Tab 由角色、在会成员身份和 Web 菜单权限共同决定。
-- **公告与名单**：只展示全员公告和最终名单，公告编辑、抽奖抽取仍在 Web 管理端。
-- Web 账号管理可查看“已绑定微信/未绑定”，管理员可解绑小程序微信；解绑后需要重新用账号密码绑定。
+- **唯一规范**：`C:\Users\XRF\Downloads\PIGENT_小程序体验版.html`（设计稿在仓库外）。页面结构、视觉和交互均以它为准，发现差异按它改。
+- **当前阶段**：功能开发阶段重新进行中；旧版页面保留，但不作为原型对齐完成依据。完成度不使用百分比表示。
+- **已重建并推送**：四 Tab（首页 / 队伍 / 猎龙 / 我的）原生页面，拍卖排期、竞技榜单、出勤核对、盟友名录等二级页；底部导航；真实数据接口接入。小程序仓库提交 `adb7da3`。
+- **已上线**：主项目提交 `9edeb82` 经流水线 `52556969633`（类型检查 + 单测、全量回归、发布）成功，生产 `https://liulanggezi.online` 已提供 `/api/miniapp/profile`、`/api/miniapp/data`、`/api/miniapp/data/:section`，`/api/miniapp/session` 与登录响应带 `tabs`。
+- **验证情况**：`npm test` 35 项通过；主项目 verify 40 项单测通过；微信开发者工具 CLI preview 编译成功（约 307.2 KB）；模拟器以真实线上成员身份进入新版首页，数据来自生产接口。
+- **交互已开发（待最终发布）**：首页周常回复 / 常规安排弹层（`PUT /api/miniapp/data/hunt/reply`）、队伍确认、拍卖排期确认 / 无法参加（`PUT /api/miniapp/data/feedback`）。主项目写接口已在本地按功能拆分为 `62ed18e`、`c7c8e23`，尚未推送；最终流水线跑完后联调生产。
+- **尚未完成**：猎龙调线、深色外观；逐页视觉验收；旧功能在新导航下的回归；真机、体验版和提审验证。
+- **流水线状态**：主项目自动流水线已临时禁用，全部开发完成后恢复并统一跑最后一次。
+
+## 目标页面结构
+
+以下是按 HTML 原型确定的目标结构，不代表所有交互已经完成。
+
+### 四个主 Tab
+
+| Tab | 路径 | 目标内容 |
+|---|---|---|
+| 首页 | `/pages/home/index` | 本周怪物讨伐（常规安排、当周回复、场次/出勤入口）、俱乐部事务（拍卖排期 / 竞技榜单 / 出勤核对 / 盟友名录）、报名签到入口 |
+| 队伍 | `/pages/team/index` | 我的队伍：小队与席位、人脉 / 秘偶、颂歌 / 圣裁等职责、队伍配置确认 |
+| 猎龙 | `/pages/dragon/index` | 猎龙分线：本服 / 跨服、分线查看与调线 |
+| 我的 | `/pages/profile/index` | 个人中心、竞技评分、每周常规安排、深色外观，以及报名签到 / 公告 / 名单等常用入口 |
+
+### 二级页与登录页
+
+| 页面 | 路径 | 目标内容 |
+|---|---|---|
+| 拍卖排期 | `/pages/auction/index` | 各场拍卖的成员确认状态（确认参加 / 无法参加 / 待确认） |
+| 竞技榜单 | `/pages/rank/index` | 榜单、筛选、本人排名 |
+| 出勤核对 | `/pages/audit/index` | 战前预计与战后实到核对（当前接口只读） |
+| 盟友名录 | `/pages/allies/index` | 本服 / 跨服盟友 |
+| 活动报名 / 签到 | `/pages/activities/index` | 保留的报名、取消报名、当天签到 |
+| 公告列表 / 详情 | `/pages/announcements/index`、`/pages/announcement/index` | 保留的俱乐部公告 |
+| 活动结果名单 | `/pages/results/index` | 保留的最终结果名单 |
+| 登录 / 首次绑定 | `/pages/login/index` | 微信 OpenID 登录与首次绑定俱乐部账号 |
+
+### 必须保留的能力
+
+- 微信 OpenID 登录、首次绑定俱乐部账号、后续免密自动登录。
+- 活动报名 / 取消报名、当天签到。
+- 俱乐部公告、活动结果名单，以及按 Web 菜单权限显示入口。
+- Web 后台仍是公告、名单、活动计划和成员数据的维护入口；小程序只按权限读取，后期交互写操作也必须复用同一套业务规则。
+
+## 本轮已完成与未完成
+
+### 已完成（已提交并上线）
+
+- 原生页面壳子：`home / team / dragon / profile` 四个主页面，以及 `auction / rank / audit / allies` 四个二级页；旧版 `activities / announcements / announcement / results` 页面仍保留。
+- 底部导航改为首页 / 队伍 / 猎龙 / 我的四 Tab，由服务端返回的 `tabs / pages` 决定显示，不再硬编码“活动 / 公告 / 名单”。
+- 小程序 `services/api.js` 接入 `getProfile()`、`getDataSections()`、`getDataSection()`，新页面通过真实接口读取数据。
+- 主项目新增 `/api/miniapp/profile`、`/api/miniapp/data`、`/api/miniapp/data/:section`，并在会话响应中返回 `tabs`；权限继续从 Web 菜单和成员身份读取。
+- 新增原型图标资源和 `miniprogram/styles/prototype.wxss`，用于支撑新页面外壳。
+
+### 进行中 / 未完成
+
+- **交互已开发**：周常讨伐回复（五选项、两场联动、常规安排）、队伍本人确认 / 无法参加、拍卖本人确认 / 无法参加；写接口与小程序均已实现并通过本地测试与 CLI 编译，待最终流水线发布后做生产联调。猎龙调线、深色外观尚未开始。
+- **视觉未验收**：虽然已提取并使用原型样式，但尚未逐页对照 HTML 完成视觉核对，不能声称 UI 已对齐。
+- **旧功能待回归**：OpenID 登录 / 首次绑定、报名签到、公告、名单在新导航和个人中心入口下仍需回归验证。
+- **新接口部署**：只读数据接口已上线，模拟器真实数据已验证；交互写接口已写入本地提交，待最终流水线发布。旧版浏览器预览仍只支持旧功能。真机、体验版、提审均未验证。
 
 ## 首次绑定与自动登录
 
@@ -33,9 +84,9 @@
 
 - 一个微信 OpenID 只能绑定一个俱乐部账号。
 - 一个俱乐部账号只能绑定一个微信（按小程序 AppID 隔离）。
-- AppSecret 只在服务端使用，不写进仓库，不返回小程序，也不在日志中记录。
+- **AppSecret 只在服务端使用**，不写进仓库和文档，不返回小程序，也不在日志中记录；生产值只存在于 GitHub Secrets 和服务器 `/opt/pigent/.env.wechat`。
 - `WX_APPID` 必须是 `wx` 开头的 18 位 AppID；误填其他格式时服务端会回退到正式小程序 AppID 并记录一条不含配置值的警告。
-- 微信接口出错时返回安全诊断码（如 `WX_APPID_INVALID`、`WX_SECRET_INVALID`、`WX_IP_NOT_ALLOWED`），不会返回 AppID/AppSecret 原值。
+- 微信接口出错时返回安全诊断码（如 `WX_APPID_INVALID`、`WX_SECRET_INVALID`、`WX_IP_NOT_ALLOWED`），不会返回 AppID / AppSecret 原值。
 - 绑定票据由 `SESSION_SECRET` 签名，10 分钟有效；小程序改不动 OpenID。
 - `wx.login` 的 `session_key` 不下发、不落库。
 
@@ -48,43 +99,63 @@
 
 生产发布流水线会从 GitHub Secret 读取 `WX_APPID` 和 `WX_APP_SECRET`，写入服务器的 `/opt/pigent/.env.wechat`（权限 0600），不会进入源码包。未配置 AppSecret 时服务仍可启动，但微信登录返回“微信登录尚未配置”。
 
-本地开发可在 `pigent/.env` 中加入这两项。
+本地开发可在 `pigent/.env` 中加入这两项。任何文档、提交和聊天记录中都不应出现生产 AppSecret。
 
-## 菜单权限
+## 权限
 
-| 小程序页面 | 可见条件 | 默认可见角色 |
-|---|---|---|
-| 活动 | 有 `operations` 权限 + 当前公会 `in_guild` 成员 + 非访客 | 已绑定成员的 `member` 及以上角色 |
-| 公告 | 有 `operations` 权限 | 所有登录角色 |
-| 名单 | 有 `raffle` 权限 | 管理员 / 活动指挥（staff） |
+当前实现（工作区）继续从 Web 菜单权限和成员身份推导，每次进入页面都会重新读取服务端会话。
 
-- 没有绑定成员档案或角色是 `viewer` 时，不显示“活动”，接口也会拒绝报名签到。
+| 页面 / 数据 | 可见条件 |
+|---|---|
+| 我的 | 所有已登录账号 |
+| 首页 | 非访客，且为当前公会 `in_guild` 成员或 staff |
+| 队伍 / 猎龙 | 首页可见 + Web `activity-plans` 权限 |
+| 拍卖排期 / 盟友名录 | 数据查看身份 + `activity-plans` 权限 |
+| 竞技榜单 | 数据查看身份 + `club-scores` 权限 |
+| 出勤核对 | 数据查看身份 + `activity-plans` 权限 + staff |
+| 活动报名 / 签到 | 在会成员、非访客 + `operations` 权限 |
+| 公告 | `operations` 权限 |
+| 活动结果名单 | `raffle` 权限 |
+
+- 没有绑定成员档案或角色是 `viewer` 时，不显示“活动”，接口也拒绝报名签到。非 staff 账号没有绑定成员档案或角色是 `viewer` 时，也不能访问数据栏目；staff 可免成员档案查看数据栏目。
+- `/api/miniapp/data` 要求 staff，或绑定了当前公会 `in_guild` 成员档案的非访客账号；返回的栏目按 Web 菜单权限过滤。
 - 如果希望普通成员也能看名单，在 Web 后台菜单权限中把 `raffle` 改成 `member`。
-- 权限每次进入页面都会从服务端重新读取。
+- 出勤核对当前为只读接口，不提供修改考勤的操作。
 
 ## 目录
 
 ```text
 miniprogram/          原生微信小程序
   pages/
-    login/            首次绑定俱乐部账号 / 本地演示登录
-    activities/       活动报名与当天签到
-    announcements/    公告列表
-    announcement/     公告详情
-    results/          活动结果名单
+    login/            首次绑定俱乐部账号 / 演示登录
+    home/             首页：本周怪物讨伐、俱乐部事务、报名签到入口
+    team/             我的队伍
+    dragon/           猎龙分线
+    profile/          个人中心、常用入口
+    auction/          拍卖排期（二级页）
+    rank/             竞技榜单（二级页）
+    audit/            出勤核对（二级页）
+    allies/           盟友名录（二级页）
+    activities/       旧版报名与签到（保留）
+    announcements/    公告列表（保留）
+    announcement/     公告详情（保留）
+    results/          活动结果名单（保留）
   components/
     topbar/           品牌导航栏
-    bottom-nav/       按权限动态显示的底部导航
-  services/api.js     微信登录、绑定、活动、公告、名单、mock / remote 适配
-  data/seed.js        本地演示数据、活动模板和演示账号
-  assets/             品牌图片、图标
-preview/              浏览器本地预览（手机外框 + 角色演示）
+    bottom-nav/       四 Tab 底部导航
+  services/api.js     微信登录、绑定、活动、公告、名单、个人资料、数据查询适配
+  utils/data-view.js  原型数据查看适配
+  styles/
+    prototype.wxss    原型样式
+  data/seed.js        旧版本地演示数据
+  assets/             品牌图片、原型图标
+preview/              旧版浏览器本地预览（未对齐 HTML 原型）
 scripts/
-  preview-server.mjs  本地预览接口（支持活动报名签到）
-tests/                小程序纯函数、权限和微信登录流程测试
+  preview-server.mjs  旧版本地预览接口
+tests/                基础回归测试
 ```
 
-## 本地预览
+## 本地预览（旧版）
 
 要求 Node.js 22 或更高版本，没有第三方依赖。
 
@@ -95,7 +166,9 @@ npm run preview
 
 打开 http://127.0.0.1:4173/ 。浏览器预览无法调用微信的 `wx.login`，所以这里仍用演示账号模拟“已经绑定”的身份；正式小程序才使用 OpenID 自动登录。
 
-| 账号 | 密码 | 角色 | 可见页面 |
+> `preview/` 和 `scripts/preview-server.mjs` 仍是旧版“活动 / 公告 / 名单”流程，**不是** HTML 原型，也没有实现本轮新增的 `/api/miniapp/profile`、`/api/miniapp/data` 接口。不能据此验收本次重构。
+
+| 账号 | 密码 | 角色 | 旧预览可见页面 |
 |---|---|---|---|
 | `admin` | `pigent-demo` | 超级管理员 | 活动、公告、名单 |
 | `manager` | `pigent-demo` | 活动指挥 | 活动、公告、名单 |
@@ -108,7 +181,7 @@ npm run preview
 $env:PORT=4174; npm run preview
 ```
 
-本地服务接口：
+旧版本地服务接口：
 
 ```text
 POST /api/miniapp/login
@@ -123,11 +196,11 @@ POST /api/miniapp/activities/:id/check-in
 GET  /api/miniapp/demo-accounts      仅本地预览用于列出演示账号
 ```
 
-数据来自 `miniprogram/data/seed.js`，本地预览不会写生产数据库。
+数据来自 `miniprogram/data/seed.js`，本地预览不会写生产数据库。新数据栏目在 `mock` 数据源下尚未接入，会直接提示“本地 mock 模式暂未接入数据查询，请使用远程接口”。
 
 ## 用微信开发者工具打开
 
-1. 先启动本地服务：`npm run preview`；不启动也可以，正式配置会直接访问生产域名。
+1. 先启动本地服务：`npm run preview`；不启动也可以，正式配置会直接访问生产域名（但新接口需先发布）。
 2. 微信开发者工具需要登录（本机已登录 `Cola` 并成功编译本项目）。
 3. 「导入项目」目录选 `C:\Users\XRF\Documents\pigent-miniapp`。
 4. `project.config.json` 使用正式小程序 AppID `wx818eecb58f2b3c69`。`wx6be8fe1fb73d0236` 是小游戏 AppID，`wx6d218e1527fd0cc7` 是临时测试号，均不能用于上线。
@@ -151,33 +224,36 @@ module.exports = {
 };
 ```
 
-本地预览的演示账号与上表一致。完全离线演示时把 `dataSource` 改为 `'mock'`。`project.config.json` 已设置 `urlCheck: false`，开发者工具可直接访问本地 HTTP；真机预览不能访问电脑的 `127.0.0.1`。
+注意：旧版本地预览服务没有本轮新增的数据接口，只能联调旧功能。新页面的真实数据联调需要先部署主项目工作区中的新接口，或临时指向具备新接口的联调服务。完全离线演示时把 `dataSource` 改为 `'mock'`，但新数据栏目在 mock 下不支持。`project.config.json` 已设置 `urlCheck: false`，开发者工具可直接访问本地 HTTP；真机预览不能访问电脑的 `127.0.0.1`。
 
 正式接口域名：`https://liulanggezi.online`。真机/体验版要求该域名已经加入**正式小程序**后台的 request 合法域名；如果请求被拦，先在 `wx818eecb58f2b3c69` 后台「开发管理 → 开发设置 → 服务器域名」确认。
 
-本机已安装微信开发者工具 2.02.2612010，并成功执行过 CLI `preview`。启动工具前要保证进程环境里没有 `ELECTRON_RUN_AS_NODE=1`，否则它会按 Node 进程直接退出。
+本机已安装微信开发者工具 2.02.2612010，旧版代码已成功执行过 CLI `preview`；重构后需要重新构建、真机验证。启动工具前要保证进程环境里没有 `ELECTRON_RUN_AS_NODE=1`，否则它会按 Node 进程直接退出。
 
 ## 生产接口
 
 主项目 `pigent` 提供：
 
-| 方法 | 路径 | 内容 |
-|---|---|---|
-| POST | `/api/miniapp/wx-login` | `wx.login` 的 `code` 换 OpenID；未绑定返回短时 `bindTicket`，已绑定直接签发会话 |
-| POST | `/api/miniapp/bind` | 首次绑定：`bindTicket` + 俱乐部账号密码 |
-| POST | `/api/miniapp/login` | 兼容旧客户端的账号密码登录（小程序正式 UI 已不再使用） |
-| GET | `/api/miniapp/session` | 校验 token，返回当前用户与最新可见页面 |
-| POST | `/api/miniapp/logout` | 注销当前会话 |
-| GET | `/api/miniapp/activities` | 本人今天和未来可报名场次，含本人报名/签到状态 |
-| PUT | `/api/miniapp/activities/:id/signup` | 报名或取消报名，`{ choice: 'yes' | 'no' }` |
-| POST | `/api/miniapp/activities/:id/check-in` | 当天签到，幂等 |
-| GET | `/api/miniapp/announcements` | 全员公告，按时间倒序，最多 100 条 |
-| GET | `/api/miniapp/announcements/:id` | 单条公告，只允许全员公告 |
-| GET | `/api/miniapp/results` | 最终名单，按时间倒序，最多 100 条 |
+| 方法 | 路径 | 内容 | 状态 |
+|---|---|---|---|
+| POST | `/api/miniapp/wx-login` | `wx.login` 的 `code` 换 OpenID；未绑定返回短时 `bindTicket`，已绑定直接签发会话 | 已上线 |
+| POST | `/api/miniapp/bind` | 首次绑定：`bindTicket` + 俱乐部账号密码 | 已上线 |
+| POST | `/api/miniapp/login` | 兼容旧客户端的账号密码登录（小程序正式 UI 已不再使用） | 已上线 |
+| GET | `/api/miniapp/session` | 校验 token，返回当前用户、可见页面和 `tabs` | 已上线；`tabs` 为工作区新增 |
+| GET | `/api/miniapp/profile` | 当前用户、成员资料、公会名称 | 工作区新增 |
+| POST | `/api/miniapp/logout` | 注销当前会话 | 已上线 |
+| GET | `/api/miniapp/announcements` | 全员公告，按时间倒序，最多 100 条 | 已上线 |
+| GET | `/api/miniapp/announcements/:id` | 单条公告，只允许全员公告 | 已上线 |
+| GET | `/api/miniapp/results` | 最终名单，按时间倒序，最多 100 条 | 已上线 |
+| GET | `/api/miniapp/activities` | 本人今天和未来可报名场次，含本人报名/签到状态 | 已上线 |
+| PUT | `/api/miniapp/activities/:id/signup` | 报名或取消报名，`{ choice: 'yes' \| 'no' }` | 已上线 |
+| POST | `/api/miniapp/activities/:id/check-in` | 当天签到，幂等 | 已上线 |
+| GET | `/api/miniapp/data` | 当前账号可查看的数据栏目 | 工作区新增 |
+| GET | `/api/miniapp/data/:section` | 读取 `team / hunt / auction / allies / dragon / rank / audit / members`；`dragon` 支持 `?scope=local\|cross` | 工作区新增 |
 
 接口特点：
 
-- 数据接口需要 Bearer token；活动、公告、名单会按服务端权限再次校验 401/403。
+- 数据接口需要 Bearer token；页面和数据栏目都会按服务端权限再次校验 401/403。
 - 报名/签到要求当前账号绑定了当前公会的在会成员，访客不能操作。
 - 活动接口只返回本人的报名和签到状态，不下发其他成员名单。
 - 公告只取 `club_notices` 中 `member_id IS NULL AND recipient_id IS NULL` 的全员公告。
@@ -186,6 +262,8 @@ module.exports = {
 - 即使 Web 管理端启用了 `SITE_PASSWORD`，`/api/miniapp/*` 仍放行；接口自身要求登录并校验权限。
 - `PUT /api/miniapp/activities/:id/signup` 规则与 Web 运营中心一致：未开始场次可报名/取消，已签到不能取消，已批准请假或已截止场次拒绝。
 - `POST /api/miniapp/activities/:id/check-in` 只能签到当天场次；开场前页面显示报名，开场后显示签到。
+- 数据查询接口保持只读；周常讨伐回复（`PUT /api/miniapp/data/hunt/reply`）、拍卖 / 队伍确认（`PUT /api/miniapp/data/feedback`）已复用主项目 Web 业务规则实现，只允许本人操作，待最终流水线发布后联调。
+- 出勤核对复用讨伐回复与实到记录，只给 staff 查看，当前不提供修改入口。
 
 ## 公告与名单约定
 
@@ -200,27 +278,29 @@ module.exports = {
 npm test
 ```
 
-覆盖日期格式、上海日期边界、mock 权限、活动报名/取消/签到、OpenID 首次绑定与自动登录适配、字段兼容等 12 项。
+当前覆盖日期格式、mock 权限、活动报名/取消/签到、OpenID 首次绑定与自动登录适配、字段兼容等基础回归；**不覆盖**本轮新增四 Tab 页面、数据栏目渲染和原型交互验收。
 
-主项目对应测试：
+主项目对应测试（其本轮新增用例在工作区，合并前需实际运行通过）：
 
 ```powershell
 npx tsc --noEmit
 node --test --test-isolation=none scripts/miniapp-api.test.mjs
 ```
 
-主项目 CI 还会运行 `scripts/miniapp-smoke.mjs`：绑定唯一约束、访客隔离、报名/取消、当天签到幂等、管理端解绑后重新绑定。
+主项目 CI 还会运行 `scripts/miniapp-smoke.mjs`：绑定唯一约束、访客隔离、报名/取消、当天签到幂等、管理端解绑后重新绑定。旧版测试通过不能替代本轮原型验收。
 
 ## 上线前还需确认
 
+- 本轮工作区改动完成代码评审、测试并部署：小程序新页面依赖主项目的 `/api/miniapp/profile`、`/api/miniapp/data*` 和会话 `tabs`，未发布前正式域名无法支持重构后的页面。
+- 按 HTML 原型完成并验证周常讨伐回复、拍卖确认、队伍确认、深色外观等交互，以及逐页视觉核对。
+- 回归 OpenID 首次绑定、自动登录、报名签到、公告和名单。
 - 正式小程序后台的 request 合法域名和用户隐私保护指引（账号信息用于成员身份绑定）。
-- 上传体验版；如果刚才是在开发者工具模拟器完成测试，再用真机走一次最终确认。
+- 上传体验版，并用真机确认新页面、真实数据、交互和深色外观。
 - 准备一个未绑定微信的审核测试账号，填写小程序备案信息后提交审核。
 - 生产环境首次使用时，管理员账号需要先在 Web 后台绑定成员档案，才有“活动”菜单和报名/签到权限。
 
 ## 视觉
 
-- 背景 `#eaf1f3`，卡片 `#fafdfe`，墨色 `#20394b`
-- 青绿主色 `#086f69`，暖橙强调 `#a44d1c` / `#ffb071`
-- 大圆角卡片、轻阴影、品牌鸽子折纸标、头图、底部导航
-- 浏览器预览是独立 H5，不是把 WXML 编译进浏览器；视觉和原生小程序保持同一套品牌变量。
+- 唯一视觉规范是 `C:\Users\XRF\Downloads\PIGENT_小程序体验版.html`，当前尚未完成逐页对齐验收。
+- 本轮已向 `miniprogram/styles/prototype.wxss` 和 `miniprogram/assets/` 迁移原型所需样式与图标，但四 Tab 和二级页的细节、弹层、空态、暗色主题仍需对照 HTML 检查。
+- 旧版品牌变量仍保留用于旧页面；不要用旧版 `preview/` 页面或旧截图证明新 UI 已与 HTML 一致。
