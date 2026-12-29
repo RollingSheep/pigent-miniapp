@@ -35,19 +35,26 @@
           <view wx:if="{{standName}}" class="standName">{{standName}}</view>
           <view wx:if="{{quote}}" class="standQuote">“{{quote}}”</view>
 
-          <view class="axisList">
-            <view wx:for="{{axes}}" wx:key="key" class="axisItem">
-              <view class="row between axisHead">
-                <text class="axisLabel">{{item.label}}</text>
-                <view class="row axisResult">
-                  <text wx:if="{{item.hasScore}}" class="axisScore">{{item.scoreText}} 分</text>
-                  <text class="axisGrade">{{item.grade}}</text>
-                </view>
+          <view class="radarBlock">
+            <view class="row between radarHead">
+              <view class="row radarTitleRow">
+                <view class="radarAccent"></view>
+                <text class="radarTitle">六维能力雷达</text>
               </view>
-              <view class="bargraph axisBar">
-                <view class="solid" style="width: {{item.percent}}%;"></view>
-              </view>
+              <text class="radarScale">百分位 0–100</text>
             </view>
+            <view class="radarStage">
+              <canvas
+                type="2d"
+                id="standRadar"
+                class="radarCanvas"
+                role="img"
+                aria-role="img"
+                aria-label="{{radarAriaLabel}}"
+              ></canvas>
+              <text class="srOnly">{{radarAriaLabel}}</text>
+            </view>
+            <view wx:if="{{radarNote}}" class="radarNote">{{radarNote}}</view>
           </view>
 
           <view wx:if="{{comment}}" class="standComment">{{comment}}</view>

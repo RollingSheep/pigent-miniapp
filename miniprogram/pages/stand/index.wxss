@@ -101,56 +101,74 @@
   word-break: break-word;
 }
 
-.axisList {
-  margin-top: 26rpx;
+.radarBlock {
+  margin-top: 24rpx;
+  padding-top: 22rpx;
+  border-top: 1px solid var(--line);
 }
 
-.axisItem {
-  margin-bottom: 14rpx;
+.radarHead {
+  align-items: center;
+  min-height: 40rpx;
 }
 
-.axisItem:last-child {
-  margin-bottom: 0;
+.radarTitleRow {
+  gap: 12rpx;
+  min-width: 0;
 }
 
-.axisHead {
-  min-height: 44rpx;
+.radarAccent {
+  flex-shrink: 0;
+  width: 8rpx;
+  height: 26rpx;
+  border-radius: 6rpx;
+  background: var(--teal);
 }
 
-.axisLabel {
+.radarTitle {
   color: var(--ink);
   font-size: 27rpx;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  line-height: 1.4;
 }
 
-.axisResult {
+.radarScale {
   flex-shrink: 0;
-  gap: 12rpx;
-}
-
-.axisScore {
+  margin-left: 16rpx;
   color: var(--sub);
-  font-size: 23rpx;
-}
-
-.axisGrade {
-  min-width: 40rpx;
-  text-align: center;
-  color: var(--teal);
   font-family: Arial, sans-serif;
-  font-size: 30rpx;
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: 21rpx;
+  letter-spacing: 0.5rpx;
+  line-height: 1.4;
 }
 
-.axisBar {
-  height: 14rpx;
-  margin: 10rpx 0 0;
+.radarStage {
+  position: relative;
+  margin-top: 4rpx;
 }
 
-.axisBar .solid {
-  border-radius: 20rpx;
-  background: var(--teal);
+.radarCanvas {
+  display: block;
+  width: 100%;
+  height: 620rpx;
+}
+
+.srOnly {
+  position: absolute;
+  left: -9999rpx;
+  width: 1rpx;
+  height: 1rpx;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.radarNote {
+  margin-top: 2rpx;
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.6;
+  text-align: center;
 }
 
 .standComment {
