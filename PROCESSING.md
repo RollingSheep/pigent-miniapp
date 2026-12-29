@@ -14,7 +14,7 @@
 - [x] 上传前 0.2.5 的 CLI `preview` 退出码 0，TOTAL `530.6 KB`（`543351` bytes）（`reports/ide-ready-0.2.5.json`）；`npm test` 52/52 通过（exit 0，含 10 项雷达图测试）。
 - [x] 0.2.6 模拟器亮/暗主题布局与控制台复验：`reports/tools-page-0.2.6.jpg` 与 `reports/tools-page-0.2.6-dark.jpg` 均显示两列三行、6 个入口完整显示；控制台无 error/exception/fail（仅既有性能提示）；详见 `reports/tools-visual-qa.md`。分线页返回箭头真实点按与新头像真机渲染仍待体验版复核。
 - [ ] 在微信公众平台把 `0.2.6` 设为体验版、提交审核、发布（CLI 上传只生成开发版本；`0.2.5` 为待修版且未走该流程，`0.2.4` 也未走完）。
-- [ ] 提交并推送 0.2.6 改动：上传时仍在工作区（tools 页、`dragon/index.wxml`、`portrait.png`、`README.md`、`DONE.md`、`PROCESSING.md` 修改 + 未跟踪 `wechat-avatar/`）。
+- [x] 0.2.6 改动已提交并推送 `origin/main`：`d1ce56e`、`52a9be0`、`783efba`、`9dcc1ad`（HEAD `9dcc1ad`，工作区干净）。
 
 ## 0. 首页活动日程与管理端数据接入（历史记录，均已上线）
 
@@ -94,9 +94,9 @@
 
 ## 当前本地状态
 
-- 小程序仓库：`C:\Users\Tingyu Huang\Documents\deepseek-harness\default-workspace\pigent-miniapp`；`miniprogram/config.js` 为 `remote` + `https://liulanggezi.online` + `guildId: 1`；最新提交 `3422d6f`（0.2.4 六维雷达图）。
+- 小程序仓库：`C:\Users\Tingyu Huang\Documents\deepseek-harness\default-workspace\pigent-miniapp`；`miniprogram/config.js` 为 `remote` + `https://liulanggezi.online` + `guildId: 1`；最新提交 `9dcc1ad`（0.2.6，已推 `origin/main`，工作区干净）。
 - 当前 AppID：正式小程序 `wx818eecb58f2b3c69`；`wx6be8fe1fb73d0236` 是小游戏，`wx6d218e1527fd0cc7` 是临时测试号，均不可用于上线。
-- 0.2.5 / 0.2.6 改动（`pages/tools/index.*`、`pages/dragon/index.wxml`、`miniprogram/assets/portrait.png`、`README.md`、`DONE.md`、`PROCESSING.md`、未跟踪 `wechat-avatar/`）上传时仍在工作区，尚未提交/推送；0.2.5 为待修版，0.2.6 已修复双列布局与分线页返回并上传为开发版本，设为体验版 / 提审 / 发布仍待公众平台操作。
+- 0.2.5 / 0.2.6 改动已按 4 个提交推送 `origin/main`（`d1ce56e`、`52a9be0`、`783efba`、`9dcc1ad`，HEAD `9dcc1ad`）；0.2.5 为待修版，0.2.6 已修复双列布局与分线页返回并上传为开发版本，设为体验版 / 提审 / 发布仍待管理员扫码后在公众平台操作。
 - 主项目 `C:\Users\Tingyu Huang\Documents\deepseek-harness\default-workspace\pigent` 最新已发布提交为 `8152979`（活动拖拽编组板，流水线 `52592776173`）；此前 `52575882502` 上线工具接口与活动编组、`52569178097` 上线成员编辑接口。详见根目录 `LOCAL_DEV.md`。
 - 旧版浏览器预览：`npm run preview` → `http://127.0.0.1:4173/`，仅旧 UI 与旧接口，不含新数据接口，不能作为重构验收依据。
 - 小程序 `mock` 数据源尚未覆盖新数据栏目，会提示使用远程接口。

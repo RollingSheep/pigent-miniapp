@@ -6,7 +6,7 @@
 
 - **唯一规范**：`C:\Users\XRF\Downloads\PIGENT_小程序体验版.html`（设计稿在仓库外）。页面结构、视觉和交互均以它为准，发现差异按它改。
 - **当前阶段**：功能开发阶段重新进行中；旧版页面保留，但不作为原型对齐完成依据。完成度不使用百分比表示。
-- **已重建并推送**：四 Tab（首页 / 队伍 / 猎龙 / 我的）原生页面，拍卖排期、竞技榜单、出勤核对、盟友名录等二级页；底部导航；真实数据接口接入。
+- **已重建并推送**：四 Tab（首页 / 队伍 / 小工具 / 我的）原生页面，拍卖排期、竞技榜单、出勤核对、盟友名录等二级页；底部导航；真实数据接口接入。
 - **首页活动日程（最新要求）**：首页不再是固定两场讨伐示例，改为读取管理端配置的活动日程：`GET /api/miniapp/data/schedule` 返回不早于今天的最近活动日的全部活动及本人报名 / 签到 / 请假状态；首页展示日期、活动标题、时间与状态，点击进入活动报名 / 签到页。不再在首页显示常规安排 / 讨伐回复弹层（`huntView` 与 `PUT /api/miniapp/data/hunt/reply` 仍保留给后端/出勤核对使用，但首页不消费）。
 - **已上线接口**：`/api/miniapp/profile`、`/api/miniapp/data`、`/api/miniapp/data/:section`、`/api/miniapp/data/hunt/reply`、`/api/miniapp/data/feedback`、`/api/miniapp/data/schedule` 均已流水线发布；`schedule` 随 `f111d4f` 上线并完成生产验证（流水线 `52563426202`，后续 `52567692824` 再次发布成功）。
 - **成员价值功能（已上线）**：
@@ -52,7 +52,7 @@
 |---|---|---|
 | 首页 | `/pages/home/index` | 下一个活动日（管理端活动日程当天的全部活动、时间、本人报名 / 签到 / 请假状态）、俱乐部事务（拍卖排期 / 竞技榜单 / 出勤核对 / 盟友名录）、报名签到入口 |
 | 队伍 | `/pages/team/index` | 我的队伍：小队与席位、人脉 / 秘偶、颂歌 / 圣裁等职责、本人确认参加 / 无法参加（原型“确认本场配置 / 调整职责”为本机演示，不做伪写入） |
-| 猎龙 | `/pages/dragon/index` | 猎龙分线：本服 / 跨服、分线查看、排名评分与人数（原型“调线 / 撤销调线”为本机演示，需真实后端能力后再做） |
+| 小工具 | `/pages/tools/index` | 伤害/成本计算、攻略与推荐配置、战斗记录、替身面板、分线查询（最多 6 项，攻略入口按权限显示）；分线页保留只读查看 |
 | 我的 | `/pages/profile/index` | 个人中心、竞技评分、深色外观，以及报名签到 / 公告 / 名单等常用入口 |
 
 ### 二级页与登录页
@@ -80,7 +80,7 @@
 ### 已完成（已提交并上线）
 
 - 原生页面壳子：`home / team / dragon / profile` 四个主页面，以及 `auction / rank / audit / allies` 四个二级页；旧版 `activities / announcements / announcement / results` 页面仍保留。
-- 底部导航改为首页 / 队伍 / 猎龙 / 我的四 Tab，由服务端返回的 `tabs / pages` 决定显示，不再硬编码“活动 / 公告 / 名单”。
+- 底部导航改为首页 / 队伍 / 小工具 / 我的四 Tab，由服务端返回的 `tabs / pages` 决定显示，不再硬编码“活动 / 公告 / 名单”。
 - 小程序 `services/api.js` 接入 `getProfile()`、`getDataSections()`、`getDataSection()`，新页面通过真实接口读取数据。
 - 主项目新增 `/api/miniapp/profile`、`/api/miniapp/data`、`/api/miniapp/data/:section`，并在会话响应中返回 `tabs`；权限继续从 Web 菜单和成员身份读取。
 - 新增原型图标资源和 `miniprogram/styles/prototype.wxss`，用于支撑新页面外壳。

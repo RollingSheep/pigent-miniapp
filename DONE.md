@@ -14,7 +14,7 @@
 - [x] 上传前 0.2.5 的 CLI `preview` 退出码 0，TOTAL `530.6 KB`（`543351` bytes），与上传日志一致（`reports/ide-ready-0.2.5.json`）；`npm test` 52/52 通过（exit 0，含 10 项雷达图测试）。
 - [x] 0.2.6 模拟器亮/暗主题布局与控制台复验：`reports/tools-page-0.2.6.jpg` 与 `reports/tools-page-0.2.6-dark.jpg` 均显示两列三行、6 个入口完整显示；控制台无 error/exception/fail（仅既有性能提示）；详见 `reports/tools-visual-qa.md`。分线页返回箭头真实点按与新头像真机渲染仍待体验版复核。
 - [ ] 在微信公众平台把 `0.2.6` 设为体验版、提交审核、发布：CLI 上传不会自动完成，仍需管理员操作；`0.2.5` 为待修版且未走该流程，`0.2.4` 也未走完。
-- [ ] 0.2.6 改动提交并推送：上传时尚未提交（工作区含 tools 页、`dragon/index.wxml`、`portrait.png`、`README.md`、`DONE.md`、`PROCESSING.md` 修改及未跟踪 `wechat-avatar/`）。
+- [x] 0.2.6 改动已提交并推送 `origin/main`：`d1ce56e`（tools 精简+双列）、`52a9be0`（dragon 返回）、`783efba`（头像+`wechat-avatar/`）、`9dcc1ad`（文档），HEAD `9dcc1ad`，工作区干净。
 - [x] 补记：上一开发版本 `0.2.4`（替身面板六维雷达图，提交 `3422d6f`，约 534.5 KB，见 `LOCAL_DEV.md`）此前已上传，但未写入本文件；其体验版 / 提审 / 发布也未完成。
 
 ## 最新需求：首页活动日程（2026-12-30）
