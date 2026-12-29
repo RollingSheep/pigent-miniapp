@@ -18,7 +18,7 @@
 
 ### 2. 生产环境联调
 - [x] 正式域名 `https://liulanggezi.online` 已写入 `config.js`，HTTPS 可用，健康检查返回 200。
-- [x] 正式 AppID `wx818eecb58f2b3c69` 已通过微信开发者工具 CLI `preview` 构建，产物约 158.6 KB。
+- [x] 正式 AppID `wx818eecb58f2b3c69` 已通过微信开发者工具 CLI `preview` 构建，产物约 159.5 KB。
 - [x] 模拟器真实 `wx.login` 已验证到“首次使用，绑定俱乐部账号”页面。
 - [ ] 在正式小程序 `wx818eecb58f2b3c69` 后台确认 request 合法域名 `https://liulanggezi.online`。
 - [ ] 用真实 Web 账号验证：有成员档案的普通成员看到“活动 + 公告”，访客只看到公告，staff 看到“活动 + 公告 + 名单”。

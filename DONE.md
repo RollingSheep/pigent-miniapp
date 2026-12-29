@@ -38,7 +38,7 @@
 - [x] 主项目新增 `scripts/miniapp-smoke.mjs` 并加入全量回归：绑定唯一约束、访客隔离、报名/取消、签到幂等、管理端解绑与重新绑定。
 - [x] 正式域名 `https://liulanggezi.online` 已接入：HTTPS 可用，健康检查 200，未登录接口 401，错误账号登录 401。
 - [x] `miniprogram/config.js` 已切到生产 `dataSource: 'remote'` 和 `https://liulanggezi.online`。
-- [x] 正式 AppID `wx818eecb58f2b3c69` 下微信开发者工具 CLI `preview` 构建成功（最新产物约 158.6 KB）。
+- [x] 正式 AppID `wx818eecb58f2b3c69` 下微信开发者工具 CLI `preview` 构建成功（最新产物约 159.5 KB）。
 
 ### 本机环境
 - [x] 安装微信开发者工具 2.02.2612010（`C:\Program Files (x86)\Tencent\微信web开发者工具`）。
