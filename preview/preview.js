@@ -13,6 +13,12 @@
     viewer: '访客'
   };
   const PAGE_META = {
+    activities: {
+      label: '活动',
+      tag: '活动',
+      icon: '/assets/tab-activities.png',
+      activeIcon: '/assets/tab-activities-active.png'
+    },
     announcements: {
       label: '公告',
       tag: '公告',
@@ -31,10 +37,13 @@
     booting: true,
     route: 'login',
     id: '',
+    activities: [],
     announcements: [],
     results: [],
+    loadedActivities: false,
     loadedAnnouncements: false,
     loadedResults: false,
+    actingId: '',
     loading: false,
     error: '',
     resetScroll: true,
@@ -122,6 +131,69 @@
     };
   }
 
+  function todayText() {
+    return new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10);
+  }
+
+  function normalizeActivity(row, today) {
+    const badge = dateParts(row.date);
+    const isToday = String(row.date || '') === today;
+    const checkedIn = Boolean(row.checkedIn);
+    const rolled = Boolean(row.rolled);
+    const excused = Boolean(row.excused);
+    let statusLabel = '未报名';
+    let tone = 'muted';
+    let action = '';
+    let actionLabel = '';
+    let hint = '';
+    if (checkedIn) {
+      statusLabel = '已签到';
+      tone = 'ok';
+      hint = '签到时间：' + (row.checkedAt || '已记录');
+    } else if (row.mode === 'checkin' && row.canCheckin) {
+      statusLabel = excused ? '已请假' : '待签到';
+      tone = 'orange';
+      action = 'checkin';
+      actionLabel = '立即签到';
+      hint = excused
+        ? '已批准请假；如已到场仍可签到'
+        : (rolled ? '已报名，请尽快签到' : '活动已开场，现在可以直接签到');
+    } else if (excused) {
+      statusLabel = '已请假';
+      hint = '已批准请假，无需报名';
+    } else if (row.mode === 'signup' && row.signupAllowed) {
+      if (rolled) {
+        statusLabel = '已报名';
+        tone = 'teal';
+        action = 'cancel';
+        actionLabel = '取消报名';
+        hint = '开场后在活动页签到';
+      } else {
+        statusLabel = '未报名';
+        action = 'signup';
+        actionLabel = '报名';
+        hint = '提前报名，方便管理组准备活动';
+      }
+    } else {
+      statusLabel = rolled ? '已报名' : '暂不可报名';
+      hint = row.mode === 'signup' ? '该场次请在 Web 活动调度中报名' : '当前不可操作';
+    }
+    return Object.assign({}, row, {
+      month: badge.month + '月',
+      day: badge.day,
+      dateLabel: badge.monthDay,
+      isToday,
+      checkedIn,
+      rolled,
+      excused,
+      statusLabel,
+      tone,
+      action,
+      actionLabel,
+      hint
+    });
+  }
+
   function getToken() {
     try {
       return localStorage.getItem(TOKEN_KEY) || '';
@@ -174,10 +246,13 @@
     state.session = null;
     state.route = 'login';
     state.id = '';
+    state.activities = [];
     state.announcements = [];
     state.results = [];
+    state.loadedActivities = false;
     state.loadedAnnouncements = false;
     state.loadedResults = false;
+    state.actingId = '';
     state.loading = false;
     state.error = '';
     state.loginPassword = '';
@@ -230,7 +305,58 @@
     }
   }
 
+  async function loadActivities(options) {
+    const quiet = options && options.quiet;
+    if (!quiet) {
+      state.loading = true;
+      state.error = '';
+      render();
+    }
+    try {
+      const data = await api('/activities');
+      const today = todayText();
+      state.activities = (Array.isArray(data.rows) ? data.rows : [])
+        .map((row) => normalizeActivity(row, today));
+      state.loadedActivities = true;
+    } catch (error) {
+      if (error.status === 401) {
+        clearToLogin('登录已失效，请重新登录');
+        return;
+      }
+      state.error = error.message || '活动加载失败';
+    } finally {
+      if (state.route !== 'login') {
+        state.loading = false;
+        render();
+      }
+    }
+  }
+
+  async function actActivity(id, action) {
+    if (state.actingId || !id || !action) return;
+    if (action === 'cancel' && !window.confirm('确定取消这场活动的报名吗？')) return;
+    state.actingId = String(id);
+    render();
+    try {
+      if (action === 'checkin') {
+        await api('/activities/' + encodeURIComponent(id) + '/check-in', { method: 'POST', body: {} });
+      } else {
+        await api('/activities/' + encodeURIComponent(id) + '/signup', {
+          method: 'PUT',
+          body: { choice: action === 'signup' ? 'yes' : 'no' }
+        });
+      }
+      state.actingId = '';
+      await loadActivities({ quiet: true });
+    } catch (error) {
+      state.actingId = '';
+      window.alert(error.message || '操作没有成功，请稍后重试');
+      render();
+    }
+  }
+
   function loadRoute(route) {
+    if (route === 'activities') return loadActivities();
     if (route === 'results') return loadResults();
     return loadAnnouncements();
   }
@@ -241,7 +367,7 @@
       render();
       return;
     }
-    let next = requested === 'results' ? 'results' : 'announcements';
+    let next = PAGE_META[requested] ? requested : 'announcements';
     if (!state.session.pages.includes(next)) {
       next = firstPage(state.session) || '';
       if (!next) {
@@ -254,7 +380,9 @@
     state.id = '';
     state.error = '';
     state.resetScroll = true;
-    const loaded = next === 'results' ? state.loadedResults : state.loadedAnnouncements;
+    const loaded = next === 'activities'
+      ? state.loadedActivities
+      : (next === 'results' ? state.loadedResults : state.loadedAnnouncements);
     state.loading = !loaded;
     render();
     if (!loaded) loadRoute(next);
@@ -289,8 +417,10 @@
       };
       state.loginPassword = '';
       state.loading = false;
+      state.activities = [];
       state.announcements = [];
       state.results = [];
+      state.loadedActivities = false;
       state.loadedAnnouncements = false;
       state.loadedResults = false;
       const first = firstPage(state.session);
@@ -325,6 +455,10 @@
   }
 
   function retry() {
+    if (state.route === 'activities') {
+      loadActivities();
+      return;
+    }
     if (state.route === 'results') {
       loadResults();
       return;
@@ -371,7 +505,7 @@
           <span class="p-nav-title cn">公告详情</span>
         </header>`;
     }
-    const tag = state.route === 'login' ? '只读' : (PAGE_META[state.route] && PAGE_META[state.route].tag) || '公告';
+    const tag = state.route === 'login' ? '成员端' : (PAGE_META[state.route] && PAGE_META[state.route].tag) || '公告';
     return `
       <header class="p-navbar">
         <img class="p-brand" src="/assets/mark.png" alt="" />
@@ -412,8 +546,8 @@
         <img class="p-hero-banner" src="/assets/club.png" alt="" />
         <div class="p-hero-copy">
           <div class="p-hero-kicker"><img src="/assets/mark.png" alt="" /><span>PIGENT</span></div>
-          <span class="p-hero-title">${esc(title || '俱乐部公告')}</span>
-          <span class="p-hero-sub">${esc(subtitle || '公告与活动结果，一站查看')}</span>
+          <span class="p-hero-title">${esc(title || '俱乐部助手')}</span>
+          <span class="p-hero-sub">${esc(subtitle || '报名、签到与公告，用微信直接进入')}</span>
         </div>
       </section>`;
   }
@@ -445,12 +579,12 @@
 
   function announcementsBody() {
     if (state.loading) {
-      return heroHtml('俱乐部公告', '公告与活动结果，一站查看') +
+      return heroHtml('俱乐部公告', '活动、公告与结果，一站查看') +
         '<div class="p-section-head"><span class="p-section-title">最新公告</span><span class="p-section-note">加载中</span></div>' +
         loadingHtml();
     }
     if (state.error) {
-      return heroHtml('俱乐部公告', '公告与活动结果，一站查看') +
+      return heroHtml('俱乐部公告', '活动、公告与结果，一站查看') +
         '<div class="p-section-head"><span class="p-section-title">最新公告</span><span class="p-section-note">加载失败</span></div>' +
         errorHtml('Bell-mint.png', '暂时无法加载公告', state.error);
     }
@@ -458,7 +592,7 @@
       ? '<div class="p-list">' + state.announcements.map(announcementCardHtml).join('') + '</div>'
       : emptyHtml('Bell-mint.png', '还没有公告', '管理员发布公告后，会显示在这里。');
     return [
-      heroHtml('俱乐部公告', '公告与活动结果，一站查看'),
+      heroHtml('俱乐部公告', '活动、公告与结果，一站查看'),
       '<div class="p-section-head">',
       '  <span class="p-section-title">最新公告</span>',
       '  <span class="p-section-note">共 ' + state.announcements.length + ' 条</span>',
@@ -562,23 +696,104 @@
     ].join('');
   }
 
+  function activitySummaryHtml() {
+    const today = todayText();
+    const todayCount = state.activities.filter((row) => row.date === today).length;
+    const signedCount = state.activities.filter((row) => row.rolled || row.checkedIn).length;
+    return `
+      <section class="p-summary p-activity-summary">
+        <span class="p-ring one"></span><span class="p-ring two"></span>
+        <div class="p-summary-kicker"><img src="/assets/Feather-mint.png" alt="" /><span>ACTIVITY DESK</span></div>
+        <span class="p-summary-title">我的活动</span>
+        <div class="p-summary-stats">
+          <span class="p-stat"><b class="p-stat-number">${state.loading ? '—' : todayCount}</b><span class="p-stat-label">今日场次</span></span>
+          <span class="p-stat-divider"></span>
+          <span class="p-stat"><b class="p-stat-number">${state.loading ? '—' : signedCount}</b><span class="p-stat-label">已报名/签到</span></span>
+        </div>
+        <span class="p-summary-note">开场前可报名或取消；开场后可直接签到。结果会同步到 Web 管理端。</span>
+      </section>`;
+  }
+
+  function activityCardHtml(item) {
+    const action = item.action
+      ? `<button type="button" class="p-activity-action p-action-${item.action}" data-action="activity"
+           data-id="${esc(item.id)}" data-op="${item.action}" ${state.actingId === item.id ? 'disabled' : ''}>
+           ${state.actingId === item.id ? '处理中…' : esc(item.actionLabel)}
+         </button>`
+      : '';
+    return `
+      <article class="p-card p-activity ${item.checkedIn ? 'done' : ''}">
+        <div class="p-activity-head">
+          <span class="p-activity-date ${item.isToday ? 'today' : ''}">
+            <span class="p-activity-month">${esc(item.month)}</span>
+            <span class="p-activity-day">${esc(item.day)}</span>
+          </span>
+          <span class="p-activity-heading">
+            <span class="p-activity-title-row">
+              <span class="p-activity-title">${esc(item.activity)}</span>
+              <span class="p-activity-status tone-${esc(item.tone)}">${esc(item.statusLabel)}</span>
+            </span>
+            <span class="p-activity-meta">
+              <img src="/assets/Clock3-gray.png" alt="" />
+              <span>${esc(item.startTime || '时间待定')}</span>
+              <span>·</span>
+              <span>${item.isToday ? '今天' : esc(item.dateLabel)}</span>
+            </span>
+          </span>
+        </div>
+        <div class="p-activity-foot">
+          <span class="p-activity-hint">${esc(item.hint)}</span>
+          ${action}
+        </div>
+      </article>`;
+  }
+
+  function activitiesBody() {
+    if (state.loading) {
+      return activitySummaryHtml() +
+        '<div class="p-section-head"><span class="p-section-title">今日活动</span><span class="p-section-note">加载中</span></div>' +
+        loadingHtml('正在读取活动安排');
+    }
+    if (state.error) {
+      return activitySummaryHtml() +
+        '<div class="p-section-head"><span class="p-section-title">今日活动</span><span class="p-section-note">加载失败</span></div>' +
+        errorHtml('CalendarDays-blue.png', '暂时无法加载活动', state.error);
+    }
+    const today = todayText();
+    const todays = state.activities.filter((row) => row.date === today);
+    const upcoming = state.activities.filter((row) => row.date !== today);
+    const section = (title, rows) => rows.length
+      ? '<div class="p-section-head"><span class="p-section-title">' + title + '</span><span class="p-section-note">' + rows.length + ' 场</span></div>' +
+        '<div class="p-list">' + rows.map(activityCardHtml).join('') + '</div>'
+      : '';
+    const content = state.activities.length
+      ? section('今日活动', todays) + section('即将开始', upcoming)
+      : emptyHtml('CalendarDays-blue.png', '暂时没有活动安排', '管理员在 Web 发布活动或配置运营日程后，会显示在这里。');
+    return [
+      activitySummaryHtml(),
+      content,
+      '<span class="p-caption">活动安排由 Web 管理端维护 · 报名和签到实时同步</span>',
+      accountLineHtml()
+    ].join('');
+  }
+
   function noAccessHtml() {
     return `
       <div class="p-card p-state">
         <img class="p-state-icon" src="/assets/Bell-mint.png" alt="" />
         <span class="p-state-title">当前账号暂无可用页面</span>
         <span class="p-state-text">${esc(accountLabel(state.session && state.session.user))}</span>
-        <span class="p-state-text">请联系管理员在 Web 权限设置中开启公告或名单访问权限。</span>
+        <span class="p-state-text">请联系管理员在 Web 权限设置中开启活动、公告或名单访问权限。</span>
         <button type="button" class="p-retry" data-action="logout">切换账号</button>
       </div>`;
   }
 
   function loginBody() {
     if (state.booting) {
-      return heroHtml('俱乐部公告', '登录后按账号权限查看内容') + loadingHtml('正在确认登录状态');
+      return heroHtml('俱乐部助手', '报名、签到与公告，用微信直接进入') + loadingHtml('正在确认登录状态');
     }
     if (state.session && !state.session.pages.length) {
-      return heroHtml('俱乐部公告', '登录后按账号权限查看内容') + noAccessHtml();
+      return heroHtml('俱乐部助手', '报名、签到与公告，用微信直接进入') + noAccessHtml();
     }
     const demos = state.demoAccounts.map((account) => `
       <button type="button" class="p-demo-item" data-action="demo-login"
@@ -593,24 +808,24 @@
       ? `<div class="p-login-error">${esc(state.loginError)}</div>`
       : '';
     return [
-      heroHtml('俱乐部公告', '登录后按账号权限查看内容'),
+      heroHtml('俱乐部助手', '报名、签到与公告，用微信直接进入'),
       '<section class="p-card p-login-card">',
-      '  <span class="p-login-title">俱乐部账号登录</span>',
-      '  <span class="p-login-sub">使用 Web 端创建的俱乐部账号，不是微信账号</span>',
+      '  <span class="p-login-title">本地演示登录</span>',
+      '  <span class="p-login-sub">浏览器预览无法调用微信登录，使用演示账号模拟绑定后的权限菜单</span>',
       '  <form id="loginForm" autocomplete="off">',
       '    <label class="p-field"><span>账号</span><input id="login-username" maxlength="64" placeholder="请输入俱乐部账号" value="' + esc(state.loginUsername) + '" /></label>',
       '    <label class="p-field"><span>密码</span><input id="login-password" maxlength="128" type="password" placeholder="请输入密码" value="' + esc(state.loginPassword) + '" /></label>',
       error,
       '    <button type="submit" class="p-login-button" ' + (state.loading ? 'disabled' : '') + '>' + (state.loading ? '登录中…' : '登录') + '</button>',
       '  </form>',
-      '  <span class="p-login-note">编辑、抽奖与账号管理仍在 Web 后台进行</span>',
+      '  <span class="p-login-note">正式小程序首次进入绑定俱乐部账号，之后微信自动登录</span>',
       '</section>',
       '<section class="p-card p-demo-card">',
-      '  <span class="p-demo-title">本地演示账号</span>',
-      '  <span class="p-demo-copy">密码均为 pigent-demo。管理员看两个页面，普通成员只看公告。</span>',
+      '  <span class="p-demo-title">演示账号</span>',
+      '  <span class="p-demo-copy">密码均为 pigent-demo。管理员/管理：活动+公告+名单；成员：活动+公告；访客：仅公告。</span>',
       '  <div class="p-demo-list">' + demos + '</div>',
       '</section>',
-      '<span class="p-caption">公告和结果由 Web 管理端维护 · 小程序只读</span>'
+      '<span class="p-caption">本地演示模式 · 正式小程序使用微信 OpenID 自动登录</span>'
     ].join('');
   }
 
@@ -633,6 +848,8 @@
     let body = '';
     if (state.route === 'login') {
       body = loginBody();
+    } else if (state.route === 'activities') {
+      body = activitiesBody();
     } else if (state.route === 'results') {
       body = resultsBody();
     } else if (state.route === 'detail') {
@@ -666,6 +883,8 @@
       logout();
     } else if (target.dataset.action === 'demo-login') {
       loginAs(target.dataset.username, target.dataset.password);
+    } else if (target.dataset.action === 'activity') {
+      actActivity(target.dataset.id, target.dataset.op);
     }
   });
 

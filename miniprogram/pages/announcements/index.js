@@ -86,7 +86,7 @@ Page({
 
   logout() {
     api.logout().then(() => {
-      wx.reLaunch({ url: '/pages/login/index' });
+      wx.reLaunch({ url: '/pages/login/index?manual=1' });
     });
   }
 });

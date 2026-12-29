@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/login/index",
+    "pages/activities/index",
     "pages/announcements/index",
     "pages/results/index",
     "pages/announcement/index"

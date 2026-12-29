@@ -1,5 +1,5 @@
 {
-  "description": "PIGENT 公告与活动结果只读小程序",
+  "description": "PIGENT 活动报名签到、公告与结果小程序",
   "miniprogramRoot": "miniprogram/",
   "compileType": "miniprogram",
   "appid": "wx818eecb58f2b3c69",
@@ -33,5 +33,6 @@
     "ignore": [],
     "include": []
   },
-  "editorSetting": {}
+  "editorSetting": {},
+  "isGameTourist": false
 }

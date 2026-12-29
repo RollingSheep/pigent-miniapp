@@ -62,6 +62,33 @@ module.exports = {
       publishedAt: '2026-12-20T19:45:00+08:00'
     }
   ],
+  // mock 活动模板：日期按当前上海日期偏移，方便浏览器/离线演示报名与签到。
+  activitySessions: [
+    {
+      id: 'act-checkin',
+      activity: '今日例行活动',
+      offsetDays: 0,
+      startTime: '00:01',
+      source: 'operations',
+      rolled: true
+    },
+    {
+      id: 'act-signup',
+      activity: '周末团队活动',
+      offsetDays: 2,
+      startTime: '20:00',
+      source: 'operations',
+      rolled: false
+    },
+    {
+      id: 'act-auto',
+      activity: '下周例行活动',
+      offsetDays: 5,
+      startTime: '20:30',
+      source: 'auto',
+      rolled: true
+    }
+  ],
   // 仅用于 mock 模式和浏览器本地预览；生产环境账号由 Web 后台创建。
   demoAccounts: [
     {
@@ -69,30 +96,34 @@ module.exports = {
       password: 'pigent-demo',
       displayName: '管理员',
       role: 'superadmin',
-      pages: ['announcements', 'results'],
-      hint: '公告 + 名单'
+      memberId: 'demo-member-admin',
+      pages: ['activities', 'announcements', 'results'],
+      hint: '活动 + 公告 + 名单'
     },
     {
       username: 'manager',
       password: 'pigent-demo',
       displayName: '管理',
       role: 'manager',
-      pages: ['announcements', 'results'],
-      hint: '公告 + 名单'
+      memberId: 'demo-member-manager',
+      pages: ['activities', 'announcements', 'results'],
+      hint: '活动 + 公告 + 名单'
     },
     {
       username: 'member',
       password: 'pigent-demo',
       displayName: '普通成员',
       role: 'member',
-      pages: ['announcements'],
-      hint: '仅公告'
+      memberId: 'demo-member-member',
+      pages: ['activities', 'announcements'],
+      hint: '活动 + 公告'
     },
     {
       username: 'viewer',
       password: 'pigent-demo',
       displayName: '访客',
       role: 'viewer',
+      memberId: '',
       pages: ['announcements'],
       hint: '仅公告'
     }

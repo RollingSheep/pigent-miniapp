@@ -28,6 +28,19 @@ function fullDate(value) {
   return parts.year + '年' + parts.month + '月' + parts.day + '日';
 }
 
+/** 上海时区的今天/日期偏移，和主后端 localDate() 保持同一口径。 */
+function todayText() {
+  return new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10);
+}
+
+function shiftDate(value, days) {
+  const parts = dateParts(value);
+  if (!parts.year) return '';
+  const date = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)));
+  date.setUTCDate(date.getUTCDate() + (Number(days) || 0));
+  return date.toISOString().slice(0, 10);
+}
+
 function excerpt(value, max) {
   const text = String(value || '').replace(/\s+/g, ' ').trim();
   const limit = Number(max) || 64;
@@ -57,6 +70,8 @@ module.exports = {
   badgeDate,
   dateLabel,
   fullDate,
+  todayText,
+  shiftDate,
   excerpt,
   roleLabel,
   accountLabel

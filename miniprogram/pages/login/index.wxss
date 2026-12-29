@@ -146,6 +146,16 @@
   text-align: center;
 }
 
+.secondary-link {
+  margin-top: 12rpx;
+  padding: 14rpx 0 2rpx;
+  color: var(--teal);
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
 .demo-card {
   margin-top: 20rpx;
   padding: 26rpx;

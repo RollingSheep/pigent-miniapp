@@ -16,6 +16,7 @@ const MINIPROGRAM_DIR = path.join(ROOT, 'miniprogram');
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT || 4173);
 const sessions = new Map();
+const activityRecords = new Map();
 
 const MIME = {
   '.css': 'text/css; charset=utf-8',
@@ -56,6 +57,73 @@ function results() {
   }));
 }
 
+function shanghaiToday() {
+  return new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10);
+}
+
+function shiftDate(value, days) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+  if (!match) return '';
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function activityStartsAt(date, startTime) {
+  const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(startTime || '').trim());
+  const time = match ? String(Number(match[1])).padStart(2, '0') + ':' + match[2] + ':00' : '00:00:00';
+  return Date.parse(`${date}T${time}+08:00`);
+}
+
+function recordsFor(account) {
+  const key = account.memberId || account.username;
+  if (!activityRecords.has(key)) {
+    const initial = {};
+    for (const template of seed.activitySessions || []) {
+      initial[template.id] = {
+        rolled: Boolean(template.rolled),
+        checkedIn: Boolean(template.checkedIn),
+        checkedAt: ''
+      };
+    }
+    activityRecords.set(key, initial);
+  }
+  return activityRecords.get(key);
+}
+
+function activitiesFor(account) {
+  const today = shanghaiToday();
+  const records = recordsFor(account);
+  return (seed.activitySessions || [])
+    .map((template) => {
+      const date = shiftDate(today, template.offsetDays || 0);
+      if (!date || date < today) return null;
+      const mode = date > today
+        ? 'signup'
+        : (Date.now() >= activityStartsAt(date, template.startTime) ? 'checkin' : 'signup');
+      const record = records[template.id] || {};
+      const checkedIn = Boolean(record.checkedIn);
+      const rolled = Boolean(record.rolled);
+      const sourceAllowed = template.source === 'operations' || template.source === 'auto';
+      return {
+        id: String(template.id),
+        date,
+        activity: String(template.activity || ''),
+        startTime: String(template.startTime || ''),
+        source: String(template.source || ''),
+        mode,
+        rolled,
+        checkedIn,
+        checkedAt: record.checkedAt || '',
+        excused: false,
+        signupAllowed: mode === 'signup' && sourceAllowed && !checkedIn,
+        canCheckin: mode === 'checkin' && !checkedIn
+      };
+    })
+    .filter(Boolean)
+    .sort((left, right) => String(left.date + left.startTime).localeCompare(String(right.date + right.startTime)));
+}
+
 function publicUser(account) {
   return {
     id: 'demo-' + account.username,
@@ -63,7 +131,7 @@ function publicUser(account) {
     displayName: account.displayName,
     role: account.role,
     guildId: 1,
-    memberId: null
+    memberId: account.memberId || null
   };
 }
 
@@ -79,7 +147,7 @@ function apiHeaders() {
     'cache-control': 'no-store',
     'access-control-allow-origin': '*',
     'access-control-allow-headers': 'content-type, authorization',
-    'access-control-allow-methods': 'GET, POST, OPTIONS'
+    'access-control-allow-methods': 'GET, POST, PUT, OPTIONS'
   };
 }
 
@@ -98,8 +166,13 @@ function requirePage(res, request, page) {
   const account = requireAuth(res, request);
   if (!account) return null;
   if (!account.pages.includes(page)) {
+    const errors = {
+      activities: '当前账号没有活动报名与签到权限',
+      announcements: '当前账号没有公告查看权限',
+      results: '当前账号没有名单查看权限'
+    };
     json(res, 403, {
-      error: page === 'results' ? '当前账号没有名单查看权限' : '当前账号没有公告查看权限'
+      error: errors[page] || '当前账号没有此模块的访问权限'
     });
     return null;
   }
@@ -249,6 +322,54 @@ const server = createServer(async (req, res) => {
       return;
     }
 
+    if (pathname === '/api/miniapp/activities' && method === 'GET') {
+      const account = requirePage(res, req, 'activities');
+      if (!account) return;
+      json(res, 200, { today: shanghaiToday(), member: publicUser(account), rows: activitiesFor(account) });
+      return;
+    }
+
+    const activityMatch = /^\/api\/miniapp\/activities\/([^/]+)\/(signup|check-in)$/.exec(pathname);
+    if (activityMatch && ((activityMatch[2] === 'signup' && method === 'PUT') || (activityMatch[2] === 'check-in' && method === 'POST'))) {
+      const account = requirePage(res, req, 'activities');
+      if (!account) return;
+      const body = await readJson(req);
+      const row = activitiesFor(account).find((item) => item.id === activityMatch[1]);
+      if (!row) {
+        json(res, 404, { error: '活动不存在或已删除' });
+        return;
+      }
+      const records = recordsFor(account);
+      if (activityMatch[2] === 'signup') {
+        const choice = String(body.choice || '');
+        if (!['yes', 'no'].includes(choice) || row.mode !== 'signup' || !row.signupAllowed) {
+          json(res, 409, { error: '已截止、已签到、已请假或不属于可报名场次' });
+          return;
+        }
+        records[row.id] = Object.assign({}, records[row.id], { rolled: choice === 'yes' });
+        json(res, 200, { ok: true, sessionId: row.id, rolled: choice === 'yes' });
+        return;
+      }
+      if (row.date !== shanghaiToday()) {
+        json(res, 400, { error: '只能签到当天的活动' });
+        return;
+      }
+      if (row.checkedIn) {
+        json(res, 200, {
+          ok: true, already: true, sessionId: row.id, activity: row.activity,
+          date: row.date, startTime: row.startTime, checkedIn: true, checkedAt: row.checkedAt
+        });
+        return;
+      }
+      const checkedAt = new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 19).replace('T', ' ');
+      records[row.id] = Object.assign({}, records[row.id], { checkedIn: true, checkedAt });
+      json(res, 200, {
+        ok: true, already: false, sessionId: row.id, activity: row.activity,
+        date: row.date, startTime: row.startTime, checkedIn: true, checkedAt
+      });
+      return;
+    }
+
     if (pathname === '/favicon.ico') {
       res.writeHead(204);
       res.end();
@@ -292,6 +413,6 @@ server.on('error', (error) => {
 server.listen(PORT, HOST, () => {
   console.log('PIGENT 小程序本地预览已启动');
   console.log(`  页面：http://${HOST}:${PORT}`);
-  console.log('  接口：/api/miniapp/login、/api/miniapp/session、/api/miniapp/announcements、/api/miniapp/results');
+  console.log('  接口：/api/miniapp/login、/api/miniapp/session、/api/miniapp/announcements、/api/miniapp/results、/api/miniapp/activities');
   console.log('  数据：miniprogram/data/seed.js（本地演示，不会写入数据库）');
 });

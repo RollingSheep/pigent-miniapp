@@ -1,9 +1,12 @@
 const config = require('../config.js');
 const seed = require('../data/seed.js');
+const format = require('../utils/format.js');
 
 const TOKEN_KEY = 'pigent_token';
 const SESSION_KEY = 'pigent_session';
+const MOCK_ACTIVITY_PREFIX = 'pigent_activity_state_';
 const PAGE_PATHS = {
+  activities: '/pages/activities/index',
   announcements: '/pages/announcements/index',
   results: '/pages/results/index'
 };
@@ -43,12 +46,90 @@ function normalizeResult(row) {
   };
 }
 
+function normalizeActivity(row) {
+  const mode = ['signup', 'checkin', 'closed'].indexOf(row.mode) >= 0 ? row.mode : 'signup';
+  return {
+    id: String(row.id || ''),
+    date: String(row.date || ''),
+    activity: String(row.activity || '').trim(),
+    startTime: String(row.startTime || '').trim(),
+    source: String(row.source || ''),
+    mode,
+    rolled: Boolean(row.rolled),
+    checkedIn: Boolean(row.checkedIn),
+    checkedAt: String(row.checkedAt || ''),
+    excused: Boolean(row.excused),
+    signupAllowed: Boolean(row.signupAllowed),
+    canCheckin: Boolean(row.canCheckin)
+  };
+}
+
 function mockAnnouncements() {
   return sortByDateDesc(clone(seed.announcements)).map(normalizeAnnouncement);
 }
 
 function mockResults() {
   return sortByDateDesc(clone(seed.results)).map(normalizeResult);
+}
+
+function mockCurrentAccount() {
+  const token = getToken();
+  const match = /^mock:(.+)$/.exec(token);
+  return match ? mockAccount(decodeURIComponent(match[1])) : null;
+}
+
+function readMockActivityState(account) {
+  const key = MOCK_ACTIVITY_PREFIX + (account.memberId || account.username);
+  const value = storageGet(key);
+  return value && typeof value === 'object' ? value : {};
+}
+
+function writeMockActivityState(account, value) {
+  storageSet(MOCK_ACTIVITY_PREFIX + (account.memberId || account.username), value);
+}
+
+function mockActivityStartsAt(date, startTime) {
+  const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(startTime || '').trim());
+  const time = match
+    ? String(Number(match[1])).padStart(2, '0') + ':' + match[2] + ':00'
+    : '00:00:00';
+  return Date.parse(date + 'T' + time + '+08:00');
+}
+
+function mockActivitiesFor(account) {
+  if (!account) return [];
+  const today = format.todayText();
+  const state = readMockActivityState(account);
+  return (seed.activitySessions || [])
+    .map((template) => {
+      const date = format.shiftDate(today, template.offsetDays || 0);
+      if (!date || date < today) return null;
+      const mode = date > today
+        ? 'signup'
+        : (Date.now() >= mockActivityStartsAt(date, template.startTime) ? 'checkin' : 'signup');
+      const saved = state[template.id] || {};
+      const rolled = saved.rolled === undefined ? Boolean(template.rolled) : Boolean(saved.rolled);
+      const checkedIn = saved.checkedIn === undefined ? Boolean(template.checkedIn) : Boolean(saved.checkedIn);
+      const sourceAllowed = template.source === 'operations' || template.source === 'auto';
+      return normalizeActivity({
+        id: template.id,
+        date,
+        activity: template.activity,
+        startTime: template.startTime,
+        source: template.source,
+        mode,
+        rolled,
+        checkedIn,
+        checkedAt: saved.checkedAt || '',
+        excused: false,
+        signupAllowed: mode === 'signup' && sourceAllowed && !checkedIn,
+        canCheckin: mode === 'checkin' && !checkedIn
+      });
+    })
+    .filter(Boolean)
+    .sort((left, right) =>
+      String(left.date + left.startTime).localeCompare(String(right.date + right.startTime))
+    );
 }
 
 function isMockMode() {
@@ -152,13 +233,17 @@ function request(path, options) {
           resolve(response.data || {});
           return;
         }
-        const message = response.data && response.data.error
-          ? String(response.data.error)
+        const payload = response.data || {};
+        const message = payload.error
+          ? String(payload.error)
           : '请求失败（' + response.statusCode + '）';
+        const failure = new Error(message);
+        failure.statusCode = response.statusCode;
+        failure.code = payload.code ? String(payload.code) : '';
         if (response.statusCode === 401 && settings.token !== false && settings.redirect !== false) {
           goLogin(true);
         }
-        reject(new Error(message));
+        reject(failure);
       },
       fail(error) {
         reject(new Error((error && error.errMsg) || '网络连接失败'));
@@ -182,7 +267,7 @@ function mockLogin(username, password) {
       displayName: account.displayName,
       role: account.role,
       guildId: config.guildId || 1,
-      memberId: null
+      memberId: account.memberId || null
     },
     pages: account.pages.slice(),
     expiresAt: ''
@@ -205,11 +290,89 @@ function mockSession() {
       displayName: account.displayName,
       role: account.role,
       guildId: config.guildId || 1,
-      memberId: null
+      memberId: account.memberId || null
     },
     pages: account.pages.slice(),
     expiresAt: ''
   };
+}
+
+function sessionPayload(data) {
+  if (!data || !data.user) throw new Error('登录响应异常');
+  return {
+    user: data.user,
+    pages: Array.isArray(data.pages) ? data.pages : [],
+    expiresAt: data.expiresAt || ''
+  };
+}
+
+function saveRemoteAuth(data) {
+  if (!data || !data.token || !data.user) throw new Error('登录响应异常');
+  const session = sessionPayload(data);
+  saveSession(data.token, session);
+  return Object.assign({ token: data.token }, session);
+}
+
+function wechatLoginCode() {
+  return new Promise((resolve, reject) => {
+    if (typeof wx === 'undefined' || typeof wx.login !== 'function') {
+      reject(new Error('当前环境不支持微信登录'));
+      return;
+    }
+    wx.login({
+      success(result) {
+        if (result && result.code) {
+          resolve(String(result.code));
+        } else {
+          reject(new Error('未取得微信登录凭证'));
+        }
+      },
+      fail() {
+        reject(new Error('微信登录调用失败，请稍后重试'));
+      }
+    });
+  });
+}
+
+/**
+ * 首次进入时换取 OpenID：
+ * - needBind=true：服务端没有绑定，返回短时 bindTicket，由登录页收集俱乐部账号；
+ * - 否则直接拿到 Bearer 会话，之后每次进入都不再输入账号密码。
+ */
+function wechatLogin() {
+  if (isMockMode()) {
+    try {
+      return Promise.resolve(Object.assign({ needBind: false }, mockSession()));
+    } catch (error) {
+      return Promise.resolve({ needBind: true, bindTicket: 'mock-bind-ticket' });
+    }
+  }
+  return wechatLoginCode().then((code) =>
+    request('/api/miniapp/wx-login', {
+      method: 'POST',
+      data: { code },
+      token: false,
+      redirect: false
+    })
+  ).then((data) => {
+    if (data && data.needBind) {
+      return {
+        needBind: true,
+        bindTicket: String(data.bindTicket || '')
+      };
+    }
+    return Object.assign({ needBind: false }, saveRemoteAuth(data));
+  });
+}
+
+function bindAccount(ticket, username, password) {
+  if (isMockMode()) return login(username, password);
+  return request('/api/miniapp/bind', {
+    method: 'POST',
+    data: { ticket, username, password },
+    token: false,
+    redirect: false
+  }).then((data) => saveRemoteAuth(data));
 }
 
 function login(username, password) {
@@ -225,16 +388,7 @@ function login(username, password) {
     data: { username, password },
     token: false,
     redirect: false
-  }).then((data) => {
-    if (!data.token || !data.user) throw new Error('登录响应异常');
-    const session = {
-      user: data.user,
-      pages: Array.isArray(data.pages) ? data.pages : [],
-      expiresAt: data.expiresAt || ''
-    };
-    saveSession(data.token, session);
-    return Object.assign({ token: data.token }, session);
-  });
+  }).then((data) => saveRemoteAuth(data));
 }
 
 function fetchSession() {
@@ -246,11 +400,7 @@ function fetchSession() {
     }
   }
   return request('/api/miniapp/session', { redirect: false }).then((data) => {
-    const session = {
-      user: data.user,
-      pages: Array.isArray(data.pages) ? data.pages : [],
-      expiresAt: ''
-    };
+    const session = sessionPayload(data);
     saveSession(getToken(), session);
     return Object.assign({ token: getToken() }, session);
   });
@@ -328,13 +478,82 @@ function getResults() {
   });
 }
 
+function getActivities() {
+  if (isMockMode()) {
+    const account = mockCurrentAccount();
+    if (!account || account.pages.indexOf('activities') === -1) return Promise.resolve([]);
+    return Promise.resolve(mockActivitiesFor(account));
+  }
+  return request('/api/miniapp/activities').then((data) => {
+    const rows = Array.isArray(data.rows) ? data.rows : [];
+    return rows.map(normalizeActivity).filter((row) => row.mode !== 'closed');
+  });
+}
+
+function signupActivity(id, choice) {
+  if (isMockMode()) {
+    const account = mockCurrentAccount();
+    if (!account) return Promise.reject(new Error('请先登录'));
+    const row = mockActivitiesFor(account).find((item) => item.id === String(id));
+    if (!row || commandInvalid(row, choice)) {
+      return Promise.reject(new Error('已截止、已签到或已请假，无法报名/取消'));
+    }
+    const state = readMockActivityState(account);
+    state[row.id] = Object.assign({}, state[row.id], { rolled: choice === 'yes' });
+    writeMockActivityState(account, state);
+    return Promise.resolve({ ok: true, sessionId: row.id, rolled: choice === 'yes' });
+  }
+  return request('/api/miniapp/activities/' + encodeURIComponent(id) + '/signup', {
+    method: 'PUT',
+    data: { choice }
+  });
+}
+
+function commandInvalid(row, choice) {
+  return row.mode !== 'signup' || !row.signupAllowed || !['yes', 'no'].includes(choice);
+}
+
+function checkInActivity(id) {
+  if (isMockMode()) {
+    const account = mockCurrentAccount();
+    if (!account) return Promise.reject(new Error('请先登录'));
+    const row = mockActivitiesFor(account).find((item) => item.id === String(id));
+    if (!row) return Promise.reject(new Error('活动不存在或已删除'));
+    if (row.checkedIn) {
+      return Promise.resolve({
+        ok: true, already: true, sessionId: row.id, activity: row.activity,
+        date: row.date, startTime: row.startTime, checkedIn: true, checkedAt: row.checkedAt
+      });
+    }
+    if (!row.canCheckin) return Promise.reject(new Error('只能签到当天的活动'));
+    const checkedAt = new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 19).replace('T', ' ');
+    const state = readMockActivityState(account);
+    state[row.id] = Object.assign({}, state[row.id], { checkedIn: true, checkedAt });
+    writeMockActivityState(account, state);
+    return Promise.resolve({
+      ok: true, already: false, sessionId: row.id, activity: row.activity,
+      date: row.date, startTime: row.startTime, checkedIn: true, checkedAt
+    });
+  }
+  return request('/api/miniapp/activities/' + encodeURIComponent(id) + '/check-in', {
+    method: 'POST',
+    data: {}
+  });
+}
+
 module.exports = {
   PAGE_PATHS,
   normalizeAnnouncement,
   normalizeResult,
+  normalizeActivity,
   getAnnouncements,
   getAnnouncement,
   getResults,
+  getActivities,
+  signupActivity,
+  checkInActivity,
+  wechatLogin,
+  bindAccount,
   login,
   fetchSession,
   logout,

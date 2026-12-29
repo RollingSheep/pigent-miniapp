@@ -1,4 +1,10 @@
 const META = {
+  activities: {
+    label: '活动',
+    icon: '/assets/tab-activities.png',
+    activeIcon: '/assets/tab-activities-active.png',
+    path: '/pages/activities/index'
+  },
   announcements: {
     label: '公告',
     icon: '/assets/tab-announcements.png',
