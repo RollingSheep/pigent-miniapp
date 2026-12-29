@@ -43,7 +43,7 @@ preview/              浏览器版本地预览（手机外框 + 登录 + 角色�
 scripts/
   preview-server.mjs  本地静态资源 + 带登录/权限的只读 API
 tests/                小程序纯函数与演示账号测试
-project.config.json   微信开发者工具项目配置（AppID: wx6d218e1527fd0cc7）
+project.config.json   微信开发者工具项目配置（当前临时使用小程序测试号 wx6d218e1527fd0cc7）
 ```
 
 ## 本地预览（不需要安装微信开发者工具）
@@ -89,7 +89,7 @@ GET  /api/miniapp/demo-accounts      仅本地预览用于列出演示账号
 1. 先启动本地服务：`npm run preview`。
 2. 微信开发者工具需要先登录（本机已登录并打开过项目；如重新登录，用微信扫码）。
 3. 「导入项目」目录选 `C:\Users\XRF\Documents\pigent-miniapp`。
-4. `project.config.json` 当前 `appid` 是 `wx6d218e1527fd0cc7`（由微信开发者工具导入时写入，CLI 已用它成功生成预览）。如果它只是测试号，正式上线前替换成正式小程序 AppID。
+4. `project.config.json` 当前临时使用小程序测试号 `wx6d218e1527fd0cc7`，只适合本地开发编译。`wx6be8fe1fb73d0236` 经开发者工具确认是小游戏 AppID（`gameApp: true`），不能用于本项目，也不能转成小程序。正式上线前必须注册/取得正式小程序 AppID 并替换。
 5. 当前 `miniprogram/config.js` 已切到正式接口：
 
 ```js
@@ -112,7 +112,7 @@ module.exports = {
 
 本地预览接口的演示账号与上方表格一致。若想完全离线，就把 `dataSource` 改为 `'mock'`。`project.config.json` 已设置 `urlCheck: false`，开发者工具可直接访问本地 HTTP；真机预览不能访问电脑的 `127.0.0.1`，请使用局域网 IP 或生产 HTTPS 域名；正式版必须使用已 ICP 备案的 HTTPS 域名。
 
-正式接口域名：`https://liulanggezi.online`。上线前要在微信公众平台「开发管理 → 开发设置 → 服务器域名」把 `https://liulanggezi.online` 加入 request 合法域名（需要管理员扫码），否则真机/体验版会被合法域名校验拦截。
+正式接口域名：`https://liulanggezi.online`。上线前要在**正式小程序**的微信公众平台后台「开发管理 → 开发设置 → 服务器域名」把 `https://liulanggezi.online` 加入 request 合法域名（需要管理员扫码），否则真机/体验版会被合法域名校验拦截。注意不要加到小游戏账号 `wx6be8fe1fb73d0236`。
 
 本机已安装微信开发者工具 2.02.2612010，已扫码登录、打开本项目，CLI 已成功执行一次预览构建（约 132.9 KB）。本地 CLI 服务端口为 `55975`。启动工具前要保证进程环境里没有 `ELECTRON_RUN_AS_NODE=1`，否则它会按 Node 进程直接退出。
 

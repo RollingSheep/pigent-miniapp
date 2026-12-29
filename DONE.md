@@ -31,18 +31,19 @@
 - [x] 正式域名 `https://liulanggezi.online` 已接入：HTTPS 可用，健康检查 200，未登录接口 401，错误账号登录 401。
 - [x] `miniprogram/config.js` 已切到生产 `dataSource: 'remote'` 和 `https://liulanggezi.online`。
 - [x] 生产配置下微信开发者工具 CLI `preview` 再次构建成功，产物约 132.9 KB。
-- [x] 微信公众平台后台已添加 request 合法域名 `https://liulanggezi.online`（用户确认）。
+- [ ] request 合法域名还没有加到正式小程序后台；用户之前添加到了小游戏账号 `wx6be8fe1fb73d0236`，对本项目无效。
 
 ### 本机环境
 - [x] 安装微信开发者工具 2.02.2612010（`C:\Program Files (x86)\Tencent\微信web开发者工具`）。
 - [x] 启用 IDE 本地服务端口 `55975`，CLI 可初始化。
 - [x] 完成微信开发者工具扫码登录，CLI `open` 成功打开项目。
-- [x] 填入小程序 AppID `wx6d218e1527fd0cc7`（工具导入时写入）。
+- [x] 已确认账号类型：`wx6d218e1527fd0cc7` 是**小程序测试号**（sandbox）；`wx6be8fe1fb73d0236` 是**小游戏 AppID**（`gameApp: true`）。项目暂时回退到测试号以保证能编译。
+- [ ] 正式小程序 AppID 仍待提供；小游戏账号不能转成小程序，需要重新注册/选择正式小程序账号。
 - [x] 微信开发者工具 CLI `preview` 实际构建成功，产物体积约 132.9 KB。
 
 ## 当前完成度
 
 - 本地可运行/可演示：约 **95%**。
-- 达到可提交微信审核：约 **90%**。
+- 达到可提交微信审核：约 **75%**（缺少正式小程序 AppID，且域名/成员/备案需在正式小程序账号下完成）。
 
 剩余项见 `PROCESSING.md` 和 `TODO.md`。

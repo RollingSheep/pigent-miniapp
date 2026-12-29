@@ -2,9 +2,10 @@
 
 ## 上线前必须完成
 - [x] 登录微信开发者工具（管理员扫码），在 IDE 中导入 `C:\Users\XRF\Documents\pigent-miniapp`。
-- [ ] 确认 `wx6d218e1527fd0cc7` 是正式 AppID；如果只是测试号，上线前替换。
+- [ ] 注册/取得正式**小程序** AppID（`wx6be8fe1fb73d0236` 是小游戏，不能转小程序；`wx6d218e1527fd0cc7` 是测试号）。
+- [ ] 取得正式 AppID 后替换 `project.config.json`，并重新添加项目成员/体验成员。
 - [x] 将生产 HTTPS 域名填入 `miniprogram/config.js`，切换 `dataSource: 'remote'`。
-- [x] 在微信公众平台后台配置 request 合法域名 `https://liulanggezi.online`。
+- [ ] 在正式小程序后台配置 request 合法域名 `https://liulanggezi.online`（小游戏账号 wx6be 下已加但无效）。
 - [ ] 用真实账号验证权限：
   - [ ] 超级管理员/管理员/管理：公告 + 名单
   - [ ] 普通成员/访客：默认仅公告
