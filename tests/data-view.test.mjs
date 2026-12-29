@@ -643,7 +643,7 @@ test('data-view huntView: weekly choices override regular labels and cover every
   assert.equal(mixedFirst.ownChoiceLabel, '未回复');
   assert.equal(mixedFirst.ownRegular, 'yes');
   assert.equal(mixedFirst.ownRegularLabel, '参加');
-  assert.equal(mixedFirst.replyStatusLabel, '常规参加');
+  assert.equal(mixedFirst.replyStatusLabel, '预计参加');
   assert.equal(mixedFirst.replyTone, 'plan');
   const mixedSecond = mixed.sessions[1];
   assert.equal(mixedSecond.ownChoice, 'pending');
@@ -662,7 +662,7 @@ test('data-view huntView: weekly choices override regular labels and cover every
   }));
   assert.equal(pendingRegular.sessions[0].ownRegular, 'pending');
   assert.equal(pendingRegular.sessions[0].ownRegularLabel, '待定');
-  assert.equal(pendingRegular.sessions[0].replyStatusLabel, '常规待定');
+  assert.equal(pendingRegular.sessions[0].replyStatusLabel, '待定');
   assert.equal(pendingRegular.sessions[0].replyTone, 'idle');
   assert.equal(pendingRegular.sessions[1].ownRegular, null);
   assert.equal(pendingRegular.sessions[1].ownRegularLabel, '未设置');

@@ -14,11 +14,21 @@ Component({
     back: {
       type: Boolean,
       value: false
+    },
+    dark: {
+      type: Boolean,
+      value: false
     }
   },
   data: {
     statusBarHeight: 20,
-    navHeight: 44
+    navHeight: 44,
+    showBack: false
+  },
+  observers: {
+    back() {
+      this.syncBack();
+    }
   },
   lifetimes: {
     attached() {
@@ -35,13 +45,29 @@ Component({
         // 保留默认导航高度。
       }
       this.setData({ statusBarHeight, navHeight });
+      this.syncBack();
+    }
+  },
+  pageLifetimes: {
+    show() {
+      this.syncBack();
     }
   },
   methods: {
+    syncBack() {
+      const pages = getCurrentPages();
+      const canBack = Array.isArray(pages) && pages.length > 1;
+      const showBack = Boolean(this.data.back) && canBack;
+      if (this.data.showBack !== showBack) this.setData({ showBack });
+    },
     onBack() {
       const pages = getCurrentPages();
-      if (pages.length > 1) {
-        wx.navigateBack();
+      if (Array.isArray(pages) && pages.length > 1) {
+        wx.navigateBack({
+          fail: () => {
+            wx.reLaunch({ url: '/pages/home/index' });
+          }
+        });
         return;
       }
       wx.reLaunch({ url: '/pages/home/index' });

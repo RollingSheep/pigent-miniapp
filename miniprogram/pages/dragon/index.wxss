@@ -5,11 +5,21 @@
 }
 
 .lineTabs {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin-top: 23rpx;
 }
 
 .lineTabs .lineTab {
-  flex: 1 1 150rpx;
+  flex: 0 0 auto;
   min-width: 150rpx;
+  padding: 16rpx 24rpx 12rpx;
+  white-space: nowrap;
+}
+
+.lineClub .count {
+  flex-shrink: 0;
+  text-align: right;
+  white-space: nowrap;
 }

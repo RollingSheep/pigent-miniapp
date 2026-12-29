@@ -1,5 +1,5 @@
-<view class="page">
-  <app-topbar title="报名 / 签到" back="{{true}}" />
+<view class="page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="报名 / 签到" back="{{true}}" dark="{{theme === 'dark'}}" />
 
   <view class="container with-dock">
     <view class="summary-panel">
@@ -71,7 +71,7 @@
                 <text class="status-pill status-{{item.tone}}">{{item.statusLabel}}</text>
               </view>
               <view class="activity-meta">
-                <image class="meta-icon" src="/assets/Clock3-gray.png" mode="aspectFit" />
+                <image class="meta-icon" src="{{theme === 'dark' ? '/assets/Clock3-snow.png' : '/assets/Clock3-gray.png'}}" mode="aspectFit" />
                 <text>{{item.startTime || '时间待定'}}</text>
                 <text class="meta-dot">·</text>
                 <text>{{item.isToday ? '今天' : item.dateLabel}}</text>
@@ -117,7 +117,7 @@
                 <text class="status-pill status-{{item.tone}}">{{item.statusLabel}}</text>
               </view>
               <view class="activity-meta">
-                <image class="meta-icon" src="/assets/Clock3-gray.png" mode="aspectFit" />
+                <image class="meta-icon" src="{{theme === 'dark' ? '/assets/Clock3-snow.png' : '/assets/Clock3-gray.png'}}" mode="aspectFit" />
                 <text>{{item.startTime || '时间待定'}}</text>
                 <text class="meta-dot">·</text>
                 <text>{{item.dateLabel}}</text>
@@ -150,5 +150,5 @@
     </view>
   </view>
 
-  <bottom-nav tabs="{{navTabs}}" />
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
 </view>

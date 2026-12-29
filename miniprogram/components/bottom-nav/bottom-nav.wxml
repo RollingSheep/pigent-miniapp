@@ -1,4 +1,4 @@
-<view wx:if="{{items.length}}" class="dock">
+<view wx:if="{{items.length}}" class="dock {{dark ? 'dark' : ''}}">
   <view
     wx:for="{{items}}"
     wx:key="id"

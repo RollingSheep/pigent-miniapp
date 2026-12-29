@@ -219,3 +219,15 @@
 .demo-pressed {
   opacity: 0.72;
 }
+
+.theme-dark .input-placeholder {
+  color: var(--sub);
+}
+
+.theme-dark .login-error {
+  background: var(--tint);
+}
+
+.theme-dark .login-button {
+  color: var(--go);
+}

@@ -1,5 +1,5 @@
-<view class="page">
-  <app-topbar title="公告" back="{{true}}" />
+<view class="page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="公告" back="{{true}}" dark="{{theme === 'dark'}}" />
 
   <view class="container with-dock">
     <view class="hero card">
@@ -69,7 +69,7 @@
             <text>{{item.dateLabel}}</text>
             <view class="flex"></view>
             <text class="read-link">阅读</text>
-            <image class="chevron" src="/assets/ChevronRight-gray.png" mode="aspectFit" />
+            <image class="chevron" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
           </view>
         </view>
       </view>
@@ -82,5 +82,5 @@
     </view>
   </view>
 
-  <bottom-nav tabs="{{navTabs}}" />
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
 </view>

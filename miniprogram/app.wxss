@@ -198,3 +198,25 @@ image {
     opacity: 0.9;
   }
 }
+
+/* Dark appearance: same palette as .theme-dark in styles/prototype.wxss. */
+.theme-dark {
+  --bg: #1e2c39;
+  --card: #2a3c4d;
+  --ink: #e4edf2;
+  --sub: #b1c3ce;
+  --line: #415565;
+  --alt: #34495b;
+  --teal: #80decb;
+  --tint: #523e30;
+  --spot: #294e51;
+  --hot: #ffbe87;
+  --danger: #ffafa2;
+  --shadow: none;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.theme-dark .retry-btn {
+  color: var(--go);
+}

@@ -59,3 +59,16 @@
 .spacer {
   width: 100%;
 }
+
+.topbar.dark {
+  background: #1e2c39;
+}
+
+.topbar.dark .title {
+  color: #e4edf2;
+}
+
+.topbar.dark .tag {
+  border-left-color: #415565;
+  color: #80decb;
+}

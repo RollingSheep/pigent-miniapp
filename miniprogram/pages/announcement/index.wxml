@@ -1,5 +1,5 @@
-<view class="page">
-  <app-topbar back="{{true}}" title="公告详情" />
+<view class="page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar back="{{true}}" title="公告详情" dark="{{theme === 'dark'}}" />
 
   <view class="container detail-container">
     <view wx:if="{{loading}}" class="state-card card">

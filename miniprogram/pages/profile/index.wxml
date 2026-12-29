@@ -1,5 +1,5 @@
-<view class="root">
-  <app-topbar title="个人中心" />
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="个人中心" dark="{{theme === 'dark'}}" />
 
   <view class="content">
     <view class="group panel row">
@@ -20,17 +20,30 @@
     <view class="mt card inset">
       <view wx:if="{{rankAllowed}}" class="listRow row" bindtap="goRank" hover-class="profile-row-pressed" role="button">
         <text class="flex bold">我的竞技评分</text>
-        <text class="sub">{{rankLabel || '暂无评分'}}</text>
-        <image class="sm" src="/assets/ChevronRight-gray.png" mode="aspectFit" />
+        <text class="sub">{{rankLabel || '暂无竞技排名'}}</text>
+        <image class="sm" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
       </view>
       <view wx:else class="listRow row">
         <text class="flex bold">我的竞技评分</text>
-        <text class="sub">竞技 {{powerText}}</text>
+        <text class="sub">暂无竞技排名</text>
       </view>
-      <view class="listRow row" bindtap="showRegular" hover-class="profile-row-pressed" role="button">
+      <view class="listRow row" bindtap="openRegular" hover-class="profile-row-pressed" role="button">
         <text class="flex bold">每周常规安排</text>
         <text class="sub">{{regularSummary || '未设置'}}</text>
-        <image class="sm" src="/assets/ChevronRight-gray.png" mode="aspectFit" />
+        <image class="sm" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
+      </view>
+      <view
+        class="listRow row"
+        bindtap="toggleTheme"
+        hover-class="profile-row-pressed"
+        role="switch"
+        aria-checked="{{theme === 'dark'}}"
+        aria-label="深色外观"
+      >
+        <text class="flex bold">深色外观</text>
+        <view class="switch {{theme === 'dark' ? 'on' : ''}}">
+          <view class="knob"></view>
+        </view>
       </view>
     </view>
 
@@ -53,7 +66,7 @@
           <image class="icon" src="{{item.icon}}" mode="aspectFit" />
         </view>
         <text class="flex bold">{{item.title}}</text>
-        <image class="sm" src="/assets/ChevronRight-gray.png" mode="aspectFit" />
+        <image class="sm" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
       </view>
     </view>
     <view wx:else class="card inset">
@@ -64,5 +77,5 @@
     <view class="caption center">{{accountName}}</view>
   </view>
 
-  <bottom-nav current="profile" tabs="{{navTabs}}" />
+  <bottom-nav current="profile" tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
 </view>

@@ -1,5 +1,5 @@
-<view class="root">
-  <app-topbar title="我的队伍" />
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="我的队伍" dark="{{theme === 'dark'}}" />
 
   <view class="content">
     <view wx:if="{{loading}}" class="group panel">
@@ -13,25 +13,26 @@
     <block wx:elif="{{group}}">
       <view class="group panel">
         <view class="between row">
-          <view class="label">队伍安排 · {{team.date}}</view>
+          <view class="label">队伍安排</view>
           <view class="lightBadge">{{group.filled}} / 6 人</view>
         </view>
         <view class="bigTitle">{{group.label}}</view>
-        <view class="pale">{{team.status}}</view>
+        <view class="pale">{{teamMeta}}</view>
       </view>
 
       <view wx:if="{{ownSeat}}" class="row between sectionTitle">
         <view class="heading">我的配置</view>
-        <view class="tag {{ownSeat.choice === 'confirmed' ? 'ok' : (ownSeat.choice === 'unavailable' ? 'off' : 'plan')}}">
+        <view class="tag {{ownSeat.choice === 'confirmed' ? 'ok' : (ownSeat.choice === 'unavailable' ? 'off' : 'idle')}}">
           <view class="dot"></view>
-          <text>{{ownSeat.feedback || '待确认'}}</text>
+          <text>{{ownSeat.feedback || '未反馈'}}</text>
         </view>
       </view>
       <view wx:if="{{ownSeat}}" class="card pad">
-        <view class="row between">
+        <view class="row">
           <view class="strong">{{ownSeat.name}}</view>
-          <text class="sub">{{group.label}} · {{ownSeat.seat}} 号位</text>
+          <text class="sub">　{{ownSeat.path || '职业未填写'}}</text>
         </view>
+        <view class="sub">{{group.label}} · {{ownSeat.seat}} 号位</view>
         <view class="row equipment">
           <view class="flex">
             <view class="small">人脉</view>
@@ -42,7 +43,7 @@
             <view class="bold">{{ownSeat.puppet || '未填写'}}</view>
           </view>
         </view>
-        <view wx:if="{{ownSeat.role}}" class="note">本场职责：{{ownSeat.role}}</view>
+        <view wx:if="{{ownRoleLabel}}" class="note">本场职责：{{ownRoleLabel}}</view>
         <view class="row choices">
           <view
             class="choice flex {{ownSeat.choice === 'confirmed' ? 'picked' : ''}} {{submitting ? 'disabled' : ''}}"
@@ -89,12 +90,12 @@
             aria-label="{{item.seat}} 号位 {{item.name}}"
           >
             <text class="idx">{{item.seat}}</text>
-            <text class="flex bold {{item.isMe ? 'teal' : ''}}">{{item.name}}</text>
+            <text class="flex bold {{item.isMe ? 'teal' : ''}}">{{item.name}}{{item.isMe ? '（我）' : ''}}</text>
             <text class="sub">{{item.empty ? '' : item.path}}</text>
             <text wx:if="{{!item.empty}}" class="role">{{item.role}}</text>
             <image
               class="tiny {{expandedSeat === item.seat ? 'down' : ''}}"
-              src="/assets/ChevronRight-gray.png"
+              src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}"
               mode="aspectFit"
             />
           </view>
@@ -123,5 +124,5 @@
     <view class="caption center">队伍配置由 Web 活动调度发布 · 可在此确认本人参加情况</view>
   </view>
 
-  <bottom-nav current="team" tabs="{{navTabs}}" />
+  <bottom-nav current="team" tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
 </view>

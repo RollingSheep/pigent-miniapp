@@ -1,5 +1,5 @@
-<view class="root">
-  <app-topbar title="猎龙分线" />
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="猎龙分线" dark="{{theme === 'dark'}}" />
 
   <view class="content">
     <view wx:if="{{loading}}" class="group panel">
@@ -13,11 +13,12 @@
     <block wx:else>
       <view class="group panel">
         <view class="between row">
-          <view class="label">战前调度 · {{dragon.phaseLabel}}</view>
-          <view class="lightBadge">{{dragon.scopeLabel}}</view>
+          <view class="label">{{dragon.phase === 'battle' ? '分线调度' : '战前调度'}}</view>
+          <view class="lightBadge">{{dragon.phaseLabel}} · {{dragon.scopeLabel}}</view>
         </view>
-        <view class="bigTitle">{{groups.length}} 条分线</view>
-        <view class="pale">计划 {{totalPlanned}} 人 · 实际 {{totalActual}} 人</view>
+        <view class="bigTitle">{{totalPlanned}}<text class="unit">　人已分线（计划）</text></view>
+        <view class="pale">{{groups.length}} 条分线<text wx:if="{{unknownPlanned}}">　·　另有 {{unknownPlanned}} 家俱乐部人数待定</text></view>
+        <view class="pale">实际已记录 {{totalActual}} 人</view>
       </view>
 
       <view class="toggle row">
@@ -51,8 +52,7 @@
 
       <block wx:if="{{group}}">
         <view class="row between bar">
-          <text class="strong">{{group.line}}</text>
-          <text class="sub">{{group.clubs.length}} 个俱乐部 · 计划 {{group.plannedTotal}} 人</text>
+          <text class="strong">{{group.line}} · {{group.clubs.length}} 家</text>
         </view>
         <view wx:if="{{group.clubs.length}}" class="card inset">
           <view wx:for="{{group.clubs}}" wx:key="key" class="lineClub row">
@@ -61,12 +61,14 @@
                 <text>{{item.club}}</text>
                 <text wx:if="{{item.isAlly}}" class="teal"> · 盟友</text>
               </view>
+              <view class="small">{{item.rankText}}</view>
               <view class="small">{{item.chief}} · 计划 {{item.plannedText}} · 实际 {{item.actualText}}</view>
               <view wx:if="{{item.support}}" class="small">{{item.support}}</view>
               <view wx:if="{{item.transfer}}" class="small">
                 支援 {{item.transfer.target}} · {{item.transfer.count}} 人 · {{item.transfer.stateLabel}}
               </view>
             </view>
+            <view class="count">{{item.countText}}</view>
           </view>
         </view>
         <view wx:else class="card inset">
@@ -78,8 +80,8 @@
       </view>
     </block>
 
-    <view class="caption center">仅统计已知人数 · 分线数据由 Web 活动调度发布</view>
+    <view class="caption center">仅统计已知人数 · 分线数据由 Web 活动调度发布 · 本页只读</view>
   </view>
 
-  <bottom-nav current="dragon" tabs="{{navTabs}}" />
+  <bottom-nav current="dragon" tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
 </view>

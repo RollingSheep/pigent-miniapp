@@ -1,6 +1,7 @@
 const api = require('../../services/api.js');
 const format = require('../../utils/format.js');
 const dataView = require('../../utils/data-view.js');
+const themeUtil = require('../../utils/theme.js');
 
 const ENTRIES = [
   { id: 'activities', title: '活动报名 / 签到', icon: '/assets/CalendarDays-blue.png', color: 'ice', url: '/pages/activities/index' },
@@ -12,8 +13,29 @@ const ENTRIES = [
   { id: 'allies', title: '盟友名录', icon: '/assets/Handshake-lilac.png', color: 'lav', url: '/pages/allies/index' },
 ];
 
+const REGULAR_LABELS = {
+  'yes,yes': '两场都来',
+  'yes,no': '只周三',
+  'no,yes': '只周五',
+  'no,no': '两场请假',
+  'pending,pending': '暂不确定',
+};
+
+function regularSummaryText(huntView) {
+  if (!huntView || !huntView.sessions.length) return '';
+  if (!huntView.ownExists) return '未关联成员';
+  const sessions = huntView.sessions;
+  const fallback = sessions.map((item) => item.weekday + ' ' + item.ownRegularLabel).join(' / ');
+  if (sessions.length !== 2) return fallback;
+  const wed = sessions.find((item) => item.weekday === '周三');
+  const fri = sessions.find((item) => item.weekday === '周五');
+  if (!wed || !fri) return fallback;
+  return REGULAR_LABELS[String(wed.ownRegular) + ',' + String(fri.ownRegular)] || fallback;
+}
+
 Page({
   data: {
+    theme: '',
     loading: true,
     error: '',
     navTabs: [],
@@ -31,6 +53,22 @@ Page({
 
   onLoad() {
     this.init();
+  },
+
+  onShow() {
+    this.syncTheme();
+  },
+
+  syncTheme() {
+    const value = themeUtil.read();
+    this.setData({ theme: value });
+    themeUtil.sync(value);
+  },
+
+  toggleTheme() {
+    const value = themeUtil.save(themeUtil.next(this.data.theme));
+    this.setData({ theme: value });
+    themeUtil.sync(value);
   },
 
   onPullDownRefresh() {
@@ -90,17 +128,11 @@ Page({
         const allowed = pageIds.concat(sectionIds);
         const rankView = rank ? dataView.rankView(rank) : null;
         const huntView = hunt ? dataView.huntView(hunt) : null;
-        const regularSummary = huntView && huntView.sessions.length
-          ? (huntView.ownExists
-              ? huntView.sessions.map((item) => item.weekday + ' ' + item.ownRegularLabel).join(' / ')
-              : '未关联成员')
-          : '';
+        const regularSummary = regularSummaryText(huntView);
         let rankLabel = '';
-        if (rankView && rankView.summary.ownRank) {
+        if (rankView && rankView.summary && rankView.summary.ownRank) {
           const ownRow = rankView.rows.find((row) => row.isMe);
-          rankLabel = '竞技 ' + (ownRow ? ownRow.scoreText : '—') + ' · 第 ' + rankView.summary.ownRank + ' 名';
-        } else if (memberView) {
-          rankLabel = '竞技 ' + memberView.powerText;
+          rankLabel = (ownRow ? ownRow.scoreText : '—') + ' · 第 ' + rankView.summary.ownRank + ' 名';
         }
         this.setData({
           loading: false,
@@ -134,13 +166,8 @@ Page({
     this.loadData();
   },
 
-  showRegular() {
-    wx.showModal({
-      title: '每周常规安排',
-      content: this.data.regularSummary || '暂未设置常规安排',
-      showCancel: false,
-      confirmText: '知道了',
-    });
+  openRegular() {
+    wx.reLaunch({ url: '/pages/home/index?openRoutine=1' });
   },
 
   goRank() {

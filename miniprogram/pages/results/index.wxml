@@ -1,5 +1,5 @@
-<view class="page">
-  <app-topbar title="名单" back="{{true}}" />
+<view class="page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="名单" back="{{true}}" dark="{{theme === 'dark'}}" />
 
   <view class="container with-dock">
     <view class="summary-panel">
@@ -103,5 +103,5 @@
     </view>
   </view>
 
-  <bottom-nav tabs="{{navTabs}}" />
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
 </view>

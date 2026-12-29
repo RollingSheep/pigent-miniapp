@@ -1,8 +1,10 @@
 const api = require('../../services/api.js');
 const dataView = require('../../utils/data-view.js');
+const themeUtil = require('../../utils/theme.js');
 
 Page({
   data: {
+    theme: '',
     loading: true,
     error: '',
     navTabs: [],
@@ -13,10 +15,21 @@ Page({
     group: null,
     totalPlanned: 0,
     totalActual: 0,
+    unknownPlanned: 0,
   },
 
   onLoad() {
     this.init();
+  },
+
+  onShow() {
+    this.syncTheme();
+  },
+
+  syncTheme() {
+    const value = themeUtil.read();
+    this.setData({ theme: value });
+    themeUtil.sync(value);
   },
 
   onPullDownRefresh() {
@@ -45,7 +58,14 @@ Page({
     return api.getDataSection('dragon', { scope: this.data.scope })
       .then((raw) => {
         const dragon = dataView.dragonView(raw);
-        const groups = dragon.groups;
+        const groups = dragon.groups.map((item) => Object.assign({}, item, {
+          clubs: item.clubs.map((club) => Object.assign({}, club, {
+            rankText: club.rank && club.score
+              ? '排名 ' + club.rank + '　·　' + club.score
+              : '排名与评分待补',
+            countText: club.planned === null ? '待定' : club.planned + ' 人',
+          })),
+        }));
         const activeLine = groups.some((item) => item.line === this.data.activeLine)
           ? this.data.activeLine
           : (groups[0] ? groups[0].line : '');
@@ -57,6 +77,7 @@ Page({
           group: groups.find((item) => item.line === activeLine) || null,
           totalPlanned: groups.reduce((sum, item) => sum + item.plannedTotal, 0),
           totalActual: groups.reduce((sum, item) => sum + item.actualTotal, 0),
+          unknownPlanned: groups.reduce((sum, item) => sum + item.unknownPlanned, 0),
         });
       })
       .catch((error) => {
@@ -66,6 +87,9 @@ Page({
           dragon: null,
           groups: [],
           group: null,
+          totalPlanned: 0,
+          totalActual: 0,
+          unknownPlanned: 0,
         });
       })
       .then(() => {

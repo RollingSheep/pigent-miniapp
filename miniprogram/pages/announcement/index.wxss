@@ -109,3 +109,7 @@
 .retry-pressed {
   opacity: 0.82;
 }
+
+.theme-dark .article-body {
+  color: var(--ink);
+}

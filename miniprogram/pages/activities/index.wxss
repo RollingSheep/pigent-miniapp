@@ -285,3 +285,25 @@
 .is-loading {
   opacity: 0.6;
 }
+
+.theme-dark .activity-card.is-done {
+  border-color: var(--line);
+}
+
+.theme-dark .status-ok {
+  background: var(--spot);
+  color: var(--teal);
+}
+
+.theme-dark .meta-dot {
+  color: var(--sub);
+}
+
+.theme-dark .action-signup,
+.theme-dark .action-checkin {
+  color: var(--go);
+}
+
+.theme-dark .action-cancel {
+  border-color: var(--line);
+}

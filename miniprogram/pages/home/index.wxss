@@ -2,12 +2,38 @@
 
 .hero-pressed,
 .primary-pressed,
-.shortcut-pressed {
+.shortcut-pressed,
+.eventRow-pressed {
   opacity: 0.78;
 }
 
 .receipt {
   margin-top: 18rpx;
+}
+
+.receipt .change {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+.expected {
+  background: var(--alt);
+  color: var(--ink);
+}
+
+.quickReply {
+  margin-top: 18rpx;
+  padding: 20rpx 27rpx;
+}
+
+.quickChoices {
+  flex-wrap: wrap;
+}
+
+.quickChoices .choice {
+  flex: 0 0 calc(50% - 6rpx);
+  min-height: 72rpx;
+  padding: 0 12rpx;
 }
 
 .shortcuts {

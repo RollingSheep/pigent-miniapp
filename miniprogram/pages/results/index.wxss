@@ -237,3 +237,12 @@
 .retry-pressed {
   opacity: 0.82;
 }
+
+.theme-dark .winner-chip {
+  background: var(--alt);
+  color: var(--ink);
+}
+
+.theme-dark .result-note {
+  color: var(--hot);
+}

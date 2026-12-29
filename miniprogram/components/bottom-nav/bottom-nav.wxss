@@ -38,3 +38,16 @@
 .tab-pressed {
   opacity: 0.72;
 }
+
+.dock.dark {
+  border-top-color: #415565;
+  background: #2a3c4d;
+}
+
+.dock.dark .tab {
+  color: #b1c3ce;
+}
+
+.dock.dark .here {
+  color: #ffb071;
+}

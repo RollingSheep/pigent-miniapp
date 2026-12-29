@@ -1,5 +1,5 @@
-<view class="root">
-  <app-topbar title="拍卖排期" back="{{true}}" />
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="拍卖排期" back="{{true}}" dark="{{theme === 'dark'}}" />
 
   <view class="content">
     <view wx:if="{{loading}}" class="card pad">
@@ -12,7 +12,7 @@
 
     <block wx:else>
       <view class="row between bar">
-        <view class="heading">{{auction.staff ? '拍卖排期' : '我的拍卖'}}</view>
+        <view class="heading">{{auction.staff ? '全部拍卖排期' : '我的拍卖'}}</view>
         <view class="sub">共 {{rows.length}} 场</view>
       </view>
 
@@ -34,19 +34,7 @@
           <view wx:if="{{item.support}}" class="small">支援：{{item.support}}</view>
           <view wx:if="{{item.isMine}}" class="row choices">
             <view
-              class="choice flex {{item.choice === 'confirmed' ? 'picked' : ''}} {{actingKey ? 'disabled' : ''}}"
-              data-key="{{item.key}}"
-              data-choice="confirmed"
-              bindtap="onFeedback"
-              hover-class="choice-pressed"
-              role="button"
-              aria-label="确认参加"
-              aria-disabled="{{actingKey ? true : false}}"
-            >
-              <text>{{actingKey === item.key && actingChoice === 'confirmed' ? '处理中…' : '确认参加'}}</text>
-            </view>
-            <view
-              class="choice flex {{item.choice === 'unavailable' ? 'picked' : ''}} {{actingKey ? 'disabled' : ''}}"
+              class="outline flex center {{item.choice === 'unavailable' ? 'picked' : ''}} {{actingKey ? 'disabled' : ''}}"
               data-key="{{item.key}}"
               data-choice="unavailable"
               bindtap="onFeedback"
@@ -56,6 +44,18 @@
               aria-disabled="{{actingKey ? true : false}}"
             >
               <text>{{actingKey === item.key && actingChoice === 'unavailable' ? '处理中…' : '无法参加'}}</text>
+            </view>
+            <view
+              class="primary flex center {{item.choice === 'confirmed' ? 'picked' : ''}} {{actingKey ? 'disabled' : ''}}"
+              data-key="{{item.key}}"
+              data-choice="confirmed"
+              bindtap="onFeedback"
+              hover-class="choice-pressed"
+              role="button"
+              aria-label="确认参加"
+              aria-disabled="{{actingKey ? true : false}}"
+            >
+              <text>{{actingKey === item.key && actingChoice === 'confirmed' ? '处理中…' : '确认参加'}}</text>
             </view>
           </view>
           <view wx:if="{{item.isMine && !auction.published}}" class="note small warn">当前为草稿版本，发布后才能提交确认。</view>
@@ -69,5 +69,5 @@
     <view class="caption center">反馈会同步到 Web 活动调度 · 仅可确认本人所在场次</view>
   </view>
 
-  <bottom-nav tabs="{{navTabs}}" />
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
 </view>

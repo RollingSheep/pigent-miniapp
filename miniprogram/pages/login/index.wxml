@@ -1,5 +1,5 @@
-<view class="page">
-  <app-topbar tag="成员端" />
+<view class="page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar tag="成员端" dark="{{theme === 'dark'}}" />
 
   <view class="container login-container">
     <view class="hero card">

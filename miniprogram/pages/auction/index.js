@@ -1,8 +1,10 @@
 const api = require('../../services/api.js');
 const dataView = require('../../utils/data-view.js');
+const themeUtil = require('../../utils/theme.js');
 
 Page({
   data: {
+    theme: '',
     loading: true,
     error: '',
     navTabs: [],
@@ -14,6 +16,16 @@ Page({
 
   onLoad() {
     this.init();
+  },
+
+  onShow() {
+    this.syncTheme();
+  },
+
+  syncTheme() {
+    const value = themeUtil.read();
+    this.setData({ theme: value });
+    themeUtil.sync(value);
   },
 
   onPullDownRefresh() {

@@ -1,5 +1,6 @@
 const api = require('../../services/api.js');
 const format = require('../../utils/format.js');
+const themeUtil = require('../../utils/theme.js');
 
 function decorateActivity(row, today) {
   const badge = format.badgeDate(row.date);
@@ -63,6 +64,7 @@ function decorateActivity(row, today) {
 
 Page({
   data: {
+    theme: '',
     loading: true,
     error: '',
     activities: [],
@@ -77,6 +79,16 @@ Page({
 
   onLoad() {
     this.init();
+  },
+
+  onShow() {
+    this.syncTheme();
+  },
+
+  syncTheme() {
+    const value = themeUtil.read();
+    this.setData({ theme: value });
+    themeUtil.sync(value);
   },
 
   init() {

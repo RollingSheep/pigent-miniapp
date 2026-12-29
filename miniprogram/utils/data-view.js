@@ -251,9 +251,9 @@ function huntView(raw) {
     else if (choice === 'no') { replyStatusLabel = '本周请假'; replyTone = 'off'; }
     else if (choice === 'pending') { replyStatusLabel = '待定'; replyTone = 'idle'; }
     else if (!own) { replyStatusLabel = '未绑定成员'; replyTone = 'off'; }
-    else if (regular === 'yes') { replyStatusLabel = '常规参加'; replyTone = 'plan'; }
+    else if (regular === 'yes') { replyStatusLabel = '预计参加'; replyTone = 'plan'; }
     else if (regular === 'no') { replyStatusLabel = '常规不参加'; replyTone = 'off'; }
-    else if (regular === 'pending') { replyStatusLabel = '常规待定'; replyTone = 'idle'; }
+    else if (regular === 'pending') { replyStatusLabel = '待定'; replyTone = 'idle'; }
     return {
       index,
       title: String(session.title || '讨伐'),

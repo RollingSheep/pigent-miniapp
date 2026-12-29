@@ -1,17 +1,17 @@
-<view class="topbar" style="padding-top: {{statusBarHeight}}px;">
+<view class="topbar {{dark ? 'dark' : ''}}" style="padding-top: {{statusBarHeight}}px;">
   <view class="bar" style="height: {{navHeight}}px;">
     <view
-      wx:if="{{back}}"
+      wx:if="{{showBack}}"
       class="back"
       bindtap="onBack"
       aria-label="返回"
       role="button"
     >
-      <image class="back-icon" src="/assets/ChevronLeft-gray.png" mode="aspectFit" />
+      <image class="back-icon" src="{{dark ? '/assets/ChevronLeft-snow.png' : '/assets/ChevronLeft-gray.png'}}" mode="aspectFit" />
     </view>
     <image wx:else class="brand" src="/assets/mark.png" mode="aspectFit" />
-    <text class="title {{!back && title === 'PIGENT' ? 'latin' : ''}}">{{title || 'PIGENT'}}</text>
-    <text wx:if="{{!back && tag}}" class="tag">{{tag}}</text>
+    <text class="title {{!showBack && title === 'PIGENT' ? 'latin' : ''}}">{{title || 'PIGENT'}}</text>
+    <text wx:if="{{!showBack && tag}}" class="tag">{{tag}}</text>
   </view>
 </view>
 <view class="spacer" style="height: {{statusBarHeight + navHeight}}px;"></view>

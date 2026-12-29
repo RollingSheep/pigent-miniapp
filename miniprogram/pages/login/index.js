@@ -1,8 +1,10 @@
 const api = require('../../services/api.js');
 const format = require('../../utils/format.js');
+const themeUtil = require('../../utils/theme.js');
 
 Page({
   data: {
+    theme: '',
     checking: true,
     loading: false,
     username: '',
@@ -34,6 +36,16 @@ Page({
       return;
     }
     this.bootstrap();
+  },
+
+  onShow() {
+    this.syncTheme();
+  },
+
+  syncTheme() {
+    const value = themeUtil.read();
+    this.setData({ theme: value });
+    themeUtil.sync(value);
   },
 
   bootstrapMock() {

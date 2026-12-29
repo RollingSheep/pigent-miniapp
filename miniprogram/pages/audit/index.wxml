@@ -1,5 +1,5 @@
-<view class="root">
-  <app-topbar title="出勤核对" back="{{true}}" />
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="出勤核对" back="{{true}}" dark="{{theme === 'dark'}}" />
 
   <view class="content">
     <view wx:if="{{loading}}" class="card pad">
@@ -11,71 +11,129 @@
     </view>
 
     <block wx:else>
-      <view class="group panel">
-        <view class="between row">
-          <view class="label">讨伐出勤核对 · 本周</view>
-          <view class="lightBadge">仅管理可见</view>
+      <view wx:if="{{tabs.length}}" class="row toggle">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="key"
+          class="flex center segment audit-tab {{item.active ? 'chosen' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onSelectSession"
+          hover-class="audit-pressed"
+          role="button"
+        >
+          <view class="audit-tab-title">{{item.label}}</view>
+          <view class="audit-tab-date">{{item.dateLabel}}</view>
         </view>
-        <view class="bigTitle">{{auditSessions.length}} 场</view>
-        <view class="pale">回复状态和实到记录分开显示，核对不会修改报名</view>
       </view>
 
-      <view wx:if="{{auditSessions.length}}">
-        <view wx:for="{{auditSessions}}" wx:key="key" class="card pad mt">
-          <view class="between row">
-            <view class="strong">{{item.title}}</view>
-            <view class="tag {{item.closed ? 'off' : 'ok'}}">
-              <view class="dot"></view>
-              <text>{{item.statusLabel}}</text>
-            </view>
+      <view wx:if="{{tabs.length && current}}">
+        <view class="row between audit-session-head">
+          <view class="heading flex">{{current.title}}</view>
+          <view class="tag row {{current.closed ? 'off' : 'ok'}}">
+            <view class="dot"></view>
+            <text>{{current.statusLabel}}</text>
           </view>
-          <view class="small">{{item.dateLabel}} {{item.weekday}} · {{item.timeLabel}}{{item.difficulty ? ' · ' + item.difficulty : ''}}</view>
+        </view>
+        <view class="small audit-session-meta">{{current.dateLabel}} {{current.weekday}} · {{current.timeLabel}}{{current.difficulty ? ' · ' + current.difficulty : ''}} · 仅管理可见</view>
 
-          <view class="audit-stats row">
-            <view class="flex">
-              <view class="small">回复参加</view>
-              <view class="audit-number">{{item.counts.yes}}</view>
-            </view>
-            <view class="flex">
-              <view class="small">不参加</view>
-              <view class="audit-number">{{item.counts.no}}</view>
-            </view>
-            <view class="flex">
-              <view class="small">待定 / 未回</view>
-              <view class="audit-number">{{item.counts.pending + item.counts.noReply}}</view>
-            </view>
-            <view class="flex">
-              <view class="small">实际到场</view>
-              <view class="audit-number">{{item.counts.recorded ? item.counts.actual : '—'}}</view>
-            </view>
+        <view class="card pad mt">
+          <view class="row between">
+            <view class="strong">初统计</view>
+            <view wx:if="{{current.showEstimate}}" class="teal bold">预计合计 {{current.estimatedTotal}} 人</view>
+          </view>
+          <view wx:if="{{current.showEstimate}}" class="bargraph row">
+            <view class="solid" style="width: {{current.barConfirmed}}%;"></view>
+            <view class="strip" style="width: {{current.barExpected}}%;"></view>
+          </view>
+          <view class="row audit-breakdown sub">
+            <text>已确认 {{current.counts.yes}}</text>
+            <text wx:if="{{current.showEstimate}}">常规预计 {{current.expected}}</text>
+            <text>待定 {{current.counts.pending}}</text>
+            <text>未回 {{current.counts.noReply}}</text>
+            <text>不参加 {{current.counts.no}}</text>
           </view>
 
+          <view class="small audit-notes">
+            <view>共 {{current.total}} 人 · 已确认/待定/未回/不参加为本周回复</view>
+            <view wx:if="{{current.showEstimate}}">常规预计＝本周未回且常规安排参加；预计合计＝已确认＋常规预计</view>
+          </view>
+
+          <view class="rule"></view>
+
+          <view class="row between">
+            <view class="strong">战后核对</view>
+            <view class="teal bold">实到 {{current.counts.recorded ? current.counts.actual : '—'}} 人</view>
+          </view>
+          <view wx:if="{{current.counts.recorded}}" class="small audit-note">待核 {{current.unchecked}} 人　·　缺席 {{current.absent}} 人　·　共 {{current.total}} 人</view>
+          <view wx:else class="small audit-note">尚未写入实到记录 · 待核 {{current.unchecked}} 人 · 共 {{current.total}} 人</view>
+          <view wx:if="{{current.actualRecordedAt}}" class="small audit-note">最近一次实到记录：{{current.actualRecordedAt}}</view>
+          <view class="small audit-note">待核＝尚未记录实到；缺席＝已记录但未到场 · 未记录不等于缺席</view>
+        </view>
+
+        <view class="row between sectionTitle">
+          <view class="heading">按人核对</view>
+          <view class="small">只读 · 不修改报名</view>
+        </view>
+
+        <view class="card search row">
+          <image class="sm" src="{{theme === 'dark' ? '/assets/Search-snow.png' : '/assets/Search-gray.png'}}" mode="aspectFit" />
+          <input
+            class="field flex"
+            value="{{query}}"
+            placeholder="搜索角色名 / 职业"
+            placeholder-style="color: {{theme === 'dark' ? '#8fa3b3' : '#81939f'}}"
+            confirm-type="search"
+            bindinput="onSearchInput"
+          />
+          <view wx:if="{{query}}" class="center clear" bindtap="onClearSearch" hover-class="audit-pressed" role="button" aria-label="清除搜索">
+            <image class="sm" src="{{theme === 'dark' ? '/assets/X-snow.png' : '/assets/X-gray.png'}}" mode="aspectFit" />
+          </view>
+        </view>
+
+        <view class="row filters audit-filters">
           <view
-            class="link row"
+            wx:for="{{filters}}"
+            wx:key="key"
+            class="center filt {{filter === item.key ? 'selected' : ''}}"
             data-key="{{item.key}}"
-            bindtap="toggleSession"
+            bindtap="onFilterTap"
             hover-class="audit-pressed"
             role="button"
           >
-            <text>{{item.expanded ? '收起成员明细' : '查看成员明细'}}</text>
-            <image class="tiny {{item.expanded ? 'down' : ''}}" src="/assets/ChevronRight-gray.png" mode="aspectFit" />
+            <text>{{item.label}}</text>
           </view>
+          <text class="small push audit-count">显示 {{visibleCount}} / {{current.total}} 人</text>
+        </view>
 
-          <view wx:if="{{item.expanded}}" class="card inset mt">
-            <view wx:for="{{item.members}}" wx:for-item="member" wx:key="id" class="row listRow">
+        <view class="card inset audit-list">
+          <block wx:if="{{members.length}}">
+            <view wx:for="{{members}}" wx:key="rowKey" class="row listRow">
               <view class="flex">
-                <view class="bold">{{member.name}}</view>
-                <view class="small">{{member.path || '—'}} · 常规 {{member.regularLabel}}</view>
+                <view class="bold">{{item.name}}<text wx:if="{{item.isMe}}" class="mine">（我）</text></view>
+                <view class="small">{{item.path || '未填写职业'}}</view>
               </view>
               <view class="audit-member-tags">
-                <view class="tag {{member.choice === 'yes' ? 'ok' : member.choice === 'no' ? 'off' : 'idle'}}">{{member.choiceLabel}}</view>
-                <view class="tag {{member.actual === true ? 'ok' : member.actual === false ? 'off' : 'idle'}}">{{member.actualLabel}}</view>
+                <view class="tag row {{item.statusTone}}">{{item.statusLabel}}</view>
+                <view class="tag row {{item.actualTone}}">{{item.actualLabel}}</view>
               </view>
+            </view>
+          </block>
+          <view wx:else class="empty">
+            <view>{{current.total ? '没有符合条件的角色' : '暂无成员数据'}}</view>
+            <view
+              wx:if="{{hasFilters && current.total}}"
+              class="link center audit-clear-all"
+              bindtap="onClearFilters"
+              hover-class="audit-pressed"
+              role="button"
+            >
+              <text>清除筛选</text>
             </view>
           </view>
         </view>
       </view>
-      <view wx:else class="card inset mt">
+
+      <view wx:if="{{!tabs.length}}" class="card pad">
         <view class="empty">本周暂无讨伐安排</view>
       </view>
     </block>
@@ -83,5 +141,5 @@
     <view class="caption center">只读核对 · 报名和实到以 Web 活动调度为准</view>
   </view>
 
-  <bottom-nav tabs="{{navTabs}}" />
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
 </view>

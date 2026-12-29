@@ -1,14 +1,46 @@
 const api = require('../../services/api.js');
 const dataView = require('../../utils/data-view.js');
+const themeUtil = require('../../utils/theme.js');
+
+const CN_NUMBERS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
+function chineseNumber(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0 || Math.floor(number) !== number) {
+    return String(value == null ? '' : value);
+  }
+  if (number < 10) return CN_NUMBERS[number];
+  if (number < 20) return '十' + (number === 10 ? '' : CN_NUMBERS[number - 10]);
+  if (number < 100) {
+    const tens = Math.floor(number / 10);
+    const ones = number % 10;
+    return CN_NUMBERS[tens] + '十' + (ones ? CN_NUMBERS[ones] : '');
+  }
+  return String(number);
+}
+
+function teamLabel(raid, squad) {
+  return chineseNumber(raid) + '团' + chineseNumber(squad) + '队';
+}
+
+function dutyLabel(role) {
+  const value = String(role || '');
+  if (value === '颂歌') return '颂歌（烧尸体）';
+  if (value === '圣裁') return '圣裁';
+  return value;
+}
 
 Page({
   data: {
+    theme: '',
     loading: true,
     error: '',
     navTabs: [],
     team: null,
     group: null,
     ownSeat: null,
+    ownRoleLabel: '',
+    teamMeta: '',
     expandedSeat: 0,
     submitting: false,
     submittingChoice: '',
@@ -16,6 +48,16 @@ Page({
 
   onLoad() {
     this.init();
+  },
+
+  onShow() {
+    this.syncTheme();
+  },
+
+  syncTheme() {
+    const value = themeUtil.read();
+    this.setData({ theme: value });
+    themeUtil.sync(value);
   },
 
   onPullDownRefresh() {
@@ -50,6 +92,11 @@ Page({
             item.raid === team.ownTeam.raid && item.squad === team.ownTeam.squad) || null;
         }
         if (!group) group = team.groups[0] || null;
+        if (group) {
+          group = Object.assign({}, group, {
+            label: teamLabel(group.raid, group.squad),
+          });
+        }
         const ownSeat = group && team.ownTeam
           ? group.seats.find((seat) => !seat.empty && seat.isMe) || null
           : null;
@@ -58,6 +105,8 @@ Page({
           team,
           group,
           ownSeat,
+          ownRoleLabel: ownSeat ? dutyLabel(ownSeat.role) : '',
+          teamMeta: [team.date, team.status].filter(Boolean).join('　·　'),
           expandedSeat: ownSeat ? ownSeat.seat : 0,
         });
       })
@@ -68,6 +117,8 @@ Page({
           team: null,
           group: null,
           ownSeat: null,
+          ownRoleLabel: '',
+          teamMeta: '',
         });
       })
       .then(() => {

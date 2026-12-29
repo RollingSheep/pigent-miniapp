@@ -8,3 +8,7 @@
 .portrait {
   background: #edf3f5;
 }
+
+.theme-dark .portrait {
+  background: var(--alt);
+}

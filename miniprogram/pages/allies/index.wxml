@@ -1,5 +1,5 @@
-<view class="root">
-  <app-topbar title="盟友名录" back="{{true}}" />
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="盟友名录" back="{{true}}" dark="{{theme === 'dark'}}" />
 
   <view class="content">
     <view wx:if="{{loading}}" class="card pad">
@@ -48,8 +48,8 @@
       </view>
     </block>
 
-    <view class="caption center">{{scope === 'local' ? '本服盟友' : '跨服盟友'}} · 同线俱乐部不会自动成为盟友</view>
+    <view class="caption center">同线俱乐部不会自动成为盟友</view>
   </view>
 
-  <bottom-nav tabs="{{navTabs}}" />
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
 </view>
