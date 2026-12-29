@@ -71,7 +71,38 @@ function normalizeActivity(row) {
     checkedAt: String(row.checkedAt || ''),
     excused: Boolean(row.excused),
     signupAllowed: Boolean(row.signupAllowed),
-    canCheckin: Boolean(row.canCheckin)
+    canCheckin: Boolean(row.canCheckin),
+    groupPublished: Boolean(row.groupPublished)
+  };
+}
+
+function normalizeActivityGroupRow(row) {
+  const source = row || {};
+  return {
+    raid: normalizeCount(source.raid),
+    squad: normalizeCount(source.squad),
+    seat: normalizeCount(source.seat),
+    member: String(source.member === null || source.member === undefined ? '' : source.member),
+    memberName: String(source.memberName || '').trim(),
+    role: String(source.role || '').trim(),
+    contact: String(source.contact || '').trim(),
+    puppet: String(source.puppet || '').trim(),
+    presetContact: String(source.presetContact || '').trim(),
+    presetPuppet: String(source.presetPuppet || '').trim()
+  };
+}
+
+/** 活动编组详情：字段全部做安全默认，行按团/队/席位保留，由页面负责补齐空位。 */
+function normalizeActivityGroup(data) {
+  const payload = data || {};
+  return {
+    sessionId: String(payload.sessionId || ''),
+    date: String(payload.date || ''),
+    activity: String(payload.activity || '').trim(),
+    startTime: String(payload.startTime || '').trim(),
+    publishedAt: String(payload.publishedAt || ''),
+    ownMemberId: String(payload.ownMemberId === null || payload.ownMemberId === undefined ? '' : payload.ownMemberId),
+    rows: (Array.isArray(payload.rows) ? payload.rows : []).map(normalizeActivityGroupRow)
   };
 }
 
@@ -755,6 +786,17 @@ function getActivities() {
   });
 }
 
+/** 查看单场活动的编组；未发布/不存在由后端返回中文 error。 */
+function getActivityGroup(sessionId) {
+  if (isMockMode()) {
+    return Promise.reject(new Error('本地 mock 模式暂未接入活动编组'));
+  }
+  const id = String(sessionId === null || sessionId === undefined ? '' : sessionId).trim();
+  if (!id) return Promise.reject(new Error('缺少活动编号'));
+  return request('/api/miniapp/activity-groups/' + encodeURIComponent(id))
+    .then(normalizeActivityGroup);
+}
+
 /**
  * 首页“下一个活动日”：管理端配置日程中最早一个 >= 今天且有活动的日期，
  * 返回该日全部场次（由后端按开始时间排序，前端按 id 去重后原样展示）。
@@ -1022,6 +1064,7 @@ module.exports = {
   createLeave,
   cancelLeave,
   getActivities,
+  getActivityGroup,
   getSchedule,
   getDataSections,
   getDataSection,

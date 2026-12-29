@@ -1,0 +1,401 @@
+.ag-pressed {
+  opacity: 0.78;
+}
+
+/* 顶部标题区：沿用活动页的深色渐变，在深浅主题下都保持可读。 */
+.ag-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 34rpx;
+  border-radius: 34rpx;
+  background: linear-gradient(112deg, #244854 0%, #235861 65%, #296766 100%);
+  color: #f4f9fa;
+}
+
+.ag-ring {
+  position: absolute;
+  border: 1px solid rgba(187, 225, 209, 0.16);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ag-ring-one {
+  top: -220rpx;
+  right: -120rpx;
+  width: 500rpx;
+  height: 500rpx;
+}
+
+.ag-ring-two {
+  top: -168rpx;
+  right: -82rpx;
+  width: 418rpx;
+  height: 418rpx;
+}
+
+.ag-kicker {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  color: #a8d7cf;
+  font-family: Arial, sans-serif;
+  font-size: 21rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
+}
+
+.ag-kicker-icon {
+  width: 30rpx;
+  height: 30rpx;
+  margin-right: 9rpx;
+}
+
+.ag-title {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: 14rpx;
+  font-size: 43rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  line-height: 1.35;
+  word-break: break-all;
+}
+
+.ag-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10rpx 22rpx;
+  margin-top: 18rpx;
+  color: rgba(244, 249, 250, 0.86);
+  font-size: 25rpx;
+  line-height: 1.5;
+}
+
+.ag-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.ag-meta-icon {
+  width: 28rpx;
+  height: 28rpx;
+  opacity: 0.85;
+}
+
+.ag-stats {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  margin-top: 26rpx;
+}
+
+.ag-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+}
+
+.ag-stat-num {
+  font-family: Arial, sans-serif;
+  font-size: 50rpx;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ag-stat-label {
+  color: rgba(244, 249, 250, 0.72);
+  font-size: 22rpx;
+}
+
+.ag-stat-divider {
+  width: 1px;
+  height: 40rpx;
+  margin: 0 28rpx;
+  background: rgba(238, 249, 247, 0.22);
+}
+
+.ag-published {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: 18rpx;
+  color: rgba(244, 249, 250, 0.62);
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+/* 我的位置提示条 */
+.ag-own {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  margin-top: 18rpx;
+  padding: 22rpx 26rpx;
+  border: 2rpx solid var(--teal);
+  border-radius: 26rpx;
+  background: var(--spot);
+}
+
+.ag-own-pill {
+  flex-shrink: 0;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: var(--teal);
+  color: #fff;
+  font-size: 21rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ag-own-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.ag-own-name {
+  color: var(--ink);
+  font-size: 29rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ag-own-loc {
+  margin-top: 2rpx;
+  color: var(--sub);
+  font-size: 23rpx;
+  line-height: 1.5;
+}
+
+.ag-missing {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 18rpx;
+  padding: 20rpx 26rpx;
+  border-radius: 24rpx;
+  background: var(--tint);
+  color: var(--hot);
+  font-size: 25rpx;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ag-missing-icon {
+  flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.ag-state {
+  margin-top: 18rpx;
+}
+
+/* 团 / 队 */
+.ag-raid {
+  margin-top: 30rpx;
+}
+
+.ag-raid-head {
+  min-height: 64rpx;
+  padding: 0 6rpx 12rpx;
+}
+
+.ag-raid-bar {
+  width: 10rpx;
+  height: 30rpx;
+  margin-right: 14rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(180deg, var(--teal), var(--peach));
+}
+
+.ag-raid-title {
+  color: var(--ink);
+  font-size: 34rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  line-height: 1.4;
+}
+
+.ag-raid-count {
+  color: var(--sub);
+  font-size: 23rpx;
+}
+
+.ag-squad {
+  margin-bottom: 18rpx;
+  padding: 22rpx 22rpx 12rpx;
+}
+
+.ag-squad-head {
+  padding: 4rpx 6rpx 18rpx;
+  border-bottom: 1px solid var(--line);
+}
+
+.ag-squad-title {
+  color: var(--ink);
+  font-size: 29rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ag-squad-count {
+  padding: 5rpx 14rpx;
+  border-radius: 999rpx;
+  background: var(--alt);
+  color: var(--sub);
+  font-size: 21rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ag-squad-count.is-full {
+  background: var(--spot);
+  color: var(--teal);
+}
+
+/* 席位卡片 */
+.ag-seat {
+  position: relative;
+  margin-top: 14rpx;
+  padding: 18rpx 18rpx 6rpx;
+  border: 2rpx solid transparent;
+  border-radius: 22rpx;
+  background: var(--alt);
+  overflow: hidden;
+}
+
+.ag-seat-head {
+  gap: 16rpx;
+}
+
+.ag-seat-no {
+  flex-shrink: 0;
+  width: 56rpx;
+  height: 56rpx;
+  border: 1px solid var(--line);
+  border-radius: 18rpx;
+  background: var(--card);
+  color: var(--teal);
+  font-family: Arial, sans-serif;
+  font-size: 28rpx;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ag-seat-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  min-width: 0;
+  padding-bottom: 6rpx;
+}
+
+.ag-seat-name {
+  color: var(--ink);
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.ag-me-badge {
+  flex-shrink: 0;
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  background: var(--teal);
+  color: #fff;
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ag-seat-detail {
+  margin-top: 12rpx;
+  padding: 10rpx 0 6rpx;
+  border-top: 1px dashed var(--line);
+}
+
+.ag-detail-row {
+  align-items: flex-start;
+  gap: 16rpx;
+  padding: 5rpx 0;
+  line-height: 1.55;
+}
+
+.ag-detail-label {
+  flex-shrink: 0;
+  width: 68rpx;
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.55;
+}
+
+.ag-detail-value {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 24rpx;
+  line-height: 1.55;
+  word-break: break-all;
+}
+
+.ag-detail-value.is-unset {
+  color: var(--sub);
+  opacity: 0.75;
+}
+
+/* 空位：虚线边框、弱化文字，但仍展示预设人脉/秘偶。 */
+.ag-seat.is-empty {
+  border-color: var(--line);
+  border-style: dashed;
+  background: transparent;
+}
+
+.ag-seat.is-empty .ag-seat-no {
+  border-style: dashed;
+  background: transparent;
+  color: var(--sub);
+}
+
+.ag-seat.is-empty .ag-seat-name {
+  color: var(--sub);
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+/* 我的席位：主题色底 + 边框 + 左侧色条 + 徽章，醒目但不刺眼。 */
+.ag-seat.my-seat {
+  border-color: var(--teal);
+  background: var(--spot);
+  box-shadow: inset 8rpx 0 0 var(--teal), 0 8rpx 24rpx rgba(8, 111, 105, 0.14);
+}
+
+.ag-seat.my-seat .ag-seat-no {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #fff;
+}
+
+.ag-seat.my-seat .ag-seat-name {
+  font-weight: 800;
+}
+
+.theme-dark .ag-own-pill,
+.theme-dark .ag-me-badge,
+.theme-dark .ag-seat.my-seat .ag-seat-no {
+  color: var(--go);
+}
+
+.theme-dark .ag-seat.my-seat {
+  box-shadow: inset 8rpx 0 0 var(--teal);
+}

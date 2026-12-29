@@ -58,7 +58,8 @@ function decorateActivity(row, today) {
     tone,
     action,
     actionLabel,
-    hint
+    hint,
+    groupPublished: Boolean(row.groupPublished)
   });
 }
 
@@ -216,6 +217,18 @@ Page({
       title: '操作没有成功',
       content: (error && error.message) || '请稍后重试',
       showCancel: false
+    });
+  },
+
+  goActivityGroup(event) {
+    const dataset = (event && event.currentTarget && event.currentTarget.dataset) || {};
+    const id = String(dataset.id || '').trim();
+    if (!id) return;
+    wx.navigateTo({
+      url: '/pages/activity-group/index?id=' + encodeURIComponent(id)
+        + '&activity=' + encodeURIComponent(String(dataset.activity || ''))
+        + '&date=' + encodeURIComponent(String(dataset.date || ''))
+        + '&startTime=' + encodeURIComponent(String(dataset.startTime || ''))
     });
   },
 

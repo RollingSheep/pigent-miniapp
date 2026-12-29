@@ -81,6 +81,20 @@
           <view class="activity-foot">
             <text class="activity-hint">{{item.hint}}</text>
             <view
+              wx:if="{{item.groupPublished}}"
+              class="group-btn"
+              data-id="{{item.id}}"
+              data-activity="{{item.activity}}"
+              data-date="{{item.date}}"
+              data-start-time="{{item.startTime || ''}}"
+              catchtap="goActivityGroup"
+              hover-class="group-btn-pressed"
+              role="button"
+              aria-label="查看{{item.activity}}分组"
+            >
+              <text>查看分组</text>
+            </view>
+            <view
               wx:if="{{item.action}}"
               class="action-btn action-{{item.action}} {{actingId === item.id ? 'is-loading' : ''}}"
               data-id="{{item.id}}"
@@ -126,6 +140,20 @@
           </view>
           <view class="activity-foot">
             <text class="activity-hint">{{item.hint}}</text>
+            <view
+              wx:if="{{item.groupPublished}}"
+              class="group-btn"
+              data-id="{{item.id}}"
+              data-activity="{{item.activity}}"
+              data-date="{{item.date}}"
+              data-start-time="{{item.startTime || ''}}"
+              catchtap="goActivityGroup"
+              hover-class="group-btn-pressed"
+              role="button"
+              aria-label="查看{{item.activity}}分组"
+            >
+              <text>查看分组</text>
+            </view>
             <view
               wx:if="{{item.action}}"
               class="action-btn action-{{item.action}} {{actingId === item.id ? 'is-loading' : ''}}"

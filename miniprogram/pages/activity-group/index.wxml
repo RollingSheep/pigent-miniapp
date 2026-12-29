@@ -1,0 +1,158 @@
+<view class="page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="活动编组" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="container with-dock">
+    <view class="ag-hero">
+      <view class="ag-ring ag-ring-one"></view>
+      <view class="ag-ring ag-ring-two"></view>
+
+      <view class="ag-kicker">
+        <image class="ag-kicker-icon" src="/assets/Users-mint.png" mode="aspectFit" />
+        <text>ACTIVITY GROUP</text>
+      </view>
+      <text class="ag-title">{{meta.activity || '活动编组'}}</text>
+
+      <view wx:if="{{meta.dateLabel || meta.startTimeLabel}}" class="ag-meta">
+        <view wx:if="{{meta.dateLabel}}" class="ag-meta-item">
+          <image class="ag-meta-icon" src="/assets/CalendarDays-mint.png" mode="aspectFit" />
+          <text>{{meta.dateLabel}}</text>
+        </view>
+        <view wx:if="{{meta.startTimeLabel}}" class="ag-meta-item">
+          <image class="ag-meta-icon" src="/assets/Clock3-snow.png" mode="aspectFit" />
+          <text>{{meta.startTimeLabel}} 开始</text>
+        </view>
+      </view>
+
+      <view wx:if="{{!loading && !error}}" class="ag-stats">
+        <view class="ag-stat">
+          <text class="ag-stat-num">{{seatedCount}}</text>
+          <text class="ag-stat-label">已排成员</text>
+        </view>
+        <view class="ag-stat-divider"></view>
+        <view class="ag-stat">
+          <text class="ag-stat-num">{{groupCount}}</text>
+          <text class="ag-stat-label">团</text>
+        </view>
+        <view class="ag-stat-divider"></view>
+        <view class="ag-stat">
+          <text class="ag-stat-num">{{squadCount}}</text>
+          <text class="ag-stat-label">队</text>
+        </view>
+      </view>
+
+      <text wx:if="{{publishedLabel}}" class="ag-published">发布于 {{publishedLabel}}</text>
+    </view>
+
+    <view wx:if="{{!loading && !error && ownSeat}}" class="ag-own">
+      <view class="ag-own-pill center">
+        <text>我的位置</text>
+      </view>
+      <view class="flex ag-own-body">
+        <text class="ag-own-name">{{ownSeat.memberName}}</text>
+        <text class="ag-own-loc">{{ownSeat.locationText}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{!loading && !error && ownMemberId && !ownSeatFound}}" class="ag-missing">
+      <image class="ag-missing-icon" src="/assets/Bell-orange.png" mode="aspectFit" />
+      <text>本场编组暂无你的席位</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="state-card card ag-state">
+      <view class="loading-dots">
+        <text></text>
+        <text></text>
+        <text></text>
+      </view>
+      <text class="state-text">正在读取活动编组</text>
+    </view>
+
+    <view wx:elif="{{error}}" class="state-card card ag-state">
+      <image class="empty-icon" src="/assets/Users-gray.png" mode="aspectFit" />
+      <text class="state-title">{{missingId ? '无法查看编组' : '暂时无法查看活动编组'}}</text>
+      <text class="state-text">{{error}}</text>
+      <view
+        wx:if="{{!missingId}}"
+        class="retry-btn"
+        bindtap="onRetry"
+        hover-class="ag-pressed"
+        role="button"
+        aria-label="重新加载活动编组"
+      >
+        <text>重新加载</text>
+      </view>
+    </view>
+
+    <view wx:elif="{{!groups.length}}" class="state-card card ag-state">
+      <image class="empty-icon" src="/assets/Users-gray.png" mode="aspectFit" />
+      <text class="state-title">该活动暂无编组数据</text>
+      <text class="state-text">编组发布后会显示在这里，稍后再来看看。</text>
+    </view>
+
+    <block wx:else>
+      <view wx:for="{{groups}}" wx:for-item="group" wx:key="key" class="ag-raid">
+        <view class="ag-raid-head row between">
+          <view class="row">
+            <view class="ag-raid-bar"></view>
+            <text class="ag-raid-title">{{group.label}}</text>
+          </view>
+          <text class="ag-raid-count">已排 {{group.filled}} 人</text>
+        </view>
+
+        <view wx:for="{{group.squads}}" wx:for-item="squad" wx:key="key" class="card ag-squad">
+          <view class="ag-squad-head row between">
+            <text class="ag-squad-title">{{squad.label}}</text>
+            <text class="ag-squad-count {{squad.filled === 6 ? 'is-full' : ''}}">已排 {{squad.filled}}/6</text>
+          </view>
+
+          <view
+            wx:for="{{squad.seats}}"
+            wx:for-item="seat"
+            wx:key="key"
+            class="ag-seat {{seat.isMe ? 'my-seat' : ''}} {{seat.empty ? 'is-empty' : ''}}"
+          >
+            <view class="row ag-seat-head">
+              <view class="ag-seat-no center">
+                <text>{{seat.seat}}</text>
+              </view>
+              <view class="flex ag-seat-name-row">
+                <text class="ag-seat-name">{{seat.memberName}}</text>
+                <text wx:if="{{seat.isMe}}" class="ag-me-badge">我的位置</text>
+              </view>
+            </view>
+
+            <view wx:if="{{!seat.empty}}" class="ag-seat-detail">
+              <view wx:if="{{seat.role}}" class="row ag-detail-row">
+                <text class="ag-detail-label">职责</text>
+                <text class="ag-detail-value">{{seat.role}}</text>
+              </view>
+              <view wx:if="{{seat.contact}}" class="row ag-detail-row">
+                <text class="ag-detail-label">人脉</text>
+                <text class="ag-detail-value">{{seat.contact}}</text>
+              </view>
+              <view wx:if="{{seat.puppet}}" class="row ag-detail-row">
+                <text class="ag-detail-label">秘偶</text>
+                <text class="ag-detail-value">{{seat.puppet}}</text>
+              </view>
+            </view>
+
+            <view wx:else class="ag-seat-detail">
+              <view class="row ag-detail-row">
+                <text class="ag-detail-label">人脉</text>
+                <text class="ag-detail-value {{seat.presetContact ? '' : 'is-unset'}}">{{seat.presetContact || '未配置'}}</text>
+              </view>
+              <view class="row ag-detail-row">
+                <text class="ag-detail-label">秘偶</text>
+                <text class="ag-detail-value {{seat.presetPuppet ? '' : 'is-unset'}}">{{seat.presetPuppet || '未配置'}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <text class="caption">编组由 Web 活动调度发布 · 下拉可刷新</text>
+    </block>
+  </view>
+
+  <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
+</view>

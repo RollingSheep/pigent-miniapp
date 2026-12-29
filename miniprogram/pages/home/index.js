@@ -110,6 +110,7 @@ function mapSchedule(schedule) {
       tone: status.tone,
       hint: status.hint,
       hintTone: status.hintTone,
+      groupPublished: Boolean(row.groupPublished),
     });
   });
   return { date, dateLabel: dateLabel(date), activities };
@@ -293,6 +294,18 @@ Page({
     const url = event.currentTarget.dataset.url;
     if (!url) return;
     wx.navigateTo({ url });
+  },
+
+  goActivityGroup(event) {
+    const dataset = (event && event.currentTarget && event.currentTarget.dataset) || {};
+    const id = String(dataset.id || '').trim();
+    if (!id) return;
+    wx.navigateTo({
+      url: '/pages/activity-group/index?id=' + encodeURIComponent(id)
+        + '&activity=' + encodeURIComponent(String(dataset.activity || ''))
+        + '&date=' + encodeURIComponent(String(dataset.date || ''))
+        + '&startTime=' + encodeURIComponent(String(dataset.startTime || ''))
+    });
   },
 
   goAnnouncement() {

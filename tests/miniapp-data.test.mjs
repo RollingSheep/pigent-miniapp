@@ -140,7 +140,8 @@ test('activity normalizer: tolerates missing display fields', () => {
     checkedAt: '',
     excused: false,
     signupAllowed: false,
-    canCheckin: false
+    canCheckin: false,
+    groupPublished: false
   });
 });
 

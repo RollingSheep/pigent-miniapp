@@ -24,6 +24,7 @@
     ,"pages/growth/index"
     ,"pages/battles/index"
     ,"pages/stand/index"
+    ,"pages/activity-group/index"
   ],
   "window": {
     "navigationStyle": "custom",

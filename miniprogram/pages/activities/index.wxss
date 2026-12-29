@@ -262,6 +262,27 @@
   line-height: 1;
 }
 
+.group-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 68rpx;
+  padding: 0 22rpx;
+  border: 1px solid var(--teal);
+  border-radius: 20rpx;
+  background: var(--spot);
+  color: var(--teal);
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.group-btn-pressed {
+  opacity: 0.78;
+}
+
 .action-signup,
 .action-checkin {
   background: var(--teal);

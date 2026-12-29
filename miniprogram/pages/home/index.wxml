@@ -59,6 +59,20 @@
             <text>{{item.label}}</text>
           </view>
           <view wx:if="{{item.hint}}" class="row tag scheduleHint {{item.hintTone}}">{{item.hint}}</view>
+          <view
+            wx:if="{{item.groupPublished}}"
+            class="row center tag ok"
+            data-id="{{item.id}}"
+            data-activity="{{item.activity}}"
+            data-date="{{item.date}}"
+            data-start-time="{{item.timeLabel}}"
+            catchtap="goActivityGroup"
+            hover-class="eventRow-pressed"
+            role="button"
+            aria-label="查看{{item.activity}}分组"
+          >
+            <text>查看分组</text>
+          </view>
         </view>
       </view>
     </view>
