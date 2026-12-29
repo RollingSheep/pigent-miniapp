@@ -20,6 +20,12 @@
 - [x] 流水线 `52567692824` 成功；生产 `schedule`/`guides`/`notifications`/`leave` 未登录均返回 401（已上线）。模拟器验证：首页展示管理端活动“高原战 20:45 已报名”，指南/通知/请假/成员名录（79 人）/个人中心入口全部正常；成员编辑页因 `37f07f7` 尚未发布显示 Not found，流水线 `52569178097` 运行中。
 - [x] 流水线 `52569178097` 成功；生产 `/api/miniapp/member/edit`、`/api/miniapp/admin/members/:id` 未登录返回 401（已上线）；模拟器本人编辑页 `pages/member-edit` 加载成功（mode=self、无错误、含 3 个封印物槽位）。
 - [ ] 真实账号在体验版执行一次本人保存 / 管理员编辑他人保存（生产数据谨慎，未自动写入）。
+- [x] 猎龙 Tab 改为小工具：`pages/tools` 中心 + `pages/damage`（Web 伤害计算移植，结果与 Web 一致）+ `pages/growth`（Web 秘偶培养/物质合成成本计算移植）+ `pages/battles`（只读）+ `pages/stand`（六轴替身面板）+ 按 session.pages 过滤的只读查询入口。
+- [x] 后端 `src/routes/miniapp-tools.ts`（`591bc88`）：battles 权限/公会/字段映射；stand 仅本人、缓存读取/生成，AI 未配置返回 503；smoke 覆盖。
+- [ ] 流水线 `52574485811` 成功后验证生产 `GET /api/miniapp/tools/battles`、`/api/miniapp/tools/stand` 与模拟器页面真实数据。
+- [x] 活动独立编组：后端 `activity_groups` + 管理端 API + 小程序只读 API + `groupPublished`（提交 `8d8281c`）；Web 活动调度新增「活动编组」tab 与出勤表「查看分组」高亮弹窗；小程序新增 `pages/activity-group` 与首页/活动页按钮（`aec0665`）。
+- [x] 流水线 `52575882502` 重跑发布成功；生产 `/api/miniapp/tools/battles`、`/api/miniapp/tools/stand`、`/api/miniapp/activity-groups/:id` 未登录 401 已上线；模拟器验证替身面板真实缓存“琥珀天秤”、战斗记录空态、两个计算器、小工具中心。
+- [ ] 真实配置并发布一个活动编组，在 Web 与小程序验证分组查看和本人席位高亮（生产写操作需管理员在 Web 执行）。
 
 ## 1. 页面与真实数据接口（已推送 / 已上线）
 
