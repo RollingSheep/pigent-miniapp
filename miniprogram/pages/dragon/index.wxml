@@ -1,5 +1,5 @@
 <view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
-  <app-topbar title="猎龙分线" dark="{{theme === 'dark'}}" />
+  <app-topbar title="猎龙分线" back="{{true}}" dark="{{theme === 'dark'}}" />
 
   <view class="content">
     <view wx:if="{{loading}}" class="group panel">
