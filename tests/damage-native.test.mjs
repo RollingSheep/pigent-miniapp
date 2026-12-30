@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 
@@ -373,4 +374,38 @@ test('damage native parity: combos facets and materials/pity view models stay co
   assert.ok(synthesis.metrics && Array.isArray(synthesis.distribution));
   const pity = require('../miniprogram/utils/damage-pity-view.js');
   assert.equal(pity.foolRemaining(pity.foolProgress({ 'fool-44': 5 })), 100);
+});
+
+test('damage native calc: result -> inputs (panel/OCR/skill/target/advanced) -> conclusions order', () => {
+  const wxml = readFileSync(new URL('../miniprogram/pages/damage-calc/index.wxml', import.meta.url), 'utf8');
+  const order = [
+    '<!-- 结果 -->',
+    '<!-- 自身属性面板 -->',
+    '<!-- 截图识别 -->',
+    '<!-- 技能与计算条件 -->',
+    '<!-- 目标 -->',
+    '<!-- 高级配置：天赋 / 封印物（设置） -->',
+    '<!-- 当前计算条件摘要 -->',
+    '<!-- 结算拆解 -->',
+    '<!-- 连招构成 / 分段明细 -->',
+    '<!-- 配装建议（结论） -->',
+  ];
+  const positions = order.map((marker) => {
+    const index = wxml.indexOf(marker);
+    assert.notEqual(index, -1, `缺少区块 ${marker}`);
+    return index;
+  });
+  for (let i = 1; i < positions.length; i += 1) {
+    assert.ok(positions[i] > positions[i - 1], `${order[i]} 应在 ${order[i - 1]} 之后`);
+  }
+  // 结论区必须位于所有输入区之后；结果卡保持在最上面。
+  assert.ok(wxml.indexOf('自身属性面板') < wxml.indexOf('结算拆解'));
+  assert.ok(wxml.indexOf('目标数据') < wxml.indexOf('结算拆解'));
+  // 配装建议已从高级配置拆出，作为结论卡；高级配置只保留天赋 / 封印物设置。
+  const advancedStart = wxml.indexOf('<!-- 高级配置：天赋 / 封印物（设置） -->');
+  const advancedEnd = wxml.indexOf('<!-- 当前计算条件摘要 -->');
+  const advancedBlock = wxml.slice(advancedStart, advancedEnd);
+  assert.equal(advancedBlock.includes('recommendations.rows'), false, '高级配置不应再包含配装建议');
+  const recStart = wxml.indexOf('<!-- 配装建议（结论） -->');
+  assert.ok(wxml.slice(recStart).includes('recommendations.rows'), '配装建议卡应渲染 recommendations.rows');
 });
