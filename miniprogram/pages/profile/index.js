@@ -4,18 +4,17 @@ const dataView = require('../../utils/data-view.js');
 const themeUtil = require('../../utils/theme.js');
 
 const ENTRIES = [
-  { id: 'profile', title: '我的档案 / 编辑资料', icon: '/assets/UserRound-gray.png', color: 'lav', url: '/pages/member-edit/index' },
-  { id: 'activities', title: '活动报名 / 签到', icon: '/assets/CalendarDays-blue.png', color: 'ice', url: '/pages/activities/index' },
-  { id: 'announcements', title: '俱乐部公告', icon: '/assets/Bell-mint.png', color: 'aqua', url: '/pages/announcements/index' },
-  { id: 'notifications', title: '我的通知', icon: '/assets/Bell-orange.png', color: 'peach', url: '/pages/notifications/index' },
-  { id: 'leave', title: '请假申请', icon: '/assets/CalendarDays-blue.png', color: 'ice', url: '/pages/leave/index' },
-  { id: 'results', title: '活动结果名单', icon: '/assets/Trophy-orange.png', color: 'peach', url: '/pages/results/index' },
-  { id: 'members', title: '成员名录', icon: '/assets/Users-mint.png', color: 'aqua', url: '/pages/members/index' },
-  { id: 'auction', title: '白鸽拍卖', icon: '/assets/Gavel-orange.png', color: 'peach', url: '/pages/auction/index' },
-  { id: 'rank', title: '竞技榜单', icon: '/assets/Trophy-mint.png', color: 'aqua', url: '/pages/rank/index' },
-  { id: 'audit', title: '出勤核对', icon: '/assets/ClipboardCheck-blue.png', color: 'ice', url: '/pages/audit/index' },
-  { id: 'dragon', title: '猎龙分线', icon: '/assets/Compass-gray.png', color: 'lav', url: '/pages/dragon/index' },
-  { id: 'guides', title: '攻略 / 推荐配置', icon: '/assets/Route-mint.png', color: 'aqua', url: '/pages/guides/index' },
+  { id: 'profile', title: '我的档案 / 编辑资料', icon: '/assets/UserRound-gray.png', color: 'lav', url: '/pages/member-edit/index', group: 'personal' },
+  { id: 'notifications', title: '我的通知', icon: '/assets/Bell-orange.png', color: 'peach', url: '/pages/notifications/index', group: 'personal' },
+  { id: 'leave', title: '请假申请', icon: '/assets/CalendarDays-blue.png', color: 'ice', url: '/pages/leave/index', group: 'personal' },
+  { id: 'members', title: '成员名录', icon: '/assets/Users-mint.png', color: 'aqua', url: '/pages/members/index', group: 'club' },
+  { id: 'results', title: '活动结果名单', icon: '/assets/Trophy-orange.png', color: 'peach', url: '/pages/results/index', group: 'club' },
+  { id: 'announcements', title: '全部公告', icon: '/assets/Bell-mint.png', color: 'aqua', url: '/pages/announcements/index', group: 'club' },
+];
+
+const ENTRY_GROUPS = [
+  { id: 'personal', title: '个人事务' },
+  { id: 'club', title: '公会资料' },
 ];
 
 Page({
@@ -33,6 +32,7 @@ Page({
     rankLabel: '',
     rankAllowed: false,
     commonEntries: [],
+    entryGroups: [],
   },
 
   onLoad() {
@@ -105,6 +105,14 @@ Page({
         const pageIds = this.session && Array.isArray(this.session.pages) ? this.session.pages : [];
         const sectionIds = sections.map((item) => item.id);
         const allowed = pageIds.concat(sectionIds);
+        const visibleEntries = ENTRIES.filter((item) => allowed.indexOf(item.id) >= 0);
+        const entryGroups = ENTRY_GROUPS
+          .map((group) => ({
+            id: group.id,
+            title: group.title,
+            items: visibleEntries.filter((item) => item.group === group.id),
+          }))
+          .filter((group) => group.items.length);
         const rankView = rank ? dataView.rankView(rank) : null;
         let rankLabel = '';
         if (rankView && rankView.summary && rankView.summary.ownRank) {
@@ -120,7 +128,8 @@ Page({
           powerText: memberView ? memberView.powerText : '—',
           rankAllowed: sectionIds.indexOf('rank') >= 0,
           rankLabel,
-          commonEntries: ENTRIES.filter((item) => allowed.indexOf(item.id) >= 0),
+          commonEntries: visibleEntries,
+          entryGroups,
         });
       })
       .catch((error) => {

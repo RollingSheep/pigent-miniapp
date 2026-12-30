@@ -12,3 +12,19 @@
 .theme-dark .portrait {
   background: var(--alt);
 }
+
+.entryGroup + .entryGroup {
+  margin-top: 22rpx;
+}
+
+.entryGroupTitle {
+  margin: 2rpx 6rpx 10rpx;
+  color: var(--sub);
+  font-size: 23rpx;
+  font-weight: 600;
+  letter-spacing: 0.5rpx;
+}
+
+.entryHint {
+  margin: 14rpx 6rpx 0;
+}
