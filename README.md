@@ -263,7 +263,7 @@ GET  /api/miniapp/demo-accounts      仅本地预览用于列出演示账号
 module.exports = {
   dataSource: 'remote',
   apiBase: 'https://liulanggezi.online',
-  guildId: 1
+  guildId: 1 // 仅本地 mock 使用；远程模式由登录账号归属自动决定公会
 };
 ```
 
@@ -311,7 +311,11 @@ module.exports = {
 - 活动接口只返回本人的报名和签到状态，不下发其他成员名单。
 - 公告只取 `club_notices` 中 `member_id IS NULL AND recipient_id IS NULL` 的全员公告。
 - 名单只返回 `title / prize / winners / note / publishedAt`。
-- 支持 `?guildId=1` 选择俱乐部，默认 1。
+- **多会租户**：`/api/miniapp/*` 的当前公会由 Bearer token 对应账号的归属自动决定
+  （`users.guild_id`，缺失时按绑定成员的公会）；客户端传来的 `?guildId=` / `X-Guild-Id` 会被忽略。
+  因此旧版本小程序即使仍固定携带 `?guildId=1`，分会账号登录后也会自动进入分会，无需先发新版小程序。
+  `wx-login`、`bind`、`login` 登录时按账号归属落到对应公会，响应里 `user.guildId` 就是实际租户。
+  `miniprogram/config.js` 的 `guildId` 仅用于本地 mock 数据源。
 - 即使 Web 管理端启用了 `SITE_PASSWORD`，`/api/miniapp/*` 仍放行；接口自身要求登录并校验权限。
 - `PUT /api/miniapp/activities/:id/signup` 规则与 Web 运营中心一致：未开始场次可报名/取消，已签到不能取消，已批准请假或已截止场次拒绝。
 - `POST /api/miniapp/activities/:id/check-in` 只能签到当天场次；开场前页面显示报名，开场后显示签到。

@@ -301,8 +301,8 @@ function request(path, options) {
     return Promise.reject(new Error('请先在 config.js 配置 apiBase'));
   }
   const base = String(config.apiBase).replace(/\/$/, '');
-  const separator = path.indexOf('?') >= 0 ? '&' : '?';
-  const url = base + path + separator + 'guildId=' + encodeURIComponent(config.guildId || 1);
+  // 远端模式下租户由登录 Token 对应的成员账号归属决定，服务端不接受客户端指定 guildId。
+  const url = base + path;
   const header = { 'content-type': 'application/json' };
   const token = getToken();
   if (settings.token !== false && token) header.Authorization = 'Bearer ' + token;

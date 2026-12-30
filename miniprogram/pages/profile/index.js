@@ -27,7 +27,7 @@ Page({
     ownName: '',
     ownPath: '',
     membershipLabel: '成员',
-    clubName: '廷根流浪鸽子',
+    clubName: '',
     powerText: '—',
     rankLabel: '',
     rankAllowed: false,
@@ -121,7 +121,7 @@ Page({
         }
         this.setData({
           loading: false,
-          clubName: (profile && profile.guildName) || '廷根流浪鸽子',
+          clubName: (profile && profile.guildName) || '',
           ownName: memberView ? (memberView.name || this.data.ownName) : ((profile && profile.user && (profile.user.displayName || profile.user.username)) || this.data.ownName),
           ownPath: memberView ? (memberView.path || '未填写职业') : this.data.ownPath,
           membershipLabel: memberView ? memberView.membershipLabel : format.roleLabel(profile && profile.user && profile.user.role),

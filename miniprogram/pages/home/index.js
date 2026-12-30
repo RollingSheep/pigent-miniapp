@@ -162,7 +162,7 @@ Page({
     navTabs: [],
     ownName: '',
     ownPath: '',
-    clubName: '廷根流浪鸽子',
+    clubName: '',
     shortcuts: [],
     hasActivities: false,
     scheduleDate: '',
@@ -300,7 +300,7 @@ Page({
         this.setData({
           ownName,
           ownPath,
-          clubName: (profile && profile.guildName) || '廷根流浪鸽子',
+          clubName: (profile && profile.guildName) || '',
         });
         return api.getSchedule();
       })
