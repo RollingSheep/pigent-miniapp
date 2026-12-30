@@ -29,6 +29,33 @@
       </view>
 
       <view class="row between sectionTitle">
+        <view class="heading">更多排行</view>
+      </view>
+
+      <view class="card inset partnerPanel">
+        <view class="listRow row partnerRow">
+          <view class="tile lav center partnerTile">
+            <image class="partnerIcon" src="/assets/Globe-lilac.png" mode="aspectFit" />
+          </view>
+          <view class="flex">
+            <view class="bold partnerTitle">掌上诡秘</view>
+            <view class="small partnerDesc">俱乐部排行 · 势力地图 · 养成模拟</view>
+          </view>
+          <view class="reserveTag">预留位</view>
+        </view>
+        <view class="listRow row partnerRow">
+          <view class="tile aqua center partnerTile">
+            <image class="partnerIcon" src="/assets/Trophy-mint.png" mode="aspectFit" />
+          </view>
+          <view class="flex">
+            <view class="bold partnerTitle">全服务器俱乐部排行</view>
+            <view class="small partnerDesc">全服俱乐部榜 · 数据接入中</view>
+          </view>
+          <view class="reserveTag">预留位</view>
+        </view>
+      </view>
+
+      <view class="row between sectionTitle">
         <view class="heading">成员竞技榜</view>
         <view class="link row" bindtap="toggleMine" hover-class="rank-pressed" role="button">
           <text>{{rankOnlyMine ? '查看全部' : '我的排名'}}</text>

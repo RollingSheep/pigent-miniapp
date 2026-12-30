@@ -2,6 +2,11 @@
   <app-topbar title="猎龙分线" back="{{true}}" dark="{{theme === 'dark'}}" />
 
   <view class="content">
+    <view class="deadline row between">
+      <text class="deadlineLabel">最迟进线时间</text>
+      <text class="deadlineTime">{{latestEntryTime}}</text>
+    </view>
+
     <view wx:if="{{loading}}" class="group panel">
       <view class="empty">正在读取分线安排…</view>
     </view>

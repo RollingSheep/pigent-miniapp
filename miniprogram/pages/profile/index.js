@@ -11,10 +11,10 @@ const ENTRIES = [
   { id: 'leave', title: '请假申请', icon: '/assets/CalendarDays-blue.png', color: 'ice', url: '/pages/leave/index' },
   { id: 'results', title: '活动结果名单', icon: '/assets/Trophy-orange.png', color: 'peach', url: '/pages/results/index' },
   { id: 'members', title: '成员名录', icon: '/assets/Users-mint.png', color: 'aqua', url: '/pages/members/index' },
-  { id: 'auction', title: '拍卖排期', icon: '/assets/Gavel-orange.png', color: 'peach', url: '/pages/auction/index' },
+  { id: 'auction', title: '白鸽拍卖', icon: '/assets/Gavel-orange.png', color: 'peach', url: '/pages/auction/index' },
   { id: 'rank', title: '竞技榜单', icon: '/assets/Trophy-mint.png', color: 'aqua', url: '/pages/rank/index' },
   { id: 'audit', title: '出勤核对', icon: '/assets/ClipboardCheck-blue.png', color: 'ice', url: '/pages/audit/index' },
-  { id: 'allies', title: '盟友名录', icon: '/assets/Handshake-lilac.png', color: 'lav', url: '/pages/allies/index' },
+  { id: 'dragon', title: '猎龙分线', icon: '/assets/Compass-gray.png', color: 'lav', url: '/pages/dragon/index' },
   { id: 'guides', title: '攻略 / 推荐配置', icon: '/assets/Route-mint.png', color: 'aqua', url: '/pages/guides/index' },
 ];
 

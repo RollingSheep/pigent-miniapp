@@ -1,9 +1,9 @@
 <view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
-  <app-topbar title="拍卖排期" back="{{true}}" dark="{{theme === 'dark'}}" />
+  <app-topbar title="白鸽拍卖" back="{{true}}" dark="{{theme === 'dark'}}" />
 
   <view class="content">
     <view wx:if="{{loading}}" class="card pad">
-      <view class="empty">正在读取拍卖排期…</view>
+      <view class="empty">正在读取白鸽拍卖场次…</view>
     </view>
 
     <view wx:elif="{{error}}" class="card pad">
@@ -12,7 +12,7 @@
 
     <block wx:else>
       <view class="row between bar">
-        <view class="heading">{{auction.staff ? '全部拍卖排期' : '我的拍卖'}}</view>
+        <view class="heading">{{auction.staff ? '全部场次' : '我的场次'}}</view>
         <view class="sub">共 {{rows.length}} 场</view>
       </view>
 
@@ -62,7 +62,7 @@
         </view>
       </view>
       <view wx:else class="card inset">
-        <view class="empty">{{auction.staff ? '暂无拍卖安排' : '暂无需要我参加的拍卖'}}</view>
+        <view class="empty">{{auction.staff ? '白鸽拍卖暂无安排' : '暂无需要我参加的场次'}}</view>
       </view>
     </block>
 

@@ -2,12 +2,15 @@ const api = require('../../services/api.js');
 const dataView = require('../../utils/data-view.js');
 const themeUtil = require('../../utils/theme.js');
 
+const LATEST_ENTRY_TIME = '19:51';
+
 Page({
   data: {
     theme: '',
     loading: true,
     error: '',
     navTabs: [],
+    latestEntryTime: LATEST_ENTRY_TIME,
     scope: 'local',
     dragon: null,
     groups: [],

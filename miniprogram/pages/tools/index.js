@@ -44,8 +44,8 @@ const TOOLS = [
   },
   {
     id: 'dragon',
-    title: '分线查询',
-    desc: '猎龙分线信息',
+    title: '猎龙分线',
+    desc: '查看分线安排',
     icon: '/assets/Compass-gray.png',
     color: 'ice',
     url: '/pages/dragon/index'

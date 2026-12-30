@@ -3,3 +3,46 @@
 .rank-pressed {
   opacity: 0.7;
 }
+
+.partnerPanel {
+  margin-top: 2rpx;
+}
+
+.partnerRow {
+  gap: 16rpx;
+  padding: 22rpx 0;
+}
+
+.partnerRow .tile {
+  flex-shrink: 0;
+  width: 70rpx;
+  height: 70rpx;
+  margin: 0;
+  border-radius: 20rpx;
+}
+
+.partnerIcon {
+  width: 38rpx;
+  height: 38rpx;
+}
+
+.partnerTitle {
+  font-size: 30rpx;
+  line-height: 1.35;
+}
+
+.partnerDesc {
+  margin-top: 4rpx;
+  line-height: 1.45;
+}
+
+.reserveTag {
+  flex-shrink: 0;
+  margin-left: 10rpx;
+  padding: 5rpx 13rpx;
+  border: 1rpx dashed var(--line);
+  border-radius: 14rpx;
+  color: var(--sub);
+  font-size: 21rpx;
+  line-height: 1.25;
+}

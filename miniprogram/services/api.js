@@ -16,7 +16,6 @@ const PAGE_PATHS = {
   auction: '/pages/auction/index',
   rank: '/pages/rank/index',
   audit: '/pages/audit/index',
-  allies: '/pages/allies/index',
   announcements: '/pages/announcements/index',
   guides: '/pages/guides/index',
   results: '/pages/results/index'

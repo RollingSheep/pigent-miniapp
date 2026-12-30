@@ -4,6 +4,28 @@
   opacity: 0.7;
 }
 
+.deadline {
+  margin-bottom: 20rpx;
+  padding: 22rpx 28rpx;
+  border-radius: 26rpx;
+  background: var(--tint);
+  color: var(--hot);
+}
+
+.deadlineLabel {
+  font-size: 26rpx;
+  font-weight: 600;
+  letter-spacing: 0.5rpx;
+}
+
+.deadlineTime {
+  font-size: 40rpx;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 2rpx;
+  font-variant-numeric: tabular-nums;
+}
+
 .lineTabs {
   flex-wrap: nowrap;
   overflow-x: auto;

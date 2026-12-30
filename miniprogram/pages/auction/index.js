@@ -60,7 +60,7 @@ Page({
       .catch((error) => {
         this.setData({
           loading: false,
-          error: (error && error.message) || '拍卖排期加载失败',
+          error: (error && error.message) || '白鸽拍卖加载失败',
           auction: null,
           rows: [],
         });
@@ -98,12 +98,12 @@ Page({
       return;
     }
     if (!auction.published) {
-      this.showFeedbackError('当前拍卖排期为草稿版本，发布后才能提交确认，请刷新后重试');
+      this.showFeedbackError('当前拍卖场次为草稿版本，发布后才能提交确认，请刷新后重试');
       return;
     }
     const version = auction.publishedVersion;
     if (version === '' || version === null || version === undefined) {
-      this.showFeedbackError('当前拍卖排期缺少已发布版本号，暂时无法提交确认，请刷新后重试');
+      this.showFeedbackError('当前拍卖场次缺少已发布版本号，暂时无法提交确认，请刷新后重试');
       return;
     }
 
