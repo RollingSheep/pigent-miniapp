@@ -2,17 +2,19 @@
 
 「廷根流浪鸽子」俱乐部的原生微信小程序。当前主线是**以 `C:\Users\XRF\Downloads\PIGENT_小程序体验版.html` 为唯一 UI/功能规范的整体重构**，不再沿用旧版“活动 / 公告 / 名单”界面的完成度口径。
 
-## 最新：伤害工具箱原生重写与成员属性面板（2026-12-30，已上传 0.1.3）
+## 最新：伤害工具箱原生重写与成员属性面板（2026-12-30，已上传 0.1.4）
 
+- **连招/职业修正（2026-12-30）**：连招模拟仅在**学徒 + PVE 桩子测试**；PVE 魔女、PVP（任何职业）只做单技能（PVP 单次完整期望基准 4,225.38）；旧缓存 PVP/魔女的 combo 指标自动回落单技能。默认职业跟随成员档案（`/api/miniapp/profile` 的 `member.path || cls`：学徒→学徒、魔女/刺客等→魔女、其他→学徒）；手动选职业写 `classTouched` 并本地记忆，未手选则跟随档案，PVE/PVP 各自保存；「恢复默认」回档案职业。Web 同步修复（`/api/member/me`、PVP 单技能、`classTouched`）。
+- **连招/职业修正验证**：模拟器实测成员「肉王」（魔女）默认 PVE/PVP 单技能且无连招；PVE 切学徒出现「连招秒伤 / 单技能」并默认 67,164.4；PVP 学徒仍仅「技能」19,132.50、无连招；reLaunch 后保留上次职业；console 无 error。`npm test` **85/85**、`node --check` **66/66**；截图 `.preview-screens/calc-fix/`。
 - **用户否决 web-view / iframe「挂网页」**：改为**小程序原生 UI 重写 9 模块（路线 B）**，只复用主项目逻辑 / 数据；不再用 web-view 打开 Web 页，原 web-view + 票据 SSO 方案（`0.1.1`）已废弃并撤回，**业务域名 `liulanggezi.online` 不再需要配置**。
-- **原生页面**：`pages/damage-tools/index`（9 模块卡片 + 旧版占卜家入口）、`pages/damage-calc/index?mode=pve|pvp`（自身 PVE/PVP 面板、截图上传识别、单技能 / 连招计算）、`pages/damage-query/index?kind=skills|puppets|seals`、`pages/damage-materials/index?tab=compare|synthesis`、`pages/damage-combos/index`、`pages/damage-pity/index`；全部原生 WXML / WXSS / JS，沿用 `styles/prototype.wxss` + `app-topbar` / 主题，无 web-view / iframe / 外部资源。旧 `pages/damage/index`（占卜家）保留为旧版入口。小工具页「伤害计算」入口仍指向 `pages/damage-tools/index`（该页已改为原生）。
+- **原生页面**：`pages/damage-tools/index`（9 模块卡片 + 旧版占卜家入口）、`pages/damage-calc/index?mode=pve|pvp`（自身 PVE/PVP 面板、截图上传识别、单技能；连招仅学徒 PVE）、`pages/damage-query/index?kind=skills|puppets|seals`、`pages/damage-materials/index?tab=compare|synthesis`、`pages/damage-combos/index`、`pages/damage-pity/index`；全部原生 WXML / WXSS / JS，沿用 `styles/prototype.wxss` + `app-topbar` / 主题，无 web-view / iframe / 外部资源。旧 `pages/damage/index`（占卜家）保留为旧版入口。小工具页「伤害计算」入口仍指向 `pages/damage-tools/index`（该页已改为原生）。
 - **共享逻辑 / 数据（CommonJS，`miniprogram/utils/`）**：`damage-engine.js`、`damage-engine-data.js`、`damage-materials-logic.js`、`damage-query-data.js`、`damage-combos-data.js`、`damage-pity-data.js` 等；数值基准与 Web 一致（PVE 单技能 13589.21 / 连招 29001.3；PVP 4225.38 / 8657.9），由 `tests/damage-native.test.mjs` 断言。
 - **成员属性截图上传（Web + 小程序原生页共用，服务端已上线）**：`GET/PUT /api/miniapp/damage-panel`、`POST /api/miniapp/damage-panel/ocr`；表 `member_damage_panels`；DeepSeek 视觉只抄录可见标签→原文数值，`public/damage-panel.js` 确定性映射后自动填入并入库。原生 `damage-calc` 面板卡片用 `wx.chooseMedia` 逐次添加最多 3 张（提示先进入角色页面点右下角「详细属性」再截图）→ OCR → 自动合并 PVE / PVP 并入库；手改防抖 `PUT`；打开从成员档案载入。Web 端 PVE / PVP 面板的上传 / 加载 / 保存保留。面板跨端互通；其它本地记录仍不互通。
 - **生产 OCR 实测（服务端）**：用户 3 张真实「详细属性」截图经 DeepSeek 视觉 5.2s 识别，42/42 标签（45 个 canonical 属性）全对并自动入库（针对服务端 OCR，不代表原生页面已验证）。
 - **Web parity 补齐（2026-12-30）**：`damage-calc` 结算拆解（连招摘要 + 全部 14 项 breakdown）、连招构成（10 行）/分段明细、指标切换与 6 项比率、配装建议、天赋/封印物/目标/技能高级参数、v3 持久化；`damage-query` 简化期望估算（技能/秘偶/封印物，公式与 Web 一致）+ 持久化 + `record_exile.panelSamples` 修复；`damage-combos` 6 分面 + 可复制/推荐筛选 + 连招码搜索；`damage-materials` 逐词条拆解与双口径；`damage-pity` 分区与规则补全。基准不变（PVE 13589.21 / 29001.3；PVP 4225.38 / 8657.9）。
 - **独立审计（`parity-auditor`，只读）**：数据/计算/服务端字段全 PASS，无数据或公式差异——引擎数据 17 导出逐值一致、853 组 state deep-equal；Query 估算 4,869 组、Materials 427 组、Combos 99 组、Pity 210 组全部 PASS；面板 20 字段与 Web 18+18 的 label/unit/step/hint 全同；无 web-view/iframe/外链。2 项低危（Query 持久化、`panelSamples` 空卡）已修；剩余仅交互简化（查询无快捷下拉、`rank` 仅 `record_exile` 显示、逐词条按类型合并、`calculateMarginalGains` 未展示等）。临时报告 `/tmp/damage-tools-parity-audit.md`（不入库）。
-- **版本**：`0.1.1`（web-view 版）**已废弃**、`0.1.2`（parity 前原生版）；**`0.1.3`（parity 版）已上传开发版**：2026-12-30 17:15:25（HKT），TOTAL `1245939` bytes（1216.7 KB），备注「聚合版本1.3：伤害工具对齐网页版（结算拆解/高级配置/查询估算）」，AppID `wx818eecb58f2b3c69`；待管理员设为体验版、真机验收。
-- **本地验证**：`npm test` **80/80**（71 + `tests/damage-native.test.mjs` 9 项，含 parity）；`node --check` **66/66**；模拟器验证 parity（calc 拆解/天赋/目标、query 估算与持久化、combos 筛选、materials 拆解、pity 分区，console 无 error）；真机选图 OCR 与手改保存实点待验。
+- **版本**：`0.1.1`（web-view 版）已废弃；`0.1.2`、`0.1.3`（parity）为历史；**`0.1.4`（连招/职业修正版）已上传开发版**：2026-12-30 17:46:06（HKT），TOTAL `1248898` bytes（1219.6 KB），备注「聚合版本1.4：连招仅学徒PVE，默认职业跟随档案并记住选择」，AppID `wx818eecb58f2b3c69`；待管理员设为体验版、真机验收。
+- **本地验证**：`npm test` **85/85**（71 + `tests/damage-native.test.mjs` 15 项，含连招/职业/缓存测试）；`node --check` **66/66**；模拟器验证 parity 与连招/职业修正（calc PVE 魔女单技能、PVE 学徒连招、PVP 单技能、重进保留职业；query/combos/materials/pity 正常，console 无 error）；真机选图 OCR 与手改保存实点待验。
 
 ## 当前进度
 
