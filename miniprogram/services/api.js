@@ -1038,6 +1038,30 @@ function refreshMyStand() {
   return request('/api/miniapp/tools/stand', { method: 'POST', data: {} }).then(normalizeStand);
 }
 
+/**
+ * 伤害工具箱（Web 页）：现取一次性票据，返回 web-view 打开的 https 地址。
+ * 票据短时有效且一次性，页面每次 onLoad / 重试都重新获取，不缓存 URL。
+ * 403（无权限）、401（登录失效）等由后端 error 透出，redirect:false 避免误跳登录页。
+ */
+function getDamageToolsUrl() {
+  if (isMockMode()) {
+    return Promise.reject(new Error('本地 mock 不支持伤害工具箱，请切换远程数据源'));
+  }
+  const base = String(config.apiBase).replace(/\/+$/, '');
+  return request('/api/miniapp/damage-tools/ticket', {
+    method: 'POST',
+    data: {},
+    redirect: false
+  }).then((data) => {
+    const path = data && data.path ? String(data.path).trim() : '';
+    if (!path) throw new Error('获取伤害工具箱地址失败');
+    return base + path;
+  }).catch((error) => {
+    const message = error && error.message ? String(error.message) : '';
+    throw new Error(message || '获取伤害工具箱地址失败');
+  });
+}
+
 module.exports = {
   PAGE_PATHS,
   normalizeAnnouncement,
@@ -1053,6 +1077,7 @@ module.exports = {
   getBattleRecords,
   getMyStand,
   refreshMyStand,
+  getDamageToolsUrl,
   normalizeNotification,
   normalizeLeaveRecord,
   normalizeMemberEdit,

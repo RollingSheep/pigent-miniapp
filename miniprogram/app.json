@@ -24,6 +24,7 @@
     ,"pages/battles/index"
     ,"pages/stand/index"
     ,"pages/activity-group/index"
+    ,"pages/damage-tools/index"
   ],
   "window": {
     "navigationStyle": "custom",

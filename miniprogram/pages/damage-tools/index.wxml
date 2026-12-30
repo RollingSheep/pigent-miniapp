@@ -1,0 +1,22 @@
+<web-view wx:if="{{url}}" src="{{url}}" bindload="onWebLoad" binderror="onWebError"></web-view>
+
+<view wx:else class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <view class="content state-content">
+    <view wx:if="{{loading}}" class="card state-card">
+      <view class="spinner"></view>
+      <view class="state-title">正在打开伤害工具箱…</view>
+      <view class="state-hint">正在获取一次性登录票据，请稍候</view>
+    </view>
+
+    <view wx:elif="{{error}}" class="card state-card" role="alert">
+      <view class="state-title">暂时无法打开伤害工具箱</view>
+      <view class="state-error">{{error}}</view>
+      <view class="retry-btn" bindtap="onRetry" hover-class="pressed" role="button">重试</view>
+      <view class="state-hint">请确认当前微信已绑定俱乐部成员，且账号拥有伤害计算权限；如已绑定仍无法打开，请联系管理员。</view>
+    </view>
+
+    <view wx:else class="card state-card">
+      <view class="state-title">正在准备伤害工具箱…</view>
+    </view>
+  </view>
+</view>

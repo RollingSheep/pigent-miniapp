@@ -5,10 +5,10 @@ const TOOLS = [
   {
     id: 'damage',
     title: '伤害计算',
-    desc: '输出与收益',
+    desc: '学徒 / 魔女 9 模块 · 旧版占卜家',
     icon: '/assets/Swords-mint.png',
     color: 'aqua',
-    url: '/pages/damage/index'
+    url: '/pages/damage-tools/index'
   },
   {
     id: 'growth',
