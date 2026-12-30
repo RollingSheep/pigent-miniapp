@@ -63,7 +63,7 @@
 | 首页 | `/pages/home/index` | 下一个活动日（管理端活动日程当天的全部活动、时间、本人报名 / 签到 / 请假状态）、俱乐部事务（白鸽拍卖 / 竞技榜单 / 出勤核对 / 猎龙分线）、报名签到入口 |
 | 队伍 | `/pages/team/index` | 我的队伍：小队与席位、人脉 / 秘偶、颂歌 / 圣裁等职责、本人确认参加 / 无法参加（原型“确认本场配置 / 调整职责”为本机演示，不做伪写入） |
 | 小工具 | `/pages/tools/index` | 伤害/成本计算、攻略与推荐配置、战斗记录、替身面板、猎龙分线（最多 6 项，攻略入口按权限显示）；分线页保留只读查看 |
-| 我的 | `/pages/profile/index` | 个人中心、竞技评分、深色外观，以及报名签到 / 公告 / 名单等常用入口 |
+| 我的 | `/pages/profile/index` | 个人中心、竞技评分、深色外观，以及「个人事务」「公会资料」两组常用入口（共 6 项） |
 
 ### 二级页与登录页
 
@@ -89,7 +89,7 @@
 
 ### 已完成（已提交并上线）
 
-- 原生页面壳子：`home / team / dragon / profile` 四个主页面，以及 `auction / rank / audit / allies` 四个二级页；旧版 `activities / announcements / announcement / results` 页面仍保留。
+- 原生页面壳子：`home / team / dragon / profile` 四个主页面，以及 `auction / rank / audit` 等二级页；旧版 `activities / announcements / announcement / results` 页面仍保留；`allies` 盟友名录页已下线。
 - 底部导航改为首页 / 队伍 / 小工具 / 我的四 Tab，由服务端返回的 `tabs / pages` 决定显示，不再硬编码“活动 / 公告 / 名单”。
 - 小程序 `services/api.js` 接入 `getProfile()`、`getDataSections()`、`getDataSection()`，新页面通过真实接口读取数据。
 - 主项目新增 `/api/miniapp/profile`、`/api/miniapp/data`、`/api/miniapp/data/:section`，并在会话响应中返回 `tabs`；权限继续从 Web 菜单和成员身份读取。
@@ -149,7 +149,7 @@
 | 我的 | 所有已登录账号 |
 | 首页 | 非访客，且为当前公会 `in_guild` 成员或 staff |
 | 队伍 / 猎龙 | 首页可见 + Web `activity-plans` 权限 |
-| 拍卖排期 / 盟友名录 | 数据查看身份 + `activity-plans` 权限 |
+| 白鸽拍卖 | 数据查看身份 + `activity-plans` 权限 |
 | 竞技榜单 | 数据查看身份 + `club-scores` 权限 |
 | 出勤核对 | 数据查看身份 + `activity-plans` 权限 + staff |
 | 活动报名 / 签到 | 在会成员、非访客 + `operations` 权限 |
@@ -171,10 +171,9 @@ miniprogram/          原生微信小程序
     team/             我的队伍
     dragon/           猎龙分线
     profile/          个人中心、常用入口
-    auction/          拍卖排期（二级页）
+    auction/          白鸽拍卖（二级页）
     rank/             竞技榜单（二级页）
     audit/            出勤核对（二级页）
-    allies/           盟友名录（二级页）
     activities/       旧版报名与签到（保留）
     announcements/    公告列表（保留）
     announcement/     公告详情（保留）
