@@ -9,8 +9,8 @@
 - **共享逻辑 / 数据（CommonJS，`miniprogram/utils/`）**：`damage-engine.js`、`damage-engine-data.js`、`damage-materials-logic.js`、`damage-query-data.js`、`damage-combos-data.js`、`damage-pity-data.js` 等；数值基准与 Web 一致（PVE 单技能 13589.21 / 连招 29001.3；PVP 4225.38 / 8657.9），由 `tests/damage-native.test.mjs` 断言。
 - **成员属性截图上传（Web + 小程序原生页共用，服务端已上线）**：`GET/PUT /api/miniapp/damage-panel`、`POST /api/miniapp/damage-panel/ocr`；表 `member_damage_panels`；DeepSeek 视觉只抄录可见标签→原文数值，`public/damage-panel.js` 确定性映射后自动填入并入库。原生 `damage-calc` 面板卡片用 `wx.chooseMedia` 逐次添加最多 3 张（提示先进入角色页面点右下角「详细属性」再截图）→ OCR → 自动合并 PVE / PVP 并入库；手改防抖 `PUT`；打开从成员档案载入。Web 端 PVE / PVP 面板的上传 / 加载 / 保存保留。面板跨端互通；其它本地记录仍不互通。
 - **生产 OCR 实测（服务端）**：用户 3 张真实「详细属性」截图经 DeepSeek 视觉 5.2s 识别，42/42 标签（45 个 canonical 属性）全对并自动入库（针对服务端 OCR，不代表原生页面已验证）。
-- **版本**：`0.1.1`（web-view 版）**已废弃**，不要设为体验版；`0.1.2`（原生版，`package.json` 已为 `0.1.2`）**待上传后补记录**。**原生页面与 `0.1.2` 验证进行中，当前不要宣称原生页面已验证或已上传。** 完整方案、接口、映射与验收清单见主项目 `docs/damage-tools-miniapp-handoff.md`。
-- **本地验证（截至文档更新时）**：`npm test` **77/77**（71 + 新增 `tests/damage-native.test.mjs` 6 项）；`node --check` **65/65**（59 个 `miniprogram/**/*.js` + 6 个 `tests` / `scripts` 的 `.mjs`）；`services/api.js` 已改为 `getDamagePanel` / `saveDamagePanel` / `recognizeDamagePanel`，`miniprogram/` 内无 `<web-view>` 与票据调用。模拟器 / 真机验收与 `0.1.2` 上传待 lead 完成并补记录。
+- **版本**：`0.1.1`（web-view 版）**已废弃**，不要设为体验版；**`0.1.2`（原生版）已上传开发版**：2026-12-30 16:27:55（HKT），TOTAL `1136872` bytes（1110.2 KB），备注「聚合版本1.2：原生伤害工具箱与成员属性面板」，AppID `wx818eecb58f2b3c69`；待管理员设为体验版、真机验收。原生页面已在 DevTools 模拟器实机验证（hub、PVE/PVP 加载成员面板、查询/连招/保底/物质均正常，console 无 error）；真机选图 OCR 与手改保存实点待验。完整方案见主项目 `docs/damage-tools-miniapp-handoff.md`。
+- **本地验证**：`npm test` **77/77**（71 + 新增 `tests/damage-native.test.mjs` 6 项）；`node --check` **65/65**（59 个 `miniprogram/**/*.js` + 6 个 `tests` / `scripts` 的 `.mjs`）；`services/api.js` 已改为 `getDamagePanel` / `saveDamagePanel` / `recognizeDamagePanel`，`miniprogram/` 内无 `<web-view>` 与票据调用。模拟器 / 真机验收与 `0.1.2` 上传待 lead 完成并补记录。
 
 ## 当前进度
 

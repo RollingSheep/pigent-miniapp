@@ -6,17 +6,18 @@
 
 ## 最新进展：伤害工具箱原生重写与成员属性面板（2026-12-30）
 
-> 状态（2026-12-30 更新）：**用户否决 web-view / iframe「挂网页」，改为小程序原生 UI 重写 9 模块（路线 B）+ 已上线的成员属性面板。原生页面与 `0.1.2` 验证进行中，待 lead 完成并补记录；`0.1.1`（web-view 版）已废弃。**
+> 状态（2026-12-30 16:28 更新）：**用户否决 web-view / iframe「挂网页」，已改为小程序原生 UI 重写 9 模块（路线 B）+ 已上线的成员属性面板。原生页面已在 DevTools 模拟器实机验证并上传开发版 `0.1.2`（2026-12-30 16:27:55，TOTAL `1136872` bytes / 1110.2 KB，备注「聚合版本1.2：原生伤害工具箱与成员属性面板」）；`0.1.1`（web-view 版）已废弃。待管理员设为体验版、真机验收。**
 
 - [x] **方案纠偏（用户明确要求）**：不再用 web-view 打开 Web 伤害计算页；改为原生 WXML / WXSS / JS 重写 9 模块，只复用主项目逻辑 / 数据。原路线 C 的 `ticket` / `open` 票据 SSO 已撤回（服务端删除接口、`gateToken` 不再导出、`miniapp-smoke` 移除 SSO 断言）；业务域名 `liulanggezi.online` 不再需要。
 - [x] **原生页面（进行中，以最终文件为准）**：`pages/damage-tools/index`（9 模块卡片 + 旧版占卜家入口，已由 web-view 页改为原生）；`pages/damage-calc/index?mode=pve|pvp`（桩子测试 / PVP属性分析，含自身 PVE/PVP 面板、截图上传识别、单技能 / 连招计算）；`pages/damage-query/index?kind=skills|puppets|seals`；`pages/damage-materials/index?tab=compare|synthesis`；`pages/damage-combos/index`；`pages/damage-pity/index`。全部原生 + `styles/prototype.wxss` / `app-topbar` / 主题，无 web-view / iframe / 外部资源；旧 `pages/damage/index`（占卜家）保留为旧版入口。
 - [x] **共享逻辑 / 数据（CommonJS，`miniprogram/utils/`）**：`damage-engine.js`、`damage-engine-data.js`、`damage-materials-logic.js`、`damage-query-data.js`、`damage-combos-data.js`、`damage-pity-data.js`（另有 `damage-materials-view.js` 等视图辅助）；数值基准与 Web 一致（PVE 单技能 13589.21 / 连招 29001.3；PVP 4225.38 / 8657.9），由新增 `tests/damage-native.test.mjs` 断言。
 - [x] **成员属性面板（已上线，Web + 小程序原生页共用）**：服务端 API / 表不变：`GET/PUT /api/miniapp/damage-panel`、`POST /api/miniapp/damage-panel/ocr`，表 `member_damage_panels`，DeepSeek 视觉只抄录可见标签→原文数值 + `public/damage-panel.js` 确定性映射。原生 `damage-calc` 面板卡片：提示「请进入游戏角色页面，点击右下角「详细属性」进入后再截图；屏幕大小不同可能需要 2–3 张，覆盖基础 / 攻击 / 防御」；`wx.chooseMedia` 逐次添加最多 3 张 → base64 data URL → OCR → 自动合并 PVE / PVP 并入库；手改防抖 `PUT`；打开从成员档案载入。Web 端 PVE / PVP 面板上传 / 加载 / 保存保留。
 - [x] **生产 OCR 实测（服务端）**：用户 3 张真实「详细属性」截图经 DeepSeek 视觉 5.2s 识别，42/42 标签（45 个 canonical 属性）全对并自动入库，GET 回读一致（针对服务端 OCR，不等于小程序原生页面已验证）。主项目流水线 `52706709584`、`52708119569` 成功，面板 API 已上线。
-- [x] **版本**：`0.1.1`（web-view + 票据 SSO，2026-12-30 16:02:02 上传，TOTAL 573111 bytes / 559.7 KB，备注「聚合版本1.1：伤害工具箱 web-view 与属性截图面板」）**已废弃**，不要设为体验版；`0.1.2`（原生版，`package.json` 版本号已为 `0.1.2`）**待 lead 上传后补记录**；`0.1.0` 历史记录保留。
+- [x] **版本**：`0.1.1`（web-view + 票据 SSO，2026-12-30 16:02:02 上传，TOTAL 573111 bytes / 559.7 KB，备注「聚合版本1.1：伤害工具箱 web-view 与属性截图面板」）**已废弃**，不要设为体验版；`0.1.2`（原生版）**已上传开发版**：2026-12-30 16:27:55（HKT），TOTAL `1136872` bytes（1110.2 KB），AppID `wx818eecb58f2b3c69`，备注「聚合版本1.2：原生伤害工具箱与成员属性面板」，exit 0（本机日志 `/tmp/miniapp-upload-0.1.2.log`）；**待管理员设为体验版**；`0.1.0` 历史记录保留。
 - [x] **本地复跑（截至文档更新时）**：`npm test` **77/77** 通过（71 + 新增 `tests/damage-native.test.mjs` **6 项**，含 Web 基准 13589.21 / 4225.38 / 29001.3 / 8657.9、面板独立性、查询 / 连招 / 保底 / 物质数据与纯逻辑）；`node --check` **65/65**（59 个 `miniprogram/**/*.js` + 6 个 `tests` / `scripts` 的 `.mjs`）；6 个原生页面（`damage-calc` / `damage-query` / `damage-materials` / `damage-combos` / `damage-pity` / `damage-tools`）文件均已落盘，`miniprogram/` 内无 `<web-view>`、无 `getDamageToolsUrl` / `damage-tools/ticket` 调用，`services/api.js` 已改为 `getDamagePanel` / `saveDamagePanel` / `recognizeDamagePanel`。
-- [ ] **待验收（进行中，待 lead 完成并补记录）**：原生页面模拟器加载 / 交互 / 亮暗主题 / 无 console error；`damage-calc` 的 `wx.chooseMedia` / OCR / 手改 PUT / 跨端读取实点；`0.1.2` 上传与真机。**不要宣称原生页面已验证或 `0.1.2` 已上传。**
-- [ ] **待办**：① 完成原生页面与 `0.1.2` 上传 / 体验版（`upload` 只生成开发版，需管理员在微信公众平台操作）；② iOS / Android 真机验收（9 模块、选图 OCR、连招复制、主题 / 返回 / 滚动、面板跨端读取）；③ `0.1.1` 不设为体验版 / 按需清理。
+- [x] **模拟器实机验证（2026-12-30 16:25–16:26，DevTools）**：`damage-tools` 原生 9 模块入口页正常；`damage-calc` PVE/PVP 均从成员档案读到「肉王」面板（攻击 13188、破防 4931/41.5%、暴伤 164.2%、怪物/途径专攻等；PVE 连招 67,164.4 / PVP 38,335.7），提示文案与截图识别区正常；`damage-query` 技能 46 / 秘偶 22 / 封印物 48 及详情正常；`damage-combos` 35 条、筛选与展开正常；`damage-pity` 16 档 + 愚者 + 恩赐正常；`damage-materials` 对比与合成两 tab 正常；console 无 error/exception。修复了 `.tiny` 与原型图标尺寸类冲突导致的文字裁切（页面级 `.tiny{width:auto;height:auto}`）。
+- [ ] **待真机 / 待人工**：原生 `wx.chooseMedia` 相册选图 → OCR → 自动填 PVE/PVP 的真实点击（选图/读文件/识别/自动保存链路由页面级 mock 与生产 OCR 实测分别覆盖，未在真机一次点通）；手动修改面板 800ms 防抖 PUT / 读取成员档案实点；长码滚动/复制、亮暗主题与 iOS/Android 布局。
+- [ ] **待办**：① 管理员在微信公众平台把 **`0.1.2` 设为体验版**，`0.1.1`（web-view 版）不要设为体验版、按需删除；② iOS / Android 真机验收（9 模块、选图 OCR、连招复制、主题 / 返回 / 滚动、面板跨端读取）；③ 业务域名不再需要。
 - [ ] **已知限制**：原生伤害页使用自己的 `wx` 存储键，与 Web localStorage 不互通；PVE / PVP 自身面板已入库所以跨端互通；其它本地存储（技能 / 目标 / 天赋 / 封印物 / 物质方案 / 保底记录 / 主题）各自独立。AI 视觉未配置时 OCR 返回 `501`（可手填）；识别失败 / 无字段 `422` 且不覆盖旧数据。包体随原生逻辑 / 数据增大，需跟踪实际上传报告。
 
 ## 最新进展：0.1.0 统一版本上传与版本整理（2026-12-30）
