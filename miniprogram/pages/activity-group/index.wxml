@@ -59,6 +59,7 @@
       <view class="ag-own-leader row">
         <text class="ag-own-leader-label">团长</text>
         <text class="ag-own-leader-name">{{ownSeat.leaderName || '待定'}}</text>
+        <text wx:if="{{ownSeat.leaderTitle}}" class="ag-own-leader-title">{{ownSeat.leaderTitle}}</text>
         <text wx:if="{{ownSeat.leaderPath}}" class="ag-own-leader-path">· {{ownSeat.leaderPath}}</text>
         <text wx:if="{{ownSeat.leaderSeatLabel}}" class="ag-own-leader-seat">（{{ownSeat.leaderSeatLabel}}）</text>
       </view>
@@ -74,11 +75,15 @@
         </view>
         <view class="row ag-own-skill">
           <text class="ag-own-skill-label">人脉</text>
-          <text class="ag-own-skill-value {{ownSeat.contact ? '' : 'is-unset'}}">{{ownSeat.contactText}}</text>
+          <text class="ag-own-skill-value {{ownSeat.contact ? '' : 'is-self'}}">{{ownSeat.contactText}}</text>
         </view>
         <view class="row ag-own-skill">
           <text class="ag-own-skill-label">秘偶</text>
-          <text class="ag-own-skill-value {{ownSeat.puppet ? '' : 'is-unset'}}">{{ownSeat.puppetText}}</text>
+          <text class="ag-own-skill-value {{ownSeat.puppet ? '' : 'is-self'}}">{{ownSeat.puppetText}}</text>
+        </view>
+        <view wx:if="{{ownSeat.selfPickNote}}" class="row ag-selfNote">
+          <image class="ag-selfNoteIcon" src="/assets/Sparkles-mint.png" mode="aspectFit" />
+          <text class="flex">人脉 / 秘偶未填写 = 自行搭配（管理未作安排）。</text>
         </view>
       </view>
     </view>
@@ -135,14 +140,24 @@
     </view>
 
     <block wx:else>
+      <view class="row ag-selfLegend">
+        <image class="ag-selfLegendIcon" src="/assets/Sparkles-mint.png" mode="aspectFit" />
+        <text class="flex">以下席位中人脉 / 秘偶未填写 = 由成员自行搭配（管理未作安排）。</text>
+      </view>
+
       <view wx:for="{{groups}}" wx:for-item="group" wx:key="key" class="ag-raid">
         <view class="ag-raid-head row between">
           <view class="row">
             <view class="ag-raid-bar"></view>
             <text class="ag-raid-title">{{group.label}}</text>
-            <text wx:if="{{group.leader}}" class="ag-raid-leader">团长 {{group.leader.name}}{{group.leader.path ? ' · ' + group.leader.path : ''}}</text>
           </view>
           <text class="ag-raid-count">已排 {{group.filled}} 人</text>
+        </view>
+        <view wx:if="{{group.leader}}" class="row ag-raid-leader-line">
+          <text class="ag-raid-leader-label">团长</text>
+          <text class="ag-raid-leader-name">{{group.leader.name}}</text>
+          <text wx:if="{{group.leader.title}}" class="ag-raid-leader-title">{{group.leader.title}}</text>
+          <text wx:if="{{group.leader.path}}" class="ag-raid-leader-path">· {{group.leader.path}}</text>
         </view>
 
         <view wx:for="{{group.squads}}" wx:for-item="squad" wx:key="key" class="card ag-squad">
@@ -172,13 +187,13 @@
                 <text class="ag-detail-label">职责</text>
                 <text class="ag-detail-value">{{seat.role}}</text>
               </view>
-              <view wx:if="{{seat.contact}}" class="row ag-detail-row">
+              <view class="row ag-detail-row">
                 <text class="ag-detail-label">人脉</text>
-                <text class="ag-detail-value">{{seat.contact}}</text>
+                <text class="ag-detail-value {{seat.contactSelf ? 'is-self' : ''}}">{{seat.contactText}}</text>
               </view>
-              <view wx:if="{{seat.puppet}}" class="row ag-detail-row">
+              <view class="row ag-detail-row">
                 <text class="ag-detail-label">秘偶</text>
-                <text class="ag-detail-value">{{seat.puppet}}</text>
+                <text class="ag-detail-value {{seat.puppetSelf ? 'is-self' : ''}}">{{seat.puppetText}}</text>
               </view>
             </view>
 

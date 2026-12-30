@@ -6,7 +6,7 @@ const SEATS_PER_SQUAD = 6;
 const RAID_NAMES = ['一团', '二团', '三团'];
 // 团长默认配置（用户确认）：固定团长，职业默认战士；若该成员未在当前团编组中，仍显示团长姓名但不显示席位。
 const RAID_LEADERS = {
-  1: { name: '明镜魔方', path: '战士' },
+  1: { name: '明镜魔方', path: '战士', title: '统战指挥' },
   2: { name: '银骑士·灵', path: '战士' },
   3: { name: '维克托·布莱恩', path: '战士' }
 };
@@ -32,6 +32,7 @@ function raidLeader(raid, squads) {
           return {
             name: preset.name,
             path: preset.path,
+            title: preset.title || '',
             member: seat.member,
             squad: squad.squad,
             seat: seat.seat,
@@ -43,6 +44,7 @@ function raidLeader(raid, squads) {
     return {
       name: preset.name,
       path: preset.path,
+      title: preset.title || '',
       member: '',
       squad: 0,
       seat: 0,
@@ -57,6 +59,7 @@ function raidLeader(raid, squads) {
         return {
           name: seat.memberName,
           path: '',
+          title: '',
           member: seat.member,
           squad: squad.squad,
           seat: seat.seat,
@@ -170,6 +173,10 @@ function buildGroups(rows, ownMemberId) {
               role: text(source.role),
               contact: text(source.contact),
               puppet: text(source.puppet),
+              contactText: text(source.contact) || '自行搭配',
+              puppetText: text(source.puppet) || '自行搭配',
+              contactSelf: !text(source.contact),
+              puppetSelf: !text(source.puppet),
               presetContact: text(source.presetContact),
               presetPuppet: text(source.presetPuppet)
             });
@@ -212,12 +219,14 @@ function findOwnSeat(groups, ownMemberId) {
             squadLabel: squad.label,
             leaderName: leader ? leader.name : '',
             leaderPath: leader ? leader.path : '',
+            leaderTitle: leader ? (leader.title || '') : '',
             leaderSeatLabel: leader ? leader.seatLabel : '',
             leaderText: leader ? leader.name : '待定',
             roleText: seat.role || '未配置',
-            contactText: seat.contact || '未配置',
-            puppetText: seat.puppet || '未配置',
-            pathText: ''
+            contactText: seat.contact || '自行搭配',
+            puppetText: seat.puppet || '自行搭配',
+            pathText: '',
+            selfPickNote: !seat.contact || !seat.puppet
           });
         }
       }

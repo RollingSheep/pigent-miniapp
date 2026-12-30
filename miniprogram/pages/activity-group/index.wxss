@@ -197,6 +197,17 @@
   line-height: 1.4;
 }
 
+.ag-own-leader-title {
+  padding: 3rpx 12rpx;
+  border-radius: 999rpx;
+  background: var(--tint);
+  color: var(--hot);
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
 .ag-own-leader-path {
   color: var(--teal);
   font-size: 24rpx;
@@ -252,6 +263,51 @@
   color: var(--sub);
   font-weight: 400;
   opacity: 0.78;
+}
+
+.ag-own-skill-value.is-self,
+.ag-detail-value.is-self {
+  color: var(--sub);
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+.ag-selfNote {
+  align-items: flex-start;
+  gap: 8rpx;
+  margin-top: 10rpx;
+  padding-top: 12rpx;
+  border-top: 1px dashed var(--line);
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.55;
+}
+
+.ag-selfNoteIcon {
+  flex-shrink: 0;
+  width: 26rpx;
+  height: 26rpx;
+  margin-top: 3rpx;
+}
+
+.ag-selfLegend {
+  align-items: flex-start;
+  gap: 10rpx;
+  margin-top: 18rpx;
+  padding: 16rpx 22rpx;
+  border-radius: 20rpx;
+  background: var(--tint);
+  color: var(--hot);
+  font-size: 23rpx;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.ag-selfLegendIcon {
+  flex-shrink: 0;
+  width: 28rpx;
+  height: 28rpx;
+  margin-top: 2rpx;
 }
 
 .ag-success {
@@ -322,19 +378,41 @@
   line-height: 1.4;
 }
 
-.ag-raid-leader {
-  max-width: 260rpx;
-  margin-left: 14rpx;
-  padding: 5rpx 14rpx;
-  overflow: hidden;
-  border-radius: 999rpx;
-  background: var(--alt);
+.ag-raid-leader-line {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8rpx 10rpx;
+  padding: 0 6rpx 12rpx 24rpx;
+}
+
+.ag-raid-leader-label {
   color: var(--sub);
-  font-size: 21rpx;
-  font-weight: 600;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.ag-raid-leader-name {
+  color: var(--ink);
+  font-size: 24rpx;
+  font-weight: 700;
   line-height: 1.4;
-  text-overflow: ellipsis;
+}
+
+.ag-raid-leader-title {
+  padding: 3rpx 12rpx;
+  border-radius: 999rpx;
+  background: var(--tint);
+  color: var(--hot);
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 1.4;
   white-space: nowrap;
+}
+
+.ag-raid-leader-path {
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.5;
 }
 
 .ag-raid-count {
