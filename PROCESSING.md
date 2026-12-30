@@ -4,6 +4,16 @@
 > 当前阶段：功能开发阶段重新进行中；旧版页面保留，不作为原型对齐完成依据。  
 > 更新时间：2026-12-30
 
+## 最新进展：0.2.11 多会租户由服务端按账号解析（2026-12-30）
+
+- [x] `miniprogram/services/api.js`：请求不再拼接 `?guildId=` / `&guildId=`；远程模式当前公会由服务端按 Bearer token 对应账号归属决定（`users.guild_id`，缺失时按绑定成员的公会），客户端传入的 `?guildId=` / `X-Guild-Id` 会被服务端忽略；旧版小程序即使仍带 `?guildId=1`，分会账号登录后也会进入分会。
+- [x] `pages/home/index.js`、`pages/profile/index.js`：`clubName` 初始值与兜底值不再写死「廷根流浪鸽子」，改为空串并在资料加载后显示 `profile.guildName`（以服务端返回为准），避免分会成员加载前闪现主会名。
+- [x] `miniprogram/config.js` 注释与 `README.md` 多会租户说明更新（`guildId` 仅本地 mock；登录按账号归属落到对应公会，响应 `user.guildId` 为实际租户）；代码提交 `21a03bb fix(miniapp): let server resolve tenant from account`（5 files，+14 / −8），已推送 `origin/main`。
+- [x] 验证：`npm test` **71/71**（2026-12-30 复跑，exit 0；`reports/miniapp-test-0.2.11.log`；原 52 + 抽奖通知 19）；`node --check` 47/47；上传时工作区干净、HEAD = `origin/main` = `21a03bb`。**未做真机 / 模拟器 UI 走查**。
+- [x] 开发版 **0.2.11** 上传（2026-12-30 03:33:59，TOTAL **`558.0 KB` / `571412` bytes**，较 0.2.10 的 `571562` bytes 少 150 bytes；AppID `wx818eecb58f2b3c69`；`reports/miniapp-upload-0.2.11.log` 记录 `√ upload`、exit 0；`reports/miniapp-upload-0.2.11-info.json` 的 `size.total=571412` 与日志一致）；描述「修复小程序租户由服务端账号解析，首页/个人中心不再预填主会名」。日志第 2 行 `System.Management.Automation.RemoteException` 为 PowerShell 捕获原生 stderr 的包装文本，不是 CLI 报错；CLI 不回显 `--version` / `--desc`，版本号与描述以调用参数为准。详见 `reports/release-0.2.11/README.md`。
+- [ ] 仍待管理员：在微信公众平台把 `0.2.11` 设为体验版（**需管理员扫码**；`upload` 只生成开发版，**0.2.11 目前不是体验版**）、提交审核、发布；`0.2.5`–`0.2.10` 为历史开发版，不要选。
+- [ ] 未完成：体验版用分会账号验证首页 / 个人中心不闪现主会名、加载后显示分会名，主会账号正常；0.2.10 初版编组仍需管理员复核发布；0.2.9 报名→分组与抽奖通知回归；真机走查待办。**0.2.11 仍非合规精简版**（抽奖通知、AI 替身、UGC、隐私、备案等审核风险仍在，见 `reports/release-0.2.6-handoff.md` §四）。
+
 ## 最新进展：0.2.10 分组自行搭配提示、统战指挥与初版编组导入（2026-12-30）
 
 - [x] 分组页：未填写的人脉/秘偶显示「自行搭配」并在页内说明（管理未安排，成员自行搭配）；空位显示预设或未配置。
