@@ -70,7 +70,12 @@ test('damage native: materials compare and synthesis pure logic run on default s
 test('damage native parity: calc view exposes breakdown, combo rows and metric/state changes', () => {
   const calc = require('../miniprogram/utils/damage-calc-view.js');
   const ui = calc.defaultUi('pve');
+  assert.equal(ui.classId, 'apprentice');
+  assert.equal(ui.metric, 'combo');
   const computed = calc.computeAll('pve', ui, ui.player);
+  assert.equal(computed.classId, 'apprentice');
+  assert.equal(computed.metric, 'combo');
+  assert.equal(computed.comboAvailable, true);
   assert.equal(Number(computed.result.totalDamage.toFixed(2)), 13589.21);
   assert.equal(Number(computed.combo.dps.toFixed(1)), 29001.3);
   assert.equal(computed.result.breakdown.length, 14);
@@ -81,9 +86,261 @@ test('damage native parity: calc view exposes breakdown, combo rows and metric/s
   assert.equal(skillOnly.combo, null);
   const stronger = calc.computeAll('pve', { ...ui, target: { ...ui.target, armor: Number(ui.target.armor) + 1000 } }, ui.player);
   assert.notEqual(stronger.result.totalDamage, computed.result.totalDamage);
-  const pvpComputed = calc.computeAll('pvp', calc.defaultUi('pvp'), calc.defaultUi('pvp').player);
+  const pvpUi = calc.defaultUi('pvp');
+  assert.equal(pvpUi.metric, 'skill');
+  const pvpComputed = calc.computeAll('pvp', pvpUi, pvpUi.player);
+  assert.equal(pvpComputed.metric, 'skill');
+  assert.equal(pvpComputed.comboAvailable, false);
+  assert.equal(pvpComputed.combo, null);
   assert.equal(Number(pvpComputed.result.totalDamage.toFixed(2)), 4225.38);
-  assert.equal(Number(pvpComputed.combo.dps.toFixed(1)), 8657.9);
+});
+
+test('damage native: class and metric helpers restrict combo to apprentice PVE', () => {
+  const calc = require('../miniprogram/utils/damage-calc-view.js');
+  assert.equal(calc.classFromPath('学徒'), 'apprentice');
+  ['魔女', '刺客', '魔女途径', '刺客途径', '刺客（魔女）', '刺客(魔女)'].forEach((path) => {
+    assert.equal(calc.classFromPath(path), 'witch', path);
+  });
+  assert.equal(calc.classFromPath(' 学徒 '), 'apprentice');
+  assert.equal(calc.classFromPath(''), '');
+  assert.equal(calc.classFromPath('未知职业'), '');
+  assert.equal(calc.classFromPath(null), '');
+  assert.equal(calc.classFromPath(undefined), '');
+
+  assert.equal(calc.comboAvailable('pve', 'apprentice'), true);
+  assert.equal(calc.comboAvailable('pve', 'witch'), false);
+  assert.equal(calc.comboAvailable('pvp', 'apprentice'), false);
+  assert.equal(calc.comboAvailable('pvp', 'witch'), false);
+  assert.equal(calc.defaultMetric('pve', 'apprentice'), 'combo');
+  assert.equal(calc.defaultMetric('pve', 'witch'), 'skill');
+  assert.equal(calc.defaultMetric('pvp', 'apprentice'), 'skill');
+  assert.equal(calc.defaultMetric('pvp', 'witch'), 'skill');
+
+  assert.deepEqual(calc.metricOptions('pve', 'apprentice').map((item) => item.id), ['combo', 'skill']);
+  assert.deepEqual(calc.metricOptions('pve', 'apprentice').map((item) => item.label), ['连招秒伤', '单技能']);
+  assert.deepEqual(calc.metricOptions('pve', 'witch').map((item) => item.id), ['skill']);
+  assert.deepEqual(calc.metricOptions('pve', 'witch').map((item) => item.label), ['单技能']);
+  assert.deepEqual(calc.metricOptions('pvp', 'apprentice').map((item) => item.id), ['skill']);
+  assert.deepEqual(calc.metricOptions('pvp', 'apprentice').map((item) => item.label), ['技能']);
+  assert.deepEqual(calc.metricOptions('pvp', 'witch').map((item) => item.id), ['skill']);
+  assert.deepEqual(calc.metricOptions('pvp', 'witch').map((item) => item.label), ['技能']);
+
+  assert.equal(calc.normalizeMetric('pve', 'apprentice', 'combo'), 'combo');
+  assert.equal(calc.normalizeMetric('pve', 'apprentice', 'skill'), 'skill');
+  assert.equal(calc.normalizeMetric('pve', 'apprentice', 'unknown'), 'combo');
+  assert.equal(calc.normalizeMetric('pve', 'witch', 'combo'), 'skill');
+  assert.equal(calc.normalizeMetric('pve', 'witch', 'unknown'), 'skill');
+  assert.equal(calc.normalizeMetric('pvp', 'apprentice', 'combo'), 'skill');
+  assert.equal(calc.normalizeMetric('pvp', 'witch', 'combo'), 'skill');
+
+  const pveDefault = calc.defaultUi('pve');
+  assert.equal(pveDefault.classId, 'apprentice');
+  assert.equal(pveDefault.metric, 'combo');
+  assert.equal(pveDefault.classTouched, false);
+  assert.equal(pveDefault.skillId, 'nebula_aria');
+  const pveWitch = calc.defaultUi('pve', 'witch');
+  assert.equal(pveWitch.classId, 'witch');
+  assert.equal(pveWitch.metric, 'skill');
+  assert.equal(pveWitch.classTouched, false);
+  assert.equal(pveWitch.skillId, calc.defaultSkillForClass('witch').id);
+  assert.deepEqual(pveWitch.skillFlags, calc.defaultSkillFlags(calc.defaultSkillForClass('witch')));
+  const pvpDefault = calc.defaultUi('pvp');
+  assert.equal(pvpDefault.classId, 'apprentice');
+  assert.equal(pvpDefault.metric, 'skill');
+  assert.equal(pvpDefault.classTouched, false);
+});
+
+test('damage native: profile class default and persistent explicit class choice', () => {
+  const calc = require('../miniprogram/utils/damage-calc-view.js');
+  const apprenticeSkill = calc.skillLookup('nebula_aria');
+  const legacyUntouched = {
+    v: 3,
+    mode: 'pve',
+    classId: 'apprentice',
+    metric: 'combo',
+    skillId: 'nebula_aria',
+    skillFlags: Object.assign(calc.defaultSkillFlags(apprenticeSkill), { level: 77, studyBuff: true }),
+  };
+  // 旧 v3 缓存（classId apprentice 且无 classTouched）在档案职业为魔女时：打开即魔女 / 单技能 / 魔女默认技能与 flags。
+  const fromProfile = calc.loadControls('pve', legacyUntouched, { profileClass: 'witch' });
+  assert.equal(fromProfile.classId, 'witch');
+  assert.equal(fromProfile.classTouched, false);
+  assert.equal(fromProfile.metric, 'skill');
+  const witchSkill = calc.defaultSkillForClass('witch');
+  assert.equal(fromProfile.skillId, witchSkill.id);
+  assert.deepEqual(fromProfile.skillFlags, calc.defaultSkillFlags(witchSkill));
+
+  // 显式选择过职业：本地选择优先于档案职业，并保留技能 / flags / 指标。
+  const touched = calc.loadControls('pve', Object.assign({}, legacyUntouched, { classTouched: true }), { profileClass: 'witch' });
+  assert.equal(touched.classId, 'apprentice');
+  assert.equal(touched.classTouched, true);
+  assert.equal(touched.metric, 'combo');
+  assert.equal(touched.skillId, 'nebula_aria');
+  assert.equal(touched.skillFlags.level, 77);
+  assert.equal(touched.skillFlags.studyBuff, true);
+
+  // classTouched:false 仍视为默认，档案职业优先。
+  const profileWins = calc.loadControls('pve', Object.assign({}, legacyUntouched, { classTouched: false }), { profileClass: 'witch' });
+  assert.equal(profileWins.classId, 'witch');
+  assert.equal(profileWins.classTouched, false);
+
+  // 无档案：未显式选择时沿用上次保存职业；没有保存职业时回退学徒。
+  const noProfile = calc.loadControls('pve', { classId: 'witch', metric: 'skill' });
+  assert.equal(noProfile.classId, 'witch');
+  assert.equal(noProfile.metric, 'skill');
+  const empty = calc.loadControls('pve', { metric: 'skill' });
+  assert.equal(empty.classId, 'apprentice');
+  assert.equal(empty.classTouched, false);
+
+  // options.profileClass 既接受职业 id，也接受档案原始职业文本。
+  assert.equal(calc.loadControls('pve', legacyUntouched, { profileClass: '刺客（魔女）' }).classId, 'witch');
+  assert.equal(calc.loadControls('pve', legacyUntouched, { profileClass: 'apprentice' }).classId, 'apprentice');
+  assert.equal(calc.loadControls('pve', null, { profileClass: 'witch' }).classId, 'witch');
+
+  // classTouched 持久化：显式选择写 true；档案默认 / 重置写 false。
+  const explicit = calc.serializeControls('pve', Object.assign({}, calc.defaultUi('pve'), { classTouched: true }));
+  assert.equal(explicit.classTouched, true);
+  const profileDefault = calc.serializeControls('pve', Object.assign({}, calc.defaultUi('pve', 'witch'), { classTouched: false }));
+  assert.equal(profileDefault.classTouched, false);
+  assert.equal(profileDefault.classId, 'witch');
+  assert.equal(profileDefault.metric, 'skill');
+  const resetDefault = calc.serializeControls('pve', calc.defaultUi('pve'));
+  assert.equal(resetDefault.classTouched, false);
+  assert.equal(resetDefault.metric, 'combo');
+
+  // 序列化后重新加载（已显式选学徒）保持学徒 / 连招，不被档案魔女覆盖。
+  const reloaded = calc.loadControls('pve', explicit, { profileClass: 'witch' });
+  assert.equal(reloaded.classId, 'apprentice');
+  assert.equal(reloaded.classTouched, true);
+  assert.equal(reloaded.metric, 'combo');
+});
+
+test('damage native: legacy PVP/witch combo metric and invalid metric normalize to skill', () => {
+  const calc = require('../miniprogram/utils/damage-calc-view.js');
+  const pvpLegacy = calc.loadControls('pvp', { classId: 'apprentice', metric: 'combo', classTouched: true });
+  assert.equal(pvpLegacy.metric, 'skill');
+  assert.equal(pvpLegacy.classTouched, true);
+  const witchLegacy = calc.loadControls('pve', { classId: 'witch', metric: 'combo', classTouched: true });
+  assert.equal(witchLegacy.classId, 'witch');
+  assert.equal(witchLegacy.metric, 'skill');
+  // PVE 学徒非法指标回落该职业默认（连招）；PVE 魔女非法指标回落单技能。
+  assert.equal(calc.loadControls('pve', { classId: 'apprentice', metric: 'bogus' }).metric, 'combo');
+  assert.equal(calc.loadControls('pve', { classId: 'witch', metric: 'bogus' }).metric, 'skill');
+  // 写入旧缓存时同样不会把 PVP / 魔女写成 combo。
+  assert.equal(calc.serializeControls('pvp', Object.assign({}, calc.defaultUi('pvp'), { classTouched: true, metric: 'combo' })).metric, 'skill');
+  assert.equal(calc.serializeControls('pve', Object.assign({}, calc.defaultUi('pve', 'witch'), { metric: 'combo' })).metric, 'skill');
+});
+
+test('damage native: PVE apprentice keeps baselines; PVE witch and PVP never compute combo', () => {
+  const calc = require('../miniprogram/utils/damage-calc-view.js');
+  const appUi = calc.defaultUi('pve', 'apprentice');
+  assert.equal(appUi.metric, 'combo');
+  const app = calc.computeAll('pve', appUi, appUi.player);
+  assert.equal(app.classId, 'apprentice');
+  assert.equal(app.metric, 'combo');
+  assert.equal(app.comboAvailable, true);
+  assert.equal(Number(app.result.totalDamage.toFixed(2)), 13589.21);
+  assert.equal(Number(app.combo.dps.toFixed(1)), 29001.3);
+  // PVE 学徒单技能：仍可用，只是不计算连招。
+  const appSkill = calc.computeAll('pve', Object.assign({}, appUi, { metric: 'skill' }), appUi.player);
+  assert.equal(appSkill.metric, 'skill');
+  assert.equal(appSkill.comboAvailable, true);
+  assert.equal(appSkill.combo, null);
+  assert.equal(Number(appSkill.result.totalDamage.toFixed(2)), 13589.21);
+
+  // PVE 魔女：仅单技能；即使强制 metric=combo 也不计算连招，指标归一为 skill。
+  const witchUi = calc.defaultUi('pve', 'witch');
+  assert.equal(witchUi.metric, 'skill');
+  const witch = calc.computeAll('pve', Object.assign({}, witchUi, { metric: 'combo' }), witchUi.player);
+  assert.equal(witch.classId, 'witch');
+  assert.equal(witch.metric, 'skill');
+  assert.equal(witch.comboAvailable, false);
+  assert.equal(witch.combo, null);
+  assert.equal(witch.result.valid, true);
+  assert.ok(witch.result.totalDamage > 0);
+  assert.equal(witch.state.skill.id, calc.defaultSkillForClass('witch').id);
+
+  // PVP：学徒也不套用连招。
+  const pvpUi = calc.defaultUi('pvp', 'apprentice');
+  const pvp = calc.computeAll('pvp', Object.assign({}, pvpUi, { metric: 'combo' }), pvpUi.player);
+  assert.equal(pvp.classId, 'apprentice');
+  assert.equal(pvp.metric, 'skill');
+  assert.equal(pvp.comboAvailable, false);
+  assert.equal(pvp.combo, null);
+  assert.equal(Number(pvp.result.totalDamage.toFixed(2)), 4225.38);
+  // PVP 魔女同样只做单技能。
+  const pvpWitchUi = calc.defaultUi('pvp', 'witch');
+  const pvpWitch = calc.computeAll('pvp', Object.assign({}, pvpWitchUi, { metric: 'combo' }), pvpWitchUi.player);
+  assert.equal(pvpWitch.metric, 'skill');
+  assert.equal(pvpWitch.comboAvailable, false);
+  assert.equal(pvpWitch.combo, null);
+  assert.equal(pvpWitch.result.valid, true);
+});
+
+test('damage native: PVP and witch outputs never present combo rows or 连招 copy', () => {
+  const calc = require('../miniprogram/utils/damage-calc-view.js');
+  const checkNoCombo = (mode, classId) => {
+    const ui = calc.defaultUi(mode, classId);
+    const computed = calc.computeAll(mode, Object.assign({}, ui, { metric: 'combo' }), ui.player);
+    const out = calc.buildOutputs(mode, computed);
+    assert.equal(out.metric, 'skill');
+    assert.equal(out.metricLabel, mode === 'pvp' ? '技能' : '单技能');
+    assert.equal(out.metricOptions.some((item) => item.id === 'combo'), false);
+    assert.equal(out.comboAvailable, false);
+    assert.equal(out.hasCombo, false);
+    assert.equal(out.useCombo, false);
+    assert.equal(out.rawComboDps, null);
+    assert.equal(out.rawComboTotal, null);
+    assert.ok(out.rawSingle > 0);
+    assert.deepEqual(out.breakdown.comboRows, []);
+    assert.equal(out.breakdown.hasCombo, false);
+    assert.equal(out.segmentsCard.useCombo, false);
+    assert.deepEqual(out.segmentsCard.comboRows, []);
+    assert.equal(out.comboName, '');
+    const texts = [
+      out.heroLabel, out.heroUnit, out.heroSub, out.heroTag,
+      out.breakdown.title, out.breakdown.desc,
+      out.segmentsCard.title, out.segmentsCard.desc, out.segmentsCard.comboEmpty,
+      out.comboName, JSON.stringify(out.metricOptions),
+    ];
+    texts.forEach((text) => assert.equal(String(text).includes('连招'), false, `${mode}/${classId} leaks 连招: ${text}`));
+    assert.ok(out.resultFootnote.includes('单技能完整期望'));
+    assert.ok(out.resultFootnote.includes('连招模拟仅适用于学徒 PVE 桩子测试，PVP 与魔女不套用'));
+  };
+  checkNoCombo('pvp', 'apprentice');
+  checkNoCombo('pvp', 'witch');
+  checkNoCombo('pve', 'witch');
+
+  // PVE 学徒单技能：保留连招入口提示与 toggle，但不展示连招数据。
+  const appUi = calc.defaultUi('pve', 'apprentice');
+  const appSingle = calc.computeAll('pve', Object.assign({}, appUi, { metric: 'skill' }), appUi.player);
+  const singleOut = calc.buildOutputs('pve', appSingle);
+  assert.equal(singleOut.metric, 'skill');
+  assert.equal(singleOut.metricLabel, '单技能');
+  assert.equal(singleOut.metricOptions.length, 2);
+  assert.equal(singleOut.hasCombo, false);
+  assert.equal(singleOut.useCombo, false);
+  assert.equal(singleOut.comboName, '');
+  assert.deepEqual(singleOut.breakdown.comboRows, []);
+  assert.equal(singleOut.segmentsCard.useCombo, false);
+  assert.ok(singleOut.resultFootnote.includes('单技能完整期望'));
+  assert.ok(singleOut.resultFootnote.includes('连招请切换'));
+
+  // PVE 学徒连招：指标选项与连招数据正常，基线不变。
+  const appCombo = calc.computeAll('pve', appUi, appUi.player);
+  const comboOut = calc.buildOutputs('pve', appCombo);
+  assert.equal(comboOut.metric, 'combo');
+  assert.equal(comboOut.metricLabel, '连招秒伤');
+  assert.equal(comboOut.metricOptions.length, 2);
+  assert.equal(comboOut.hasCombo, true);
+  assert.equal(comboOut.useCombo, true);
+  assert.equal(comboOut.heroKind, 'combo');
+  assert.equal(Number(comboOut.rawComboDps.toFixed(1)), 29001.3);
+  assert.equal(comboOut.breakdown.hasCombo, true);
+  assert.equal(comboOut.breakdown.comboRows.length, 3);
+  assert.equal(comboOut.segmentsCard.useCombo, true);
+  assert.equal(comboOut.segmentsCard.comboRows.length, 10);
+  assert.ok(comboOut.resultFootnote.includes('240 秒连招模拟'));
 });
 
 test('damage native parity: query estimators match Web simplified baselines', () => {

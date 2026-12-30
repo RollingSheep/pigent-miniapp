@@ -10,7 +10,7 @@
         </view>
         <view class="tag teal">原生计算器</view>
       </view>
-      <view class="small">{{isPve ? '按当前技能、面板属性与目标坦度估算期望伤害。连招秒伤按 240 秒「三星云一键连招」模拟，单技能为当前所选技能单次完整结算。' : '使用独立的 PVP 面板与标准玩家目标，可在「期望秒伤」与当前技能之间切换；PVE / PVP 配置互不覆盖。'}}</view>
+      <view class="small">{{isPve ? '按当前技能、面板属性与目标坦度估算期望伤害。连招秒伤仅学徒可用，按 240 秒「三星云一键连招」模拟；单技能为当前技能的完整结算。' : '使用独立的 PVP 面板与标准玩家目标，只做当前技能期望分析，不套用桩子连招；PVE / PVP 配置互不覆盖。'}}</view>
     </view>
 
     <!-- 结果 -->
@@ -20,7 +20,7 @@
           <view class="eyebrow">RESULT</view>
           <view class="dc-result-label">{{heroLabel}}</view>
         </view>
-        <view class="toggle dc-metric-toggle">
+        <view wx:if="{{metricOptions.length > 1}}" class="toggle dc-metric-toggle">
           <view
             wx:for="{{metricOptions}}"
             wx:key="id"
@@ -215,6 +215,7 @@
             role="button"
           >{{item.label}}</view>
         </view>
+        <view class="muted tiny dc-note">默认跟随成员档案职业（学徒/魔女），手动切换后会记住；连招模拟仅学徒 PVE。</view>
       </view>
 
       <view class="dc-field-block">
@@ -242,7 +243,7 @@
         </view>
         <view class="form-field">
           <view class="dc-field-label">当前指标</view>
-          <view class="dc-static-value">{{metric === 'combo' ? '连招 / 期望秒伤' : '单技能完整结算'}}</view>
+          <view class="dc-static-value">{{metricLabel}}</view>
         </view>
       </view>
 

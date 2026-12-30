@@ -89,8 +89,9 @@ Page({
     classOptions: view.CLASS_OPTIONS,
     attackModeOptions: view.ATTACK_MODE_OPTIONS,
     talentPathOptions: view.TALENT_PATH_OPTIONS,
-    metricOptions: view.metricOptions('pve'),
+    metricOptions: view.metricOptions('pve', 'apprentice'),
     metric: 'combo',
+    metricLabel: '连招秒伤',
     heroLabel: '连招期望秒伤',
     heroValue: '—',
     heroUnit: '',
@@ -149,6 +150,8 @@ Page({
     this.imageSeq = 0;
     this.ready = false;
     this.lastComputed = null;
+    this.profileClass = '';
+    this._uiTouched = false;
 
     this.syncTheme();
     try {
@@ -174,10 +177,11 @@ Page({
       pageTitle: this.pageTitle,
       panelSections: this.panelSections,
       panelFieldCount: this.panelFieldCount,
-      metricOptions: view.metricOptions(this.mode),
+      metricOptions: view.metricOptions(this.mode, this.controls.classId),
     });
     this.applyControlsToData({}, () => {
       this.ready = true;
+      this.loadProfileClass();
       this.loadRemotePanel();
     });
   },
@@ -238,7 +242,8 @@ Page({
     return view.loadControls(this.mode, stored);
   },
 
-  persistControls() {
+  persistControls(fromProfile) {
+    if (fromProfile !== true) this._uiTouched = true;
     try {
       const all = readStore(STORAGE_STATE) || {};
       all.v = view.STORAGE_VERSION;
@@ -247,6 +252,56 @@ Page({
     } catch (error) {
       // 本地缓存失败不影响实时计算。
     }
+  },
+
+  /** 读取成员档案职业作为默认职业；失败或无法识别时保留本地/默认结果。 */
+  loadProfileClass() {
+    if (!api.getProfile) return;
+    let request;
+    try {
+      request = api.getProfile();
+    } catch (error) {
+      return;
+    }
+    Promise.resolve(request).then((profile) => {
+      const member = profile && profile.member ? profile.member : null;
+      if (!member) return;
+      const mapped = view.classFromPath(member.path || member.cls || '');
+      if (!mapped) return;
+      this.profileClass = mapped;
+      this.applyProfileDefault();
+    }).catch(() => {
+      // 读取成员档案失败：保留本地已保存职业或默认职业。
+    });
+  },
+
+  /**
+   * 未显式选过职业且用户尚未操作时，按成员档案职业重置默认技能 / flags / 指标。
+   * 仅在职业变化时套用新职业默认值；本地其它条件（目标 / 天赋 / 面板等）保持不变。
+   */
+  applyProfileDefault() {
+    if (this._uiTouched || !this.profileClass || !this.controls) return;
+    if (this.controls.classTouched === true) return;
+    const classId = this.profileClass;
+    let changed = false;
+    if (this.controls.classId !== classId) {
+      const skill = view.defaultSkillForClass(classId);
+      if (!skill) return;
+      this.controls.classId = classId;
+      this.controls.skillId = skill.id;
+      this.controls.skillFlags = view.defaultSkillFlags(skill);
+      this.controls.metric = view.defaultMetric(this.mode, classId);
+      changed = true;
+    } else {
+      const metric = view.normalizeMetric(this.mode, classId, this.controls.metric);
+      if (metric !== this.controls.metric) {
+        this.controls.metric = metric;
+        changed = true;
+      }
+    }
+    this.controls.classTouched = false;
+    if (changed) this.applyControlsToData();
+    this.persistControls(true);
   },
 
   cachePanel(mode) {
@@ -261,13 +316,17 @@ Page({
 
   applyControlsToData(extra, callback) {
     const controls = this.controls;
+    const classId = controls.classId === 'witch' ? 'witch' : 'apprentice';
+    controls.classId = classId;
+    controls.metric = view.normalizeMetric(this.mode, classId, controls.metric);
     const uiData = view.buildUiData(this.mode, controls);
     const patch = Object.assign({
       mode: this.mode,
       isPve: this.isPve,
       pageTitle: this.pageTitle,
-      metric: controls.metric === 'skill' ? 'skill' : 'combo',
-      metricOptions: view.metricOptions(this.mode),
+      metric: controls.metric,
+      metricOptions: view.metricOptions(this.mode, classId),
+      metricLabel: view.metricLabelFor(this.mode, classId, controls.metric),
       panelValues: panelClient.toInputValues(controls.player, this.mode),
       panelSections: this.panelSections,
       panelFieldCount: this.panelFieldCount,
@@ -292,9 +351,14 @@ Page({
     } catch (error) {
       this.lastComputed = null;
       const message = (error && error.message) || '计算失败，请检查输入';
+      const classId = this.controls.classId === 'witch' ? 'witch' : 'apprentice';
+      const metric = view.normalizeMetric(this.mode, classId, this.controls.metric);
+      const comboAllowed = view.comboAvailable(this.mode, classId);
       outputs = {
-        metric: this.controls.metric === 'skill' ? 'skill' : 'combo',
-        metricOptions: view.metricOptions(this.mode),
+        metric,
+        metricLabel: view.metricLabelFor(this.mode, classId, metric),
+        metricOptions: view.metricOptions(this.mode, classId),
+        comboAvailable: comboAllowed,
         heroLabel: '计算失败',
         heroValue: '—',
         heroUnit: message,
@@ -305,14 +369,16 @@ Page({
         miniStats: [],
         singleStrip: null,
         rates: [],
-        resultFootnote: '',
+        resultFootnote: comboAllowed
+          ? '当前为单技能完整期望，连招请切换到「连招秒伤」口径。'
+          : '当前为单技能完整期望；连招模拟仅适用于学徒 PVE 桩子测试，PVP 与魔女不套用。',
         breakdown: emptyBreakdown(),
         segmentsCard: emptySegmentsCard(),
         recommendations: emptyRecommendations(),
         targetMeta: view.buildTargetMeta(this.mode, this.controls, null),
         targetText: '',
         hasCombo: false,
-        comboName: '三星云一键连招',
+        comboName: '',
         comboDurationText: '—',
         comboTotalText: '—',
         comboDpsText: '—',
@@ -331,10 +397,11 @@ Page({
   /* ------------------------------ 技能与计算条件 ------------------------------ */
 
   onMetricTap(event) {
-    const id = event.currentTarget.dataset.id === 'skill' ? 'skill' : 'combo';
+    const id = event.currentTarget.dataset.id;
+    const options = view.metricOptions(this.mode, this.controls.classId);
+    if (!options.some((item) => item.id === id)) return;
     if (this.controls.metric === id) return;
     this.controls.metric = id;
-    this.setData({ metric: id });
     this.recalc();
     this.persistControls();
   },
@@ -342,14 +409,15 @@ Page({
   onClassTap(event) {
     const id = event.currentTarget.dataset.id;
     if (id !== 'apprentice' && id !== 'witch') return;
-    if (id === this.controls.classId) return;
     const skill = view.defaultSkillForClass(id);
     if (!skill) return;
+    this._uiTouched = true;
     this.controls.classId = id;
+    this.controls.classTouched = true;
     this.controls.skillId = skill.id;
-    // 与 Web applyClassChange 一致：切换职业 / 技能后 flags 取该技能自身默认，指标回落到单技能。
+    // 切换职业后 flags 取该技能自身默认；即使点击当前职业也视为显式选择并走职业默认指标。
     this.controls.skillFlags = view.defaultSkillFlags(skill);
-    this.controls.metric = 'skill';
+    this.controls.metric = view.defaultMetric(this.mode, id);
     this.applyControlsToData();
     this.persistControls();
   },
@@ -605,11 +673,12 @@ Page({
 
   onReset() {
     if (this.data.uploading) return;
+    this._uiTouched = true;
     if (this._panelTimer) {
       clearTimeout(this._panelTimer);
       this._panelTimer = null;
     }
-    const fresh = view.defaultUi(this.mode);
+    const fresh = view.defaultUi(this.mode, this.profileClass || '');
     // 参考 Web reset：当前 mode 的 UI（含面板）恢复引擎默认；不自动保存到成员档案。
     fresh.player = panelClient.defaultPanel(this.mode);
     this.panels[this.mode] = fresh.player;

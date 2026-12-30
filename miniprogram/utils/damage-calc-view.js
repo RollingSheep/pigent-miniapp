@@ -186,6 +186,60 @@ function defaultSkillForClass(classId) {
   const preferredId = classId === 'witch' ? 'witch_calamity_black_flame' : 'nebula_aria';
   return pool.find((skill) => skill.id === preferredId) || pool[0];
 }
+
+/* ------------------------------------------------------- class & metric */
+
+const WITCH_PATH_ALIASES = ['魔女', '刺客', '魔女途径', '刺客途径', '刺客（魔女）', '刺客(魔女)'];
+
+/** 成员档案职业 -> 计算器职业；无法识别返回 ''（保留本地/默认职业）。 */
+function classFromPath(path) {
+  const text = String(path === null || path === undefined ? '' : path).trim();
+  if (!text) return '';
+  if (text === '学徒') return 'apprentice';
+  if (WITCH_PATH_ALIASES.indexOf(text) >= 0) return 'witch';
+  return '';
+}
+
+function normalizeClassId(classId) {
+  return classId === 'witch' ? 'witch' : 'apprentice';
+}
+
+function normalizeProfileClass(value) {
+  if (value === 'apprentice' || value === 'witch') return value;
+  return classFromPath(value);
+}
+
+/** 连招模拟仅适用于学徒 + PVE 桩子测试；PVP 与魔女不套用。 */
+function comboAvailable(mode, classId) {
+  return mode === 'pve' && classId === 'apprentice';
+}
+
+function defaultMetric(mode, classId) {
+  return comboAvailable(mode, classId) ? 'combo' : 'skill';
+}
+
+/** PVE 学徒：连招秒伤 / 单技能；PVE 魔女：仅单技能；PVP：仅当前技能。 */
+function metricOptions(mode, classId) {
+  if (mode === 'pvp') return [{ id: 'skill', label: '技能' }];
+  if (classId === 'apprentice') {
+    return [{ id: 'combo', label: '连招秒伤' }, { id: 'skill', label: '单技能' }];
+  }
+  return [{ id: 'skill', label: '单技能' }];
+}
+
+function normalizeMetric(mode, classId, metric) {
+  const options = metricOptions(mode, classId);
+  if (options.some((item) => item.id === metric)) return metric;
+  return defaultMetric(mode, classId);
+}
+
+function metricLabelFor(mode, classId, metric) {
+  const normalized = normalizeMetric(mode, classId, metric);
+  const found = metricOptions(mode, classId).find((item) => item.id === normalized);
+  if (found) return found.label;
+  return normalized === 'combo' ? '连招秒伤' : (mode === 'pvp' ? '技能' : '单技能');
+}
+
 function rankForSkill(skillId) {
   const skill = (engine.SKILLS || []).find((item) => item.id === skillId);
   return clampInt(skill && skill.rank, 1, 4, 2);
@@ -266,14 +320,17 @@ function normalizeSeals(saved, fallback) {
 
 /* ----------------------------------------------------------- state adapters */
 
-function defaultUi(mode) {
+function defaultUi(mode, classId) {
+  const normalizedClass = normalizeClassId(classId);
   const state = engine.createDamageState(mode);
+  const skill = defaultSkillForClass(normalizedClass) || state.skill;
   return {
     mode,
-    classId: 'apprentice',
-    metric: 'combo',
-    skillId: state.skill.id,
-    skillFlags: defaultSkillFlags(state.skill),
+    classId: normalizedClass,
+    classTouched: false,
+    metric: defaultMetric(mode, normalizedClass),
+    skillId: skill.id,
+    skillFlags: defaultSkillFlags(skill),
     attackMode: state.attackMode || 'mid',
     targetPreset: state.targetPreset || state.target.preset,
     target: clone(state.target),
@@ -310,35 +367,56 @@ function normalizeTarget(mode, preset, rawTarget, fallbackLevel) {
 }
 
 /** 从本地存储记录恢复 UI；兼容旧 v2（无 skillFlags / metric / target / talents / seals）。 */
-function loadControls(mode, stored) {
+function loadControls(mode, stored, options) {
+  const opts = options || {};
   const def = defaultUi(mode);
-  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return def;
+  const profileClass = normalizeProfileClass(opts.profileClass);
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) {
+    return profileClass ? defaultUi(mode, profileClass) : def;
+  }
   const ui = def;
 
-  const classId = stored.classId === 'witch' ? 'witch' : 'apprentice';
+  const classTouched = stored.classTouched === true;
+  const savedClass = normalizeClassId(stored.classId);
+  // 用户显式选过职业则永远尊重本地选择；否则档案职业 > 上次保存职业 > 学徒。
+  const classId = classTouched ? savedClass : (profileClass || savedClass || 'apprentice');
+  const classChanged = classId !== savedClass;
   ui.classId = classId;
+  ui.classTouched = classTouched;
   const pool = skillsFor(classId);
-  const requested = pool.find((skill) => skill.id === stored.skillId);
   const preferred = defaultSkillForClass(classId);
-  const picked = requested || preferred || pool[0] || skillLookup(stored.skillId);
+  let picked;
+  if (classChanged) {
+    // 职业由档案/默认切换时，技能与 flags 取新职业默认值，避免沿用旧职业技能配置。
+    picked = preferred || pool[0] || skillLookup(stored.skillId);
+  } else {
+    const requested = pool.find((skill) => skill.id === stored.skillId);
+    picked = requested || preferred || pool[0] || skillLookup(stored.skillId);
+  }
   ui.skillId = picked ? picked.id : def.skillId;
 
-  let savedFlags = stored.skillFlags;
-  if (!savedFlags || typeof savedFlags !== 'object' || Array.isArray(savedFlags)) {
-    // 旧版 v2：flags 平铺在记录顶层。
-    savedFlags = {
-      level: stored.skillLevel !== undefined ? stored.skillLevel : stored.level,
-      studyBuff: stored.studyBuff,
-      footprintBuff: stored.footprintBuff,
-      starryInvite: stored.starryInvite,
-      groupStarCage: stored.groupStarCage,
-      rank: stored.rank,
-    };
+  if (classChanged) {
+    ui.skillFlags = defaultSkillFlags(picked);
+  } else {
+    let savedFlags = stored.skillFlags;
+    if (!savedFlags || typeof savedFlags !== 'object' || Array.isArray(savedFlags)) {
+      // 旧版 v2：flags 平铺在记录顶层。
+      savedFlags = {
+        level: stored.skillLevel !== undefined ? stored.skillLevel : stored.level,
+        studyBuff: stored.studyBuff,
+        footprintBuff: stored.footprintBuff,
+        starryInvite: stored.starryInvite,
+        groupStarCage: stored.groupStarCage,
+        rank: stored.rank,
+      };
+    }
+    ui.skillFlags = normalizeSkillFlags(savedFlags, picked);
   }
-  ui.skillFlags = normalizeSkillFlags(savedFlags, picked);
 
   ui.attackMode = ATTACK_MODE_OPTIONS.some((item) => item.id === stored.attackMode) ? stored.attackMode : 'mid';
-  ui.metric = stored.metric === 'skill' ? 'skill' : 'combo';
+  // 旧缓存里 PVP / 魔女的 combo 指标统一回落为单技能。
+  // 档案职业覆盖旧默认职业时，指标回到新职业的默认值（学徒 PVE 为连招），避免沿用旧职业配置。
+  ui.metric = classChanged ? defaultMetric(mode, classId) : normalizeMetric(mode, classId, stored.metric);
   ui.targetManual = Boolean(stored.targetManual);
 
   const presetList = targetIdsFor(mode);
@@ -364,19 +442,22 @@ function loadControls(mode, stored) {
 }
 
 function serializeControls(mode, ui) {
+  const src = ui || {};
+  const classId = normalizeClassId(src.classId);
   return {
     v: STORAGE_VERSION,
     mode,
-    classId: ui.classId === 'witch' ? 'witch' : 'apprentice',
-    metric: ui.metric === 'skill' ? 'skill' : 'combo',
-    skillId: ui.skillId,
-    skillFlags: normalizeSkillFlags(ui.skillFlags, skillLookup(ui.skillId)),
-    attackMode: ATTACK_MODE_OPTIONS.some((item) => item.id === ui.attackMode) ? ui.attackMode : 'mid',
-    targetPreset: ui.targetPreset,
-    target: clone(ui.target || {}),
-    targetManual: Boolean(ui.targetManual),
-    talents: clone(ui.talents || {}),
-    seals: Object.assign({ attack: '', defense: '', special: '' }, ui.seals || {}),
+    classId,
+    classTouched: src.classTouched === true,
+    metric: normalizeMetric(mode, classId, src.metric),
+    skillId: src.skillId,
+    skillFlags: normalizeSkillFlags(src.skillFlags, skillLookup(src.skillId)),
+    attackMode: ATTACK_MODE_OPTIONS.some((item) => item.id === src.attackMode) ? src.attackMode : 'mid',
+    targetPreset: src.targetPreset,
+    target: clone(src.target || {}),
+    targetManual: Boolean(src.targetManual),
+    talents: clone(src.talents || {}),
+    seals: Object.assign({ attack: '', defense: '', special: '' }, src.seals || {}),
   };
 }
 
@@ -443,18 +524,22 @@ function buildState(mode, ui, player) {
 }
 
 function computeAll(mode, ui, player) {
+  const classId = normalizeClassId(ui.classId);
+  const metric = normalizeMetric(mode, classId, ui.metric);
+  const comboAllowed = comboAvailable(mode, classId);
   const state = buildState(mode, ui, player);
   const result = engine.calculateDamageState(state, mode);
   let combo = null;
   let comboError = '';
-  if (ui.metric === 'combo') {
+  // 仅学徒 PVE 且指标为连招秒伤时才计算连招模拟。
+  if (comboAllowed && metric === 'combo') {
     try {
       combo = engine.calculateComboSimulation(state, mode);
     } catch (error) {
       comboError = String((error && error.message) || error || '连招模拟失败');
     }
   }
-  return { mode, metric: ui.metric === 'skill' ? 'skill' : 'combo', ui, state, result, combo, comboError };
+  return { mode, classId, metric, comboAvailable: comboAllowed, ui, state, result, combo, comboError };
 }
 
 /* --------------------------------------------------------- target handlers */
@@ -618,7 +703,8 @@ function buildSealsView(seals) {
 }
 
 function buildUiData(mode, ui) {
-  const pool = skillsFor(ui.classId);
+  const classId = normalizeClassId(ui.classId);
+  const pool = skillsFor(classId);
   const skills = pool.map((skill) => ({ id: skill.id, name: skill.name }));
   let skillIndex = skills.findIndex((skill) => skill.id === ui.skillId);
   let skill = skills[skillIndex];
@@ -643,8 +729,12 @@ function buildUiData(mode, ui) {
   }));
   const targetFields = buildTargetFields(mode, ui.target || {});
   const cooldown = Number(skillObj.cooldownSeconds) || 0;
+  const metric = normalizeMetric(mode, classId, ui.metric);
   return {
-    classId: ui.classId === 'witch' ? 'witch' : 'apprentice',
+    classId,
+    metric,
+    metricOptions: metricOptions(mode, classId),
+    metricLabel: metricLabelFor(mode, classId, metric),
     skillNames: skills.map((item) => item.name),
     skillIndex,
     skillId: ui.skillId,
@@ -679,19 +769,17 @@ function buildUiData(mode, ui) {
   };
 }
 
-function metricOptions(mode) {
-  return mode === 'pvp'
-    ? [{ id: 'combo', label: '期望秒伤' }, { id: 'skill', label: '技能' }]
-    : [{ id: 'combo', label: '连招秒伤' }, { id: 'skill', label: '单技能' }];
-}
-
 function buildResultView(computed) {
-  const { mode, metric, state, result, combo, comboError } = computed;
+  const { mode, state, result, combo, comboError } = computed;
+  const classId = normalizeClassId(computed.classId);
+  const metric = normalizeMetric(mode, classId, computed.metric);
   const isPvp = mode === 'pvp';
+  const comboAllowed = comboAvailable(mode, classId);
   const skill = state.skill;
   const attackLabel = (ATTACK_MODE_OPTIONS.find((item) => item.id === state.attackMode) || ATTACK_MODE_OPTIONS[0]).label;
   const badge = isPvp ? 'PVP · 属性分析' : 'PVE · 桩子测试';
-  const metricLabel = (metricOptions(mode).find((item) => item.id === metric) || {}).label || '连招';
+  const options = metricOptions(mode, classId);
+  const metricLabel = metricLabelFor(mode, classId, metric);
 
   let label = '当前技能总期望伤害';
   let heroValue = fmt(result.totalDamage, 2);
@@ -702,7 +790,7 @@ function buildResultView(computed) {
   let singleStrip = null;
   let useCombo = false;
 
-  if (metric === 'combo' && combo) {
+  if (metric === 'combo' && combo && comboAllowed) {
     useCombo = true;
     label = '连招期望秒伤';
     heroValue = fmt(combo.dps, 1);
@@ -724,7 +812,7 @@ function buildResultView(computed) {
       ],
     };
   } else {
-    if (metric === 'combo' && comboError) {
+    if (metric === 'combo' && comboAllowed && comboError) {
       label = '当前技能总期望伤害';
       heroUnit = skill.name + ' · 连招模拟暂不可用，已回退为单技能口径';
     }
@@ -746,11 +834,15 @@ function buildResultView(computed) {
 
   const footnote = useCombo
     ? '连招期望秒伤 = 240 秒连招模拟总伤害 ÷ 时长；概率类指标与结算拆解取当前单技能结算。'
-    : '当前为单技能完整期望伤害；连招期望秒伤请切换到连招 / 期望秒伤口径。';
+    : (comboAllowed
+      ? '当前为单技能完整期望，连招请切换到「连招秒伤」口径。'
+      : '当前为单技能完整期望；连招模拟仅适用于学徒 PVE 桩子测试，PVP 与魔女不套用。');
 
   return {
     metric,
-    metricOptions: metricOptions(mode),
+    metricLabel,
+    metricOptions: options,
+    comboAvailable: comboAllowed,
     heroLabel: label + ' · ' + badge,
     heroValue,
     heroUnit,
@@ -765,7 +857,7 @@ function buildResultView(computed) {
     singleValue: fmt(result.totalDamage, 2),
     singleSub: skill.name + ' · ' + fmt(skill.level, 0) + ' 级 · 冷却 '
       + (skill.cooldownSeconds > 0 ? fmt(skill.cooldownSeconds, 0) + ' 秒' : '—') + ' · 单次完整结算',
-    comboError: comboError || '',
+    comboError: comboAllowed && metric === 'combo' ? (comboError || '') : '',
   };
 }
 
@@ -780,8 +872,11 @@ function breakdownValue(item) {
 
 function buildBreakdownView(computed) {
   const { state, result, combo } = computed;
+  const mode = computed.mode;
+  const classId = normalizeClassId(computed.classId);
+  const useCombo = Boolean(combo) && comboAvailable(mode, classId);
   const rows = [];
-  if (combo) {
+  if (useCombo) {
     rows.push({
       label: '连招 · 期望秒伤',
       note: (combo.comboName || '三星云一键连招') + ' · ' + fmt(combo.durationSeconds, 0) + ' 秒窗口',
@@ -808,7 +903,7 @@ function buildBreakdownView(computed) {
   }));
   return {
     title: '结算拆解',
-    desc: combo ? '连招模拟摘要 + 单技能逐项公式代入' : '单技能逐项公式与代入结果',
+    desc: useCombo ? '连招模拟摘要 + 单技能逐项公式代入' : '单技能逐项公式与代入结果',
     skillName: state.skill.name,
     comboRows: rows,
     items,
@@ -886,7 +981,9 @@ function buildComboRows(combo) {
 
 function buildSegmentsCard(computed) {
   const { state, result, combo } = computed;
-  const useCombo = Boolean(combo);
+  const mode = computed.mode;
+  const classId = normalizeClassId(computed.classId);
+  const useCombo = Boolean(combo) && comboAvailable(mode, classId);
   const comboRows = useCombo ? buildComboRows(combo) : [];
   const segmentRows = buildSegmentRows(result);
   const skill = state.skill;
@@ -901,7 +998,7 @@ function buildSegmentsCard(computed) {
     comboRows,
     segmentRows,
     skillLabel: skill.name + ' · ' + fmt(skill.level, 0) + ' 级',
-    comboEmpty: '连招表为空。',
+    comboEmpty: useCombo ? '连招表为空。' : '',
     segmentEmpty: '该技能没有直接伤害组件（或当前条件未启用）。',
   };
 }
@@ -1012,6 +1109,9 @@ function buildSkillMeta(state) {
 
 function buildOutputs(mode, computed) {
   const { state, result, combo } = computed;
+  const classId = normalizeClassId(computed.classId);
+  const computedMetric = normalizeMetric(mode, classId, computed.metric);
+  const useCombo = Boolean(combo) && computedMetric === 'combo' && comboAvailable(mode, classId);
   const ui = computed.ui || {};
   const resultView = buildResultView(computed);
   const skill = state.skill;
@@ -1019,7 +1119,7 @@ function buildOutputs(mode, computed) {
   const targetLabel = (engine.TARGET_LABELS && engine.TARGET_LABELS[target.preset]) || target.preset || '';
   const cooldown = Number(result.cooldownSeconds || skill.cooldownSeconds || 0);
   const valid = result.valid !== false;
-  const comboView = combo || {};
+  const comboView = useCombo && combo ? combo : {};
   const skillMeta = buildSkillMeta(state);
   return Object.assign({}, resultView, {
     skillName: skill.name,
@@ -1032,18 +1132,18 @@ function buildOutputs(mode, computed) {
     recommendations: buildRecommendations(state, result),
     targetMeta: buildTargetMeta(mode, ui, computed),
     targetText: (targetLabel || '目标') + ' · ' + fmt(target.level, 0) + ' 级',
-    hasCombo: Boolean(combo),
-    comboName: comboView.comboName || '三星云一键连招',
-    comboDurationText: comboView.durationSeconds === undefined ? '—' : fmt(comboView.durationSeconds, 0),
-    comboTotalText: comboView.totalDamage === undefined ? '—' : fmt(comboView.totalDamage, 0),
-    comboDpsText: comboView.dps === undefined ? '—' : fmt(comboView.dps, 1),
-    studyCoverageText: fmt((Number(comboView.studyCoverage) || 0) * 100, 1) + '%',
+    hasCombo: useCombo,
+    comboName: useCombo ? (comboView.comboName || '三星云一键连招') : '',
+    comboDurationText: useCombo && comboView.durationSeconds !== undefined ? fmt(comboView.durationSeconds, 0) : '—',
+    comboTotalText: useCombo && comboView.totalDamage !== undefined ? fmt(comboView.totalDamage, 0) : '—',
+    comboDpsText: useCombo && comboView.dps !== undefined ? fmt(comboView.dps, 1) : '—',
+    studyCoverageText: useCombo ? fmt((Number(comboView.studyCoverage) || 0) * 100, 1) + '%' : '—',
     statusText: valid ? '计算正常 · 结果随当前面板 / 技能 / 目标实时更新' : '当前输入无效，请检查技能等级或面板数值',
     statusWarn: !valid,
     engineVersion: engine.ENGINE_VERSION || '',
     rawSingle: result.totalDamage,
-    rawComboDps: combo ? combo.dps : null,
-    rawComboTotal: combo ? combo.totalDamage : null,
+    rawComboDps: useCombo ? combo.dps : null,
+    rawComboTotal: useCombo ? combo.totalDamage : null,
   });
 }
 
@@ -1066,6 +1166,11 @@ module.exports = {
   skillsFor,
   skillLookup,
   defaultSkillForClass,
+  classFromPath,
+  comboAvailable,
+  defaultMetric,
+  normalizeMetric,
+  metricLabelFor,
   rankForSkill,
   defaultSkillFlags,
   normalizeSkillFlags,
