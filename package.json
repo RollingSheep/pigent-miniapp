@@ -1,6 +1,6 @@
 {
   "name": "pigent-miniapp",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "private": true,
   "description": "PIGENT 微信报名、签到、公告与活动结果小程序",
   "scripts": {
