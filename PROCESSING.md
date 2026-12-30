@@ -6,7 +6,7 @@
 
 ## 最新进展：伤害工具箱小程序 web-view 与成员属性面板（2026-12-30）
 
-> 状态：**已实现，待发布 / 待业务域名 / 待真机**；尚未上传体验版，不要表述为已上线。
+> 状态（2026-12-30 16:02 更新）：**主项目已发布生产并验证；开发版 `0.1.1` 已上传，待管理员设为体验版、配置业务域名与真机验收**。生产实测三张真实截图经 DeepSeek 视觉识别 45 项属性并入库；DevTools 模拟器 web-view 已打开生产 9 模块页并自动登录。
 
 - [x] **需求与方案**：把主项目新上线的学徒 / 魔女伤害工具箱（9 模块）同步到小程序可看；并支持上传自身角色「详细属性」截图（1–3 张）自动填自身 PVE / PVP 面板、随成员档案入库。采用**路线 C：web-view + 一次性票据 SSO + 成员属性面板**（原交接文档路线 C 的前置条件本次落地；路线 A / B 作为历史备选保留）。
 - [x] **小程序改动**：`miniprogram/pages/tools/index.js`（伤害计算入口改指向 `/pages/damage-tools/index`，副标题改为「学徒 / 魔女 9 模块 · 旧版占卜家」）；新增 `miniprogram/pages/damage-tools/index.{js,json,wxml,wxss}`（web-view、加载 / 错误 / 重试状态、主题同步）；`miniprogram/app.json` 注册新页；`miniprogram/services/api.js` 新增 `getDamageToolsUrl()`（`POST /api/miniapp/damage-tools/ticket`，`redirect:false`，不缓存 URL；mock 模式报错提示切远程）；旧原生 `pages/damage/index` 保留。
@@ -14,7 +14,7 @@
 - [x] **主项目同步（本仓库外）**：新表 `member_damage_panels`（`db/schema.sql` 自动建表，无人工迁移）；`GET/PUT /api/miniapp/damage-panel`、`POST /api/miniapp/damage-panel/ocr`（1–3 张 jpeg/png/webp 截图，单张 data URL ≤ 8MB、总 ≤ 18MB；DeepSeek 视觉只抄录可见标签→原文数值，`public/damage-panel.js` 确定性解析 / 合并 / 映射；需要 AI 视觉已配置，否则 `501` 可手填；未识别字段 `422` 且不覆盖旧数据；未绑定成员 `403`；风控节流）；Web 端 PVE / PVP「自身面板」新增上传截图流程、提示先点角色页右下角「详细属性」再截图、打开时加载本人面板、手改防抖 `PUT` 自动保存、OCR 成功两模式同步；字段映射（攻击→`attackMin/Max`、破甲、破防固定值 / 百分比、怪物专攻 / 压制、途径专攻 / 压制、技能增强、增伤、伤害加深、暴击 / 暴伤、穿刺、最终伤害增强等）与全量 `attributes` 留档详见主项目 `docs/damage-tools-miniapp-handoff.md` 第 3 节。
 - [x] **权限**：小程序入口 `dragon`（小工具）；Web 页面 `damage-calculator`；ticket 端校验后者，无权限时签发失败、页面提示重试；未绑定当前公会成员面板接口 `403`。两套权限口径不同，发布前需对齐或保留清晰提示。
 - [x] **已知限制**：web-view 与小程序旧版本地记录不互通（`pigent_damage_calculator_v1` vs Web localStorage）；PVE / PVP 面板已入库所以跨端互通；其它本地存储（技能 / 目标 / 天赋 / 封印物 / 物质方案 / 保底记录 / 主题）仍在浏览器 / web-view。AI 视觉未配置时只能手填；识别是辅助、以手改与游戏内为准。
-- [x] **验证**：小程序 `npm test` **71/71** 通过（2026-12-30 复跑，exit 0）；`node --check` **48/48**（42 个 `miniprogram/**/*.js` + 6 个 `tests` / `scripts` 的 `.mjs`）。主项目：`npx tsc --noEmit` 通过；`scripts/damage-panel.test.mjs` **10/10** 通过；`scripts/damage-browser.mjs` 全绿（exit 0，299 个本地请求全部成功；未新增面板断言，新面板行为另由未入库的临时 headless 定向冒烟覆盖）。**全量回归（含 `miniapp-smoke` 新增的面板入库 / OCR / 票据 SSO 断言）与流水线截至本文档更新时尚未执行**，由 lead / 服务端侧验证；生产部署后接口 / mock 验证；DevTools 模拟器可能可打开 web-view，真机需业务域名。**当前未做真机验收。**
+- [x] **验证**：小程序 `npm test` **71/71** 通过（2026-12-30 复跑，exit 0）；`node --check` **48/48**（42 个 `miniprogram/**/*.js` + 6 个 `tests` / `scripts` 的 `.mjs`）。主项目：`npx tsc --noEmit` 通过；`scripts/damage-panel.test.mjs` **10/10** 通过；`scripts/damage-browser.mjs` 全绿（exit 0，299 个本地请求全部成功；未新增面板断言，新面板行为另由未入库的临时 headless 定向冒烟覆盖）。**全量回归（含 `miniapp-smoke` 新增的面板入库 / OCR / 票据 SSO 断言）与流水线已随流水线 `52706709584` 全部成功；本地 `node scripts/test-all.mjs miniapp` 通过**，由 lead / 服务端侧验证；生产部署后接口 / mock 验证；DevTools 模拟器可能可打开 web-view，真机需业务域名。**真机验收仍未做（需业务域名与体验版）。**
 - [ ] **待办**：① 主项目提交 / 推送 / 流水线与生产部署；② 小程序版本上传 / 体验版（`upload` 只生成开发版，需管理员在微信公众平台操作）；③ 微信公众平台配置**业务域名** `liulanggezi.online`（域名根放置校验文件）；④ 真机（iOS / Android）验收 web-view 打开、免登 SSO、旧版占卜家切换、连招复制、滚动 / 返回 / 软键盘、宽度适配、面板跨端读取、截图上传与手改保存。
 
 ## 最新进展：0.1.0 统一版本上传与版本整理（2026-12-30）
