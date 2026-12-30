@@ -17,6 +17,11 @@
   margin-bottom: 8rpx;
 }
 
+/* 底部说明会同时提到抽奖结果与本人通知，略放宽行距便于两行阅读。 */
+.caption {
+  line-height: 1.65;
+}
+
 .summaryCount {
   margin-top: 8rpx;
 }

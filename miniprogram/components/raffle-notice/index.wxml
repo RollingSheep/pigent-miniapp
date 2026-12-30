@@ -1,0 +1,89 @@
+<view wx:if="{{view.visible}}" class="raffle {{dark ? 'theme-dark' : ''}}">
+  <view class="raffleHead">
+    <text class="raffleHeading">抽奖结果通知</text>
+    <view
+      class="raffleAll"
+      bindtap="onViewAll"
+      hover-class="rafflePressed"
+      role="button"
+      aria-label="查看全部抽奖结果"
+    >
+      <text>查看全部</text>
+      <image
+        class="raffleChevron"
+        src="{{dark ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}"
+        mode="aspectFit"
+      />
+    </view>
+  </view>
+
+  <view class="raffleCard">
+    <view class="raffleTop">
+      <view class="raffleTile">
+        <image class="raffleTileIcon" src="/assets/Trophy-orange.png" mode="aspectFit" />
+      </view>
+      <view class="raffleTitleWrap">
+        <text class="raffleTitle" aria-label="{{view.notice.title}}">{{view.notice.titleText}}</text>
+        <text class="raffleDate">公示日期 {{view.notice.dateLabel}}</text>
+      </view>
+      <text class="raffleStatus">已公示</text>
+    </view>
+
+    <view class="raffleIssue">
+      <text class="raffleIssueLabel">本期</text>
+      <text class="raffleIssueText">{{view.notice.summaryText}}</text>
+    </view>
+
+    <view class="rafflePrize">
+      <text class="raffleLabel">奖品</text>
+      <text class="rafflePrizeText">{{view.notice.prizeText}}</text>
+    </view>
+
+    <view class="raffleWinners">
+      <view class="raffleWinnersHead">
+        <text class="raffleLabel">中奖名单</text>
+        <text class="raffleCount">共 {{view.notice.winnerCount}} 位</text>
+      </view>
+      <view wx:if="{{view.notice.winnerCount}}" class="raffleChips">
+        <view
+          wx:for="{{view.notice.winnerChips}}"
+          wx:key="key"
+          class="raffleChip"
+          aria-label="{{item.name}}"
+        >
+          <image class="raffleChipIcon" src="/assets/Crown-orange.png" mode="aspectFit" />
+          <text class="raffleChipText">{{item.text}}</text>
+        </view>
+        <view wx:if="{{view.notice.extraWinners}}" class="raffleChip raffleChipMore">+{{view.notice.extraWinners}} 位</view>
+      </view>
+      <text wx:else class="raffleEmptyWinner">{{view.notice.winnerSummary}}</text>
+      <view
+        wx:if="{{view.notice.extraWinners}}"
+        class="raffleMoreRow"
+        bindtap="onViewAll"
+        hover-class="rafflePressed"
+        role="button"
+        aria-label="查看全部中奖名单"
+      >
+        <text class="raffleMoreText">等 {{view.notice.winnerCount}} 人</text>
+        <text class="raffleMoreDot">·</text>
+        <text class="raffleMoreLink">查看全部名单</text>
+        <image
+          class="raffleMoreChevron"
+          src="{{dark ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}"
+          mode="aspectFit"
+        />
+      </view>
+    </view>
+
+    <view
+      wx:if="{{view.notice.hasNote}}"
+      class="raffleNote"
+      aria-label="{{view.notice.note}}"
+    >{{view.notice.noteText}}</view>
+
+    <view class="raffleFoot">
+      <text class="raffleFootText">网页后台抽奖记录 · 本期 {{view.notice.issueCount}} 条 · {{view.totalText}}</text>
+    </view>
+  </view>
+</view>

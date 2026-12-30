@@ -133,14 +133,16 @@
 
 /* 我的位置提示条 */
 .ag-own {
-  display: flex;
-  align-items: center;
-  gap: 18rpx;
+  display: block;
   margin-top: 18rpx;
-  padding: 22rpx 26rpx;
+  padding: 26rpx;
   border: 2rpx solid var(--teal);
-  border-radius: 26rpx;
+  border-radius: 28rpx;
   background: var(--spot);
+}
+
+.ag-own-head {
+  gap: 16rpx;
 }
 
 .ag-own-pill {
@@ -155,23 +157,119 @@
   white-space: nowrap;
 }
 
-.ag-own-body {
-  display: flex;
-  flex-direction: column;
+.ag-own-head .ag-own-name {
+  color: var(--sub);
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: right;
 }
 
-.ag-own-name {
+.ag-own-loc-big {
+  display: block;
+  margin-top: 14rpx;
   color: var(--ink);
-  font-size: 29rpx;
+  font-size: 39rpx;
+  font-weight: 800;
+  letter-spacing: 0.5rpx;
+  line-height: 1.35;
+  word-break: break-all;
+}
+
+.ag-own-leader {
+  flex-wrap: wrap;
+  gap: 8rpx 12rpx;
+  margin-top: 12rpx;
+  padding-bottom: 14rpx;
+  border-bottom: 1px dashed var(--line);
+}
+
+.ag-own-leader-label {
+  color: var(--sub);
+  font-size: 23rpx;
+  line-height: 1.5;
+}
+
+.ag-own-leader-name {
+  color: var(--ink);
+  font-size: 31rpx;
   font-weight: 700;
   line-height: 1.4;
 }
 
-.ag-own-loc {
-  margin-top: 2rpx;
-  color: var(--sub);
-  font-size: 23rpx;
+.ag-own-leader-path {
+  color: var(--teal);
+  font-size: 24rpx;
+  font-weight: 700;
   line-height: 1.5;
+}
+
+.ag-own-leader-seat {
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.ag-own-skills {
+  margin-top: 4rpx;
+}
+
+.ag-skills-title {
+  display: block;
+  margin: 14rpx 0 2rpx;
+  color: var(--teal);
+  font-size: 22rpx;
+  font-weight: 700;
+  letter-spacing: 0.5rpx;
+}
+
+.ag-own-skill {
+  align-items: flex-start;
+  gap: 16rpx;
+  padding: 7rpx 0;
+  line-height: 1.55;
+}
+
+.ag-own-skill-label {
+  flex-shrink: 0;
+  width: 68rpx;
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.55;
+}
+
+.ag-own-skill-value {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 25rpx;
+  font-weight: 600;
+  line-height: 1.55;
+  word-break: break-all;
+}
+
+.ag-own-skill-value.is-unset {
+  color: var(--sub);
+  font-weight: 400;
+  opacity: 0.78;
+}
+
+.ag-success {
+  gap: 10rpx;
+  margin-top: 18rpx;
+  padding: 19rpx 24rpx;
+  border-radius: 22rpx;
+  background: var(--spot);
+  color: var(--teal);
+  font-size: 25rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.ag-success-icon {
+  flex-shrink: 0;
+  width: 34rpx;
+  height: 34rpx;
 }
 
 .ag-missing {
@@ -222,6 +320,21 @@
   font-weight: 800;
   letter-spacing: 1rpx;
   line-height: 1.4;
+}
+
+.ag-raid-leader {
+  max-width: 260rpx;
+  margin-left: 14rpx;
+  padding: 5rpx 14rpx;
+  overflow: hidden;
+  border-radius: 999rpx;
+  background: var(--alt);
+  color: var(--sub);
+  font-size: 21rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ag-raid-count {

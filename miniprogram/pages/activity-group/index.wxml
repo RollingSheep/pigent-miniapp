@@ -1,5 +1,5 @@
 <view class="page {{theme === 'dark' ? 'theme-dark' : ''}}">
-  <app-topbar title="活动编组" back="{{true}}" dark="{{theme === 'dark'}}" />
+  <app-topbar title="我的分组" back="{{true}}" dark="{{theme === 'dark'}}" />
 
   <view class="container with-dock">
     <view class="ag-hero">
@@ -23,7 +23,7 @@
         </view>
       </view>
 
-      <view wx:if="{{!loading && !error}}" class="ag-stats">
+      <view wx:if="{{!loading && !error && !pendingGroup}}" class="ag-stats">
         <view class="ag-stat">
           <text class="ag-stat-num">{{seatedCount}}</text>
           <text class="ag-stat-label">已排成员</text>
@@ -43,17 +43,47 @@
       <text wx:if="{{publishedLabel}}" class="ag-published">发布于 {{publishedLabel}}</text>
     </view>
 
-    <view wx:if="{{!loading && !error && ownSeat}}" class="ag-own">
-      <view class="ag-own-pill center">
-        <text>我的位置</text>
-      </view>
-      <view class="flex ag-own-body">
+    <view wx:if="{{fromSignup && !loading && !error && !pendingGroup && ownSeat}}" class="ag-success row">
+      <image class="ag-success-icon" src="/assets/CircleCheckBig-mint.png" mode="aspectFit" />
+      <text>报名成功 · 已为你匹配分组</text>
+    </view>
+
+    <view wx:if="{{!loading && !error && !pendingGroup && ownSeat}}" class="ag-own">
+      <view class="ag-own-head row between">
+        <view class="ag-own-pill center">
+          <text>我的分组</text>
+        </view>
         <text class="ag-own-name">{{ownSeat.memberName}}</text>
-        <text class="ag-own-loc">{{ownSeat.locationText}}</text>
+      </view>
+      <text class="ag-own-loc-big">{{ownSeat.locationText}}</text>
+      <view class="ag-own-leader row">
+        <text class="ag-own-leader-label">团长</text>
+        <text class="ag-own-leader-name">{{ownSeat.leaderName || '待定'}}</text>
+        <text wx:if="{{ownSeat.leaderPath}}" class="ag-own-leader-path">· {{ownSeat.leaderPath}}</text>
+        <text wx:if="{{ownSeat.leaderSeatLabel}}" class="ag-own-leader-seat">（{{ownSeat.leaderSeatLabel}}）</text>
+      </view>
+      <view class="ag-own-skills">
+        <text class="ag-skills-title">职业 / 技能 / 携带</text>
+        <view wx:if="{{ownSeat.pathText}}" class="row ag-own-skill">
+          <text class="ag-own-skill-label">职业</text>
+          <text class="ag-own-skill-value">{{ownSeat.pathText}}</text>
+        </view>
+        <view class="row ag-own-skill">
+          <text class="ag-own-skill-label">职责</text>
+          <text class="ag-own-skill-value {{ownSeat.role ? '' : 'is-unset'}}">{{ownSeat.roleText}}</text>
+        </view>
+        <view class="row ag-own-skill">
+          <text class="ag-own-skill-label">人脉</text>
+          <text class="ag-own-skill-value {{ownSeat.contact ? '' : 'is-unset'}}">{{ownSeat.contactText}}</text>
+        </view>
+        <view class="row ag-own-skill">
+          <text class="ag-own-skill-label">秘偶</text>
+          <text class="ag-own-skill-value {{ownSeat.puppet ? '' : 'is-unset'}}">{{ownSeat.puppetText}}</text>
+        </view>
       </view>
     </view>
 
-    <view wx:if="{{!loading && !error && ownMemberId && !ownSeatFound}}" class="ag-missing">
+    <view wx:if="{{!loading && !error && !pendingGroup && ownMemberId && !ownSeatFound}}" class="ag-missing">
       <image class="ag-missing-icon" src="/assets/Bell-orange.png" mode="aspectFit" />
       <text>本场编组暂无你的席位</text>
     </view>
@@ -83,6 +113,21 @@
       </view>
     </view>
 
+    <view wx:elif="{{pendingGroup}}" class="state-card card ag-state">
+      <image class="empty-icon" src="/assets/Users-gray.png" mode="aspectFit" />
+      <text class="state-title">{{fromSignup ? '报名成功，分组尚未发布' : '分组尚未发布'}}</text>
+      <text class="state-text">管理组发布编组后，这里会自动显示你的团、队伍、团长与技能。</text>
+      <view
+        class="retry-btn"
+        bindtap="onRetry"
+        hover-class="ag-pressed"
+        role="button"
+        aria-label="刷新分组"
+      >
+        <text>刷新分组</text>
+      </view>
+    </view>
+
     <view wx:elif="{{!groups.length}}" class="state-card card ag-state">
       <image class="empty-icon" src="/assets/Users-gray.png" mode="aspectFit" />
       <text class="state-title">该活动暂无编组数据</text>
@@ -95,6 +140,7 @@
           <view class="row">
             <view class="ag-raid-bar"></view>
             <text class="ag-raid-title">{{group.label}}</text>
+            <text wx:if="{{group.leader}}" class="ag-raid-leader">团长 {{group.leader.name}}{{group.leader.path ? ' · ' + group.leader.path : ''}}</text>
           </view>
           <text class="ag-raid-count">已排 {{group.filled}} 人</text>
         </view>

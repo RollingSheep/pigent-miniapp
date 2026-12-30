@@ -1,5 +1,6 @@
 const api = require('../../services/api.js');
 const themeUtil = require('../../utils/theme.js');
+const raffleNoticeUtil = require('../../utils/raffle-notice.js');
 
 function pad(value) {
   return String(value).padStart(2, '0');
@@ -40,7 +41,9 @@ Page({
     unread: 0,
     nextCursor: null,
     loadingMore: false,
-    markingAll: false
+    markingAll: false,
+    // 最新一期抽奖结果（来自网页后台抽奖记录，独立于个人通知的未读/已读状态）
+    raffle: { notice: null, total: 0 }
   },
 
   onLoad() {
@@ -49,8 +52,11 @@ Page({
 
   onShow() {
     this.syncTheme();
-    // 从其他页面返回时若已加载则刷新未读状态；首次 onLoad 后的 onShow 不重复请求。
-    if (this.shownOnce && this.session) this.loadNotifications();
+    // 从其他页面返回时若已加载则刷新通知与抽奖结果；首次 onLoad 后的 onShow 不重复请求。
+    if (this.shownOnce && this.session) {
+      this.loadNotifications();
+      this.loadRaffleNotice();
+    }
     this.shownOnce = true;
   },
 
@@ -66,6 +72,7 @@ Page({
       this.session = session;
       this.setData({ navTabs: api.sessionTabs(session) });
       this.loadNotifications();
+      this.loadRaffleNotice();
     });
   },
 
@@ -74,7 +81,9 @@ Page({
       wx.stopPullDownRefresh();
       return;
     }
-    this.loadNotifications(true);
+    // 下拉刷新同时刷新个人通知与抽奖结果；两者都结束后再收起刷新动画。
+    const finish = () => wx.stopPullDownRefresh();
+    Promise.all([this.loadNotifications(), this.loadRaffleNotice()]).then(finish, finish);
   },
 
   onRetry() {
@@ -83,9 +92,10 @@ Page({
       return;
     }
     this.loadNotifications();
+    this.loadRaffleNotice();
   },
 
-  loadNotifications(fromPullDown) {
+  loadNotifications() {
     const hasRows = this.data.notifications.length > 0;
     if (!hasRows) {
       this.setData({ loading: true, error: '' });
@@ -113,9 +123,40 @@ Page({
             error: (error && error.message) || '通知加载失败'
           });
         }
+      });
+  },
+
+  /**
+   * 抽奖结果通知：仅当会话有 results 权限时，读取网页后台抽奖记录的最新一期。
+   * - 无权限：不请求、不显示，个人通知照常；
+   * - 请求失败：静默隐藏（不 toast、不写入页面 error），不影响个人通知；
+   * - 不修改 unread / notifications / 已读接口，抽奖卡片与个人通知完全独立。
+   */
+  loadRaffleNotice() {
+    if (!raffleNoticeUtil.canViewRaffleNotice(this.session)) {
+      if (this.data.raffle.notice || this.data.raffle.total) {
+        this.setData({ raffle: { notice: null, total: 0 } });
+      }
+      return Promise.resolve();
+    }
+    const seq = (this.raffleSeq || 0) + 1;
+    this.raffleSeq = seq;
+    return api.getResults()
+      .then((rows) => {
+        if (seq !== this.raffleSeq) return;
+        const view = raffleNoticeUtil.buildRaffleNotice(rows);
+        this.setData({
+          raffle: {
+            notice: view.visible ? view.notice : null,
+            total: view.visible ? view.total : 0
+          }
+        });
       })
-      .then(() => {
-        if (fromPullDown) wx.stopPullDownRefresh();
+      .catch(() => {
+        if (seq !== this.raffleSeq) return;
+        if (this.data.raffle.notice || this.data.raffle.total) {
+          this.setData({ raffle: { notice: null, total: 0 } });
+        }
       });
   },
 

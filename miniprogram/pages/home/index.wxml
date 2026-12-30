@@ -20,7 +20,7 @@
     </view>
 
     <view class="row between sectionTitle">
-      <view class="heading">下一个活动日</view>
+      <view class="heading">活动报名</view>
       <view wx:if="{{scheduleDateLabel}}" class="scheduleDate">{{scheduleDateLabel}}</view>
     </view>
 
@@ -37,42 +37,103 @@
       <view
         wx:for="{{scheduleActivities}}"
         wx:key="id"
-        class="between row scheduleRow {{index < scheduleActivities.length - 1 ? 'border' : ''}}"
-        data-id="{{item.id}}"
-        bindtap="goActivities"
-        hover-class="eventRow-pressed"
-        role="button"
-        aria-label="查看{{item.activity}}报名签到"
+        class="scheduleItem {{index < scheduleActivities.length - 1 ? 'border' : ''}}"
       >
-        <view class="flex">
-          <view class="row eventName">
-            <text>{{item.activity}}</text>
+        <view
+          class="between row scheduleRow"
+          data-id="{{item.id}}"
+          bindtap="goActivities"
+          hover-class="eventRow-pressed"
+          role="button"
+          aria-label="查看{{item.activity}}活动详情"
+        >
+          <view class="flex">
+            <view class="row eventName">
+              <text>{{item.activity}}</text>
+            </view>
+            <view class="row time">
+              <image class="tiny" src="{{theme === 'dark' ? '/assets/Clock3-snow.png' : '/assets/Clock3-gray.png'}}" mode="aspectFit" />
+              <text>{{item.timeLabel}}</text>
+            </view>
           </view>
-          <view class="row time">
-            <image class="tiny" src="{{theme === 'dark' ? '/assets/Clock3-snow.png' : '/assets/Clock3-gray.png'}}" mode="aspectFit" />
-            <text>{{item.timeLabel}}</text>
+          <view class="scheduleTags">
+            <view class="row tag {{item.tone}}">
+              <view class="dot"></view>
+              <text>{{item.label}}</text>
+            </view>
+            <view
+              wx:if="{{item.groupPublished && !item.signedUp}}"
+              class="row center tag ok"
+              data-id="{{item.id}}"
+              data-activity="{{item.activity}}"
+              data-date="{{item.date}}"
+              data-start-time="{{item.startTime}}"
+              catchtap="goActivityGroup"
+              hover-class="eventRow-pressed"
+              role="button"
+              aria-label="查看{{item.activity}}分组"
+            >
+              <text>查看分组</text>
+            </view>
           </view>
         </view>
-        <view class="scheduleTags">
-          <view class="row tag {{item.tone}}">
-            <view class="dot"></view>
-            <text>{{item.label}}</text>
+
+        <!-- 已报名：醒目「查看我的分组」，点击立即进入分组页（未发布时由分组页展示待发布状态） -->
+        <view wx:if="{{item.signedUp}}" class="signupAction">
+          <view class="row signupTipRow">
+            <image class="signupTipIcon" src="/assets/Users-mint.png" mode="aspectFit" />
+            <text class="flex">已报名，点击查看你的团 / 队 / 号位与职责、人脉、秘偶。</text>
           </view>
-          <view wx:if="{{item.hint}}" class="row tag scheduleHint {{item.hintTone}}">{{item.hint}}</view>
           <view
-            wx:if="{{item.groupPublished}}"
-            class="row center tag ok"
+            class="row center signupBtn"
             data-id="{{item.id}}"
-            data-activity="{{item.activity}}"
-            data-date="{{item.date}}"
-            data-start-time="{{item.timeLabel}}"
-            catchtap="goActivityGroup"
-            hover-class="eventRow-pressed"
+            bindtap="goMyGroup"
+            hover-class="signupBtn-pressed"
             role="button"
-            aria-label="查看{{item.activity}}分组"
+            aria-label="查看我的分组"
           >
-            <text>查看分组</text>
+            <image class="signupBtnIcon" src="/assets/Users-gray.png" mode="aspectFit" />
+            <text>查看我的分组</text>
+            <image class="sm signupBtnArrow" src="/assets/ArrowRight-ink.png" mode="aspectFit" />
           </view>
+          <view class="signupFoot">分组尚未发布时，分组页会显示待发布状态，发布后可刷新查看。</view>
+        </view>
+
+        <!-- 未报名且可报名：醒目「立即报名」，成功后自动跳转分组页 -->
+        <view wx:elif="{{item.canSignup}}" class="signupAction">
+          <block wx:if="{{hasActivities}}">
+            <view class="row signupTipRow">
+              <image class="signupTipIcon" src="/assets/Sparkles-mint.png" mode="aspectFit" />
+              <text class="flex">{{item.signupHint}}</text>
+            </view>
+            <view wx:if="{{item.actionError}}" class="row signupError">
+              <image class="signupErrorIcon" src="/assets/Bell-orange.png" mode="aspectFit" />
+              <text class="flex">报名未成功：{{item.actionError}}</text>
+            </view>
+            <view
+              class="row center signupBtn {{item.submitting ? 'is-busy' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="onSignup"
+              hover-class="signupBtn-pressed"
+              role="button"
+              aria-label="立即报名{{item.activity}}"
+            >
+              <image wx:if="{{!item.submitting}}" class="signupBtnIcon" src="/assets/Check-ink.png" mode="aspectFit" />
+              <text>{{item.submitting ? '报名中…' : '立即报名'}}</text>
+              <image wx:if="{{!item.submitting}}" class="sm signupBtnArrow" src="/assets/ArrowRight-ink.png" mode="aspectFit" />
+            </view>
+            <view class="signupFoot">报名成功后自动跳转到「我的分组」，查看团 / 队 / 号位、职责、人脉与秘偶。</view>
+          </block>
+          <view wx:else class="row signupReadonly">
+            <image class="signupTipIcon" src="/assets/Bell-orange.png" mode="aspectFit" />
+            <text class="flex">当前账号没有活动报名权限，仅展示活动状态。</text>
+          </view>
+        </view>
+
+        <!-- 不可报名 / 已请假 / 已开场等：只展示清晰的状态说明，不出现操作按钮 -->
+        <view wx:elif="{{item.note}}" class="row signupNote">
+          <image class="signupTipIcon" src="/assets/Sparkles-mint.png" mode="aspectFit" />
+          <text class="flex">{{item.note}}</text>
         </view>
       </view>
     </view>
@@ -84,9 +145,9 @@
       </view>
     </view>
 
-    <view wx:if="{{hasActivities}}" class="primary row center mt" bindtap="goActivities" hover-class="primary-pressed" role="button" aria-label="活动报名 / 签到">
-      <text>活动报名 / 签到</text>
-      <image class="sm" src="/assets/ArrowRight-ink.png" mode="aspectFit" />
+    <view wx:if="{{hasActivities}}" class="outline row center mt" bindtap="goActivities" hover-class="primary-pressed" role="button" aria-label="查看全部活动">
+      <text>查看全部活动</text>
+      <image class="sm" src="/assets/ArrowRight-mint.png" mode="aspectFit" />
     </view>
 
     <block wx:if="{{latestAnnouncement}}">

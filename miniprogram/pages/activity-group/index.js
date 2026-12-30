@@ -3,6 +3,70 @@ const themeUtil = require('../../utils/theme.js');
 
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const SEATS_PER_SQUAD = 6;
+const RAID_NAMES = ['一团', '二团', '三团'];
+// 团长默认配置（用户确认）：固定团长，职业默认战士；若该成员未在当前团编组中，仍显示团长姓名但不显示席位。
+const RAID_LEADERS = {
+  1: { name: '明镜魔方', path: '战士' },
+  2: { name: '银骑士·灵', path: '战士' },
+  3: { name: '维克托·布莱恩', path: '战士' }
+};
+
+function raidLabel(value) {
+  const raid = Number(value);
+  return raid >= 1 && raid <= RAID_NAMES.length ? RAID_NAMES[raid - 1] : '第 ' + raid + ' 团';
+}
+
+function normalizeLeaderName(value) {
+  return String(value || '').replace(/[·\s]/g, '');
+}
+
+// 优先匹配默认团长；未配置团长名或临时编组里找不到时，退回按团→队→席位首位成员。
+function raidLeader(raid, squads) {
+  const preset = RAID_LEADERS[raid] || null;
+  if (preset) {
+    for (let squadIndex = 0; squadIndex < squads.length; squadIndex += 1) {
+      const squad = squads[squadIndex];
+      for (let seatIndex = 0; seatIndex < squad.seats.length; seatIndex += 1) {
+        const seat = squad.seats[seatIndex];
+        if (!seat.empty && normalizeLeaderName(seat.memberName) === normalizeLeaderName(preset.name)) {
+          return {
+            name: preset.name,
+            path: preset.path,
+            member: seat.member,
+            squad: squad.squad,
+            seat: seat.seat,
+            seatLabel: '第 ' + squad.squad + ' 队 · ' + seat.seat + ' 号位'
+          };
+        }
+      }
+    }
+    return {
+      name: preset.name,
+      path: preset.path,
+      member: '',
+      squad: 0,
+      seat: 0,
+      seatLabel: ''
+    };
+  }
+  for (let squadIndex = 0; squadIndex < squads.length; squadIndex += 1) {
+    const squad = squads[squadIndex];
+    for (let seatIndex = 0; seatIndex < squad.seats.length; seatIndex += 1) {
+      const seat = squad.seats[seatIndex];
+      if (!seat.empty) {
+        return {
+          name: seat.memberName,
+          path: '',
+          member: seat.member,
+          squad: squad.squad,
+          seat: seat.seat,
+          seatLabel: '第 ' + squad.squad + ' 队 · ' + seat.seat + ' 号位'
+        };
+      }
+    }
+  }
+  return null;
+}
 
 // 用中午时间解析日期，避免时区把日期/星期算偏。
 function dateLabel(date) {
@@ -32,6 +96,17 @@ function seatNumber(value, max) {
 
 function text(value) {
   return String(value === null || value === undefined ? '' : value).trim();
+}
+
+// 首页用 encodeURIComponent 拼接 activity/startTime 等参数；小程序 onLoad 拿到的是编码后的串。
+function decodeQuery(value) {
+  const raw = text(value);
+  if (!raw) return '';
+  try {
+    return decodeURIComponent(raw);
+  } catch (error) {
+    return raw;
+  }
 }
 
 // 列表页可能传入“时间待定”占位文案；真正读取接口后以接口 startTime 为准，占位不当作开始时间展示。
@@ -112,8 +187,9 @@ function buildGroups(rows, ownMemberId) {
       return {
         key: raidKey,
         raid: raidBucket.raid,
-        label: '第 ' + raidBucket.raid + ' 团',
+        label: raidLabel(raidBucket.raid),
         filled,
+        leader: raidLeader(raidBucket.raid, squads),
         squads
       };
     })
@@ -129,8 +205,19 @@ function findOwnSeat(groups, ownMemberId) {
       for (let seatIndex = 0; seatIndex < squad.seats.length; seatIndex += 1) {
         const seat = squad.seats[seatIndex];
         if (seat.isMe) {
+          const leader = group.leader || null;
           return Object.assign({}, seat, {
-            locationText: group.label + ' · ' + squad.label + ' · ' + seat.seat + ' 号位'
+            locationText: group.label + ' · ' + squad.label + ' · ' + seat.seat + ' 号位',
+            raidLabel: group.label,
+            squadLabel: squad.label,
+            leaderName: leader ? leader.name : '',
+            leaderPath: leader ? leader.path : '',
+            leaderSeatLabel: leader ? leader.seatLabel : '',
+            leaderText: leader ? leader.name : '待定',
+            roleText: seat.role || '未配置',
+            contactText: seat.contact || '未配置',
+            puppetText: seat.puppet || '未配置',
+            pathText: ''
           });
         }
       }
@@ -145,6 +232,8 @@ Page({
     loading: true,
     error: '',
     missingId: false,
+    pendingGroup: false,
+    fromSignup: false,
     navTabs: [],
     meta: {
       id: '',
@@ -167,31 +256,43 @@ Page({
   onLoad(options) {
     this.syncTheme();
     const query = options || {};
-    const sessionId = text(query.id);
+    const sessionId = decodeQuery(query.id);
     this.sessionId = sessionId;
+    this.fromSignup = decodeQuery(query.from) === 'signup';
     const meta = {
       id: sessionId,
-      activity: text(query.activity),
-      date: text(query.date),
-      startTime: cleanStartTime(query.startTime),
-      dateLabel: dateLabel(query.date),
-      startTimeLabel: cleanStartTime(query.startTime)
+      activity: decodeQuery(query.activity),
+      date: decodeQuery(query.date),
+      startTime: cleanStartTime(decodeQuery(query.startTime)),
+      dateLabel: dateLabel(decodeQuery(query.date)),
+      startTimeLabel: cleanStartTime(decodeQuery(query.startTime))
     };
     if (!sessionId) {
       this.setData({
         meta,
         loading: false,
         error: '缺少活动编号',
-        missingId: true
+        missingId: true,
+        pendingGroup: false,
+        fromSignup: this.fromSignup
       });
       return;
     }
-    this.setData({ meta, loading: true, error: '', missingId: false });
+    this.setData({
+      meta,
+      loading: true,
+      error: '',
+      missingId: false,
+      pendingGroup: false,
+      fromSignup: this.fromSignup
+    });
     this.init();
   },
 
   onShow() {
     this.syncTheme();
+    if (this.shownOnce && this.session && !this.data.loading) this.loadGroup();
+    this.shownOnce = true;
   },
 
   syncTheme() {
@@ -211,7 +312,8 @@ Page({
   init() {
     if (!this.sessionId) return;
     this.setData({ loading: true, error: '' });
-    return api.requirePage('dragon').then((session) => {
+    // 报名成功后会从首页直接跳到本页；只要账号可进首页（在会成员/staff）即可查看已发布分组。
+    return api.requirePage('home').then((session) => {
       if (!session) {
         this.setData({
           loading: false,
@@ -237,21 +339,38 @@ Page({
   loadGroup(fromPullDown) {
     const hasGroups = this.data.groups.length > 0;
     if (!hasGroups) {
-      this.setData({ loading: true, error: '' });
+      this.setData({ loading: true, error: '', pendingGroup: false });
     } else {
-      this.setData({ error: '' });
+      this.setData({ error: '', pendingGroup: false });
     }
     return api.getActivityGroup(this.sessionId)
       .then((group) => {
         this.applyGroup(group);
       })
       .catch((error) => {
-        if (this.data.groups.length) {
+        const message = text(error && error.message);
+        const status = Number(error && error.statusCode);
+        const unpublished = status === 404 || message.indexOf('尚未发布') >= 0 || message.indexOf('活动不存在') >= 0;
+        if (unpublished) {
+          this.setData({
+            loading: false,
+            error: '',
+            pendingGroup: true,
+            groups: [],
+            groupCount: 0,
+            squadCount: 0,
+            seatedCount: 0,
+            ownSeat: null,
+            ownSeatFound: false,
+            publishedLabel: ''
+          });
+        } else if (this.data.groups.length) {
           wx.showToast({ title: '刷新失败，请稍后重试', icon: 'none' });
         } else {
           this.setData({
             loading: false,
-            error: (error && error.message) || '活动编组加载失败'
+            pendingGroup: false,
+            error: message || '活动编组加载失败'
           });
         }
       })
@@ -275,6 +394,7 @@ Page({
     this.setData({
       loading: false,
       error: '',
+      pendingGroup: false,
       groups,
       groupCount,
       squadCount,
@@ -292,5 +412,22 @@ Page({
         startTimeLabel: startTime
       }
     });
+    if (ownSeat) this.loadOwnPath();
+  },
+
+  // 个人卡片的「职业」取本人档案 path（如战士/歌颂者），只用于展示，不影响分组数据。
+  loadOwnPath() {
+    if (this.pathLoading) return;
+    this.pathLoading = true;
+    api.getProfile()
+      .then((profile) => {
+        const member = profile && profile.member ? profile.member : null;
+        const path = text(member && (member.path || member.cls));
+        if (path && this.data.ownSeat) this.setData({ 'ownSeat.pathText': path });
+      })
+      .catch(() => {})
+      .then(() => {
+        this.pathLoading = false;
+      });
   }
 });

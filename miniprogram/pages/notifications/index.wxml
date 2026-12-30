@@ -2,6 +2,8 @@
   <app-topbar title="我的通知" back="{{true}}" dark="{{theme === 'dark'}}" />
 
   <view class="content">
+    <raffle-notice notice="{{raffle.notice}}" total="{{raffle.total}}" theme="{{theme}}" />
+
     <view class="card pad summary">
       <view class="row between">
         <view class="flex">
@@ -35,7 +37,7 @@
     <block wx:else>
       <view wx:if="{{!notifications.length}}" class="card pad">
         <view class="empty">
-          <view>暂无通知</view>
+          <view>暂无个人通知</view>
           <view class="small">有新的个人通知或公告时会显示在这里</view>
         </view>
       </view>
@@ -75,7 +77,7 @@
       >{{loadingMore ? '加载中…' : '加载更多'}}</view>
     </block>
 
-    <text class="caption">仅显示本人可见的通知 · 未读通知点击后自动标为已读</text>
+    <text class="caption">抽奖结果通知来自网页后台抽奖记录，与本人通知分开显示；通知列表仅显示本人可见的通知，未读点击后自动标为已读。</text>
   </view>
 
   <bottom-nav tabs="{{navTabs}}" dark="{{theme === 'dark'}}" />
