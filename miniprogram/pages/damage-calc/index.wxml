@@ -1,0 +1,265 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="{{pageTitle}}" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view class="card pad dc-intro">
+      <view class="row between dc-intro-head">
+        <view class="flex">
+          <view class="eyebrow">{{isPve ? 'PVE · 桩子测试' : 'PVP · 属性分析'}}</view>
+          <view class="heading">{{pageTitle}}</view>
+        </view>
+        <view class="tag teal">原生计算器</view>
+      </view>
+      <view class="small">复用主项目伤害引擎与数据，本机实时计算；自身属性面板随成员档案保存。调整技能、目标或面板后结果立即更新。</view>
+    </view>
+
+    <!-- 结果 -->
+    <view class="card dc-result dc-hero">
+      <view class="row between dc-result-head">
+        <view class="dc-result-label">{{heroLabel}}</view>
+        <view class="tag teal">{{heroTag}}</view>
+      </view>
+      <view class="dc-result-value dc-hero-value">{{heroValue}}</view>
+      <view class="muted tiny">{{heroSub}}</view>
+    </view>
+
+    <view class="card dc-result dc-single">
+      <view class="row between dc-result-head">
+        <view class="dc-result-label">单技能期望伤害</view>
+        <view class="tag off">{{isPve ? '参考口径' : '单次完整结算'}}</view>
+      </view>
+      <view class="dc-result-value dc-single-value">{{singleValue}}</view>
+      <view class="muted tiny">{{singleSub}}</view>
+    </view>
+
+    <view class="card pad dc-meta">
+      <view class="dc-meta-row">
+        <text class="muted">目标</text>
+        <text class="dc-meta-value">{{targetText}}</text>
+      </view>
+      <view class="dc-meta-row">
+        <text class="muted">当前技能</text>
+        <text class="dc-meta-value">{{skillName}} · {{skillLevelDisplay}} 级 · 冷却 {{skillCooldownText}} 秒</text>
+      </view>
+      <view class="dc-meta-row">
+        <text class="muted">连招</text>
+        <text class="dc-meta-value">{{comboName}} · {{comboDurationText}} 秒 · 研习覆盖率 {{studyCoverageText}}</text>
+      </view>
+      <view class="dc-meta-row">
+        <text class="muted">模拟总伤害</text>
+        <text class="dc-meta-value">{{comboTotalText}}</text>
+      </view>
+      <view class="dc-status {{statusWarn ? 'warn' : ''}}">{{statusText}}</view>
+    </view>
+
+    <!-- 技能与计算条件 -->
+    <view class="card pad dc-section">
+      <view class="row between dc-section-head">
+        <view class="dc-section-title">技能与计算条件</view>
+        <view class="dc-reset" bindtap="onReset" hover-class="pressed" role="button">恢复默认条件</view>
+      </view>
+
+      <view class="dc-field-block">
+        <view class="dc-field-label">职业</view>
+        <view class="toggle dc-toggle">
+          <view
+            wx:for="{{classOptions}}"
+            wx:key="id"
+            class="flex center segment {{classId === item.id ? 'chosen' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onClassTap"
+            hover-class="pressed"
+            role="button"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="dc-field-block">
+        <view class="dc-field-label">技能</view>
+        <picker mode="selector" range="{{skillNames}}" value="{{skillIndex}}" bindchange="onSkillChange">
+          <view class="dc-picker">
+            <text class="dc-picker-value">{{skillName}}</text>
+            <text class="dc-picker-arrow">切换 ›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-grid">
+        <view class="form-field">
+          <view class="dc-field-label">技能等级（1–100）</view>
+          <input
+            class="dc-input"
+            type="number"
+            value="{{skillLevel}}"
+            bindinput="onSkillLevelInput"
+            bindblur="onSkillLevelBlur"
+            placeholder="49"
+            placeholder-class="dc-placeholder"
+          />
+        </view>
+        <view wx:if="{{isRecordExile}}" class="form-field">
+          <view class="dc-field-label">记录·放逐阶数（1–4）</view>
+          <input
+            class="dc-input"
+            type="number"
+            value="{{rank}}"
+            bindinput="onRankInput"
+            bindblur="onRankBlur"
+            placeholder="4"
+            placeholder-class="dc-placeholder"
+          />
+        </view>
+      </view>
+
+      <view class="dc-field-block">
+        <view class="dc-field-label">攻击取值</view>
+        <view class="toggle dc-toggle">
+          <view
+            wx:for="{{attackModeOptions}}"
+            wx:key="id"
+            class="flex center segment {{attackMode === item.id ? 'chosen' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onAttackModeTap"
+            hover-class="pressed"
+            role="button"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="dc-flag-list">
+        <view wx:for="{{flags}}" wx:key="key" class="row between dc-flag-row">
+          <view class="flex">
+            <view class="dc-flag-label">{{item.label}}</view>
+            <view class="muted tiny">{{item.desc}}</view>
+          </view>
+          <view
+            class="switch {{item.on ? 'on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onToggleFlag"
+            role="switch"
+            aria-checked="{{item.on}}"
+            aria-label="{{item.label}}"
+          >
+            <view class="knob"></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="muted tiny dc-note">天赋树、封印物与自定义连招保持引擎默认（默认 240 秒三星云一键连招）；记录·放逐阶数仅在选中该技能时显示。</view>
+    </view>
+
+    <!-- 目标 -->
+    <view class="card pad dc-section">
+      <view class="row between dc-section-head">
+        <view class="dc-section-title">目标</view>
+        <view class="tag off">{{isPve ? 'PVE 首领' : 'PVP 玩家'}}</view>
+      </view>
+
+      <view class="dc-field-block">
+        <view class="dc-field-label">目标预设</view>
+        <picker mode="selector" range="{{targetNames}}" value="{{targetIndex}}" bindchange="onTargetChange">
+          <view class="dc-picker">
+            <text class="dc-picker-value">{{targetName}}</text>
+            <text class="dc-picker-arrow">切换 ›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-grid">
+        <view class="form-field">
+          <view class="dc-field-label">目标等级（1–{{targetMaxLevel}}）</view>
+          <input
+            class="dc-input"
+            type="number"
+            value="{{targetLevel}}"
+            bindinput="onTargetLevelInput"
+            bindblur="onTargetLevelBlur"
+            placeholder="{{isPve ? '100' : '90'}}"
+            placeholder-class="dc-placeholder"
+          />
+        </view>
+      </view>
+
+      <view class="muted tiny dc-note">{{targetHint}}</view>
+    </view>
+
+    <!-- 自身属性面板 -->
+    <view class="card pad dc-section">
+      <view class="row between dc-section-head">
+        <view class="dc-section-title">自身属性面板</view>
+        <view class="row dc-panel-tools">
+          <view wx:if="{{syncState === 'synced' || syncState === 'saving'}}" class="dc-sync">{{syncText}}</view>
+          <view class="dc-expand" bindtap="togglePanel" hover-class="pressed" role="button">{{panelOpen ? '收起' : '展开编辑'}}</view>
+        </view>
+      </view>
+      <view class="muted tiny dc-panel-desc">共 {{panelFieldCount}} 项字段可编辑，改动后 800ms 自动保存到成员档案。{{panelSummary}}</view>
+
+      <block wx:if="{{panelOpen}}">
+        <view wx:for="{{panelSections}}" wx:key="key" wx:for-item="section" class="dc-panel-group">
+          <view class="dc-panel-group-title">{{section.title}}</view>
+          <view class="muted tiny dc-panel-group-note">{{section.note}}</view>
+          <view class="form-grid">
+            <view wx:for="{{section.fields}}" wx:key="key" wx:for-item="field" class="form-field">
+              <view class="dc-field-label">{{field.label}}<text wx:if="{{field.unit}}" class="dc-field-unit">（{{field.unit}}）</text></view>
+              <input
+                class="dc-input"
+                type="{{field.inputType}}"
+                value="{{panelValues[field.key]}}"
+                data-key="{{field.key}}"
+                bindinput="onPanelInput"
+                bindblur="onPanelBlur"
+                placeholder="0"
+                placeholder-class="dc-placeholder"
+              />
+              <view wx:if="{{field.hint}}" class="dc-field-hint">{{field.hint}}</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="row dc-panel-actions">
+          <view class="primary flex center dc-action-btn" bindtap="onSavePanelTap" hover-class="pressed" role="button">保存面板</view>
+          <view class="outline flex center dc-action-btn" bindtap="onReloadPanel" hover-class="pressed" role="button">{{panelLoading ? '读取中…' : '读取成员档案'}}</view>
+        </view>
+        <view wx:if="{{panelNote}}" class="muted tiny dc-panel-note">{{panelNote}}</view>
+        <view wx:if="{{syncState === 'error' && syncText}}" class="dc-sync-error">{{syncText}}</view>
+      </block>
+    </view>
+
+    <!-- 截图识别 -->
+    <view class="card pad dc-section">
+      <view class="row between dc-section-head">
+        <view class="dc-section-title">截图识别面板</view>
+        <view class="tag teal">最多 3 张</view>
+      </view>
+      <view class="dc-ocr-hint">请进入游戏角色页面，点击右下角「详细属性」进入后再截图；屏幕大小不同可能需要 2–3 张，覆盖基础 / 攻击 / 防御</view>
+
+      <view class="dc-ocr-grid">
+        <view wx:for="{{images}}" wx:key="id" class="dc-ocr-item">
+          <image class="dc-ocr-thumb" src="{{item.path}}" mode="aspectFill" aria-label="{{item.name}}" />
+          <view class="dc-ocr-name">{{item.name}}</view>
+          <view class="dc-ocr-remove" data-index="{{index}}" bindtap="onRemoveImage" role="button">移除</view>
+        </view>
+        <view wx:if="{{images.length < 3}}" class="dc-ocr-add" bindtap="onChooseImages" hover-class="pressed" role="button">
+          <view class="dc-ocr-plus">＋</view>
+          <view class="dc-ocr-add-text">添加截图（{{images.length}}/3）</view>
+        </view>
+      </view>
+
+      <view class="dc-ocr-actions">
+        <view
+          class="primary center dc-action-btn {{images.length === 0 || uploading ? 'dc-disabled' : ''}}"
+          bindtap="onRecognize"
+          hover-class="pressed"
+          role="button"
+          aria-label="识别并填入面板"
+        >{{uploading ? '正在识别…' : '识别并填入面板'}}</view>
+      </view>
+
+      <view wx:if="{{ocrError}}" class="dc-notice danger" role="alert">{{ocrError}}</view>
+      <view wx:if="{{ocrNotice}}" class="dc-notice ok">{{ocrNotice}}</view>
+      <view class="muted tiny dc-note">截图读取后以压缩 data URL 发送到成员档案识别接口；识别成功自动入库并同步 PVE / PVP 面板，失败会保留原面板。识别是辅助，请以游戏内与手改结果为准。</view>
+    </view>
+
+    <view class="caption">计算在本机完成 · 面板随成员档案同步 · 引擎 {{engineVersion}}</view>
+  </view>
+</view>

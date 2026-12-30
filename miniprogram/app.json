@@ -17,14 +17,19 @@
     "pages/members/index",
     "pages/results/index",
     "pages/announcement/index",
-    "pages/member-edit/index"
-    ,"pages/tools/index"
-    ,"pages/damage/index"
-    ,"pages/growth/index"
-    ,"pages/battles/index"
-    ,"pages/stand/index"
-    ,"pages/activity-group/index"
-    ,"pages/damage-tools/index"
+    "pages/member-edit/index",
+    "pages/tools/index",
+    "pages/damage/index",
+    "pages/growth/index",
+    "pages/battles/index",
+    "pages/stand/index",
+    "pages/activity-group/index",
+    "pages/damage-tools/index",
+    "pages/damage-calc/index",
+    "pages/damage-query/index",
+    "pages/damage-materials/index",
+    "pages/damage-combos/index",
+    "pages/damage-pity/index"
   ],
   "window": {
     "navigationStyle": "custom",

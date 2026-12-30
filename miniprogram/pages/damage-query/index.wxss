@@ -1,0 +1,518 @@
+@import "../../styles/prototype.wxss";
+
+.dq-pressed {
+  opacity: 0.72;
+}
+
+/* 顶部说明 */
+.dq-intro {
+  margin-top: 4rpx;
+}
+
+.dq-kicker {
+  color: var(--sub);
+  font-size: 21rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+.dq-intro-head {
+  margin-top: 10rpx;
+  gap: 16rpx;
+}
+
+.dq-intro-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 38rpx;
+}
+
+.dq-intro-tag {
+  flex-shrink: 0;
+}
+
+.dq-lead {
+  margin-top: 10rpx;
+  line-height: 1.65;
+}
+
+/* 搜索与筛选 */
+.dq-toolbar {
+  margin-top: 22rpx;
+  padding: 22rpx 0 12rpx;
+}
+
+.dq-search {
+  margin: 0 24rpx;
+  min-height: 84rpx;
+  padding: 0 18rpx;
+  gap: 12rpx;
+  background: var(--alt);
+  border-radius: 22rpx;
+}
+
+.dq-search-icon {
+  flex-shrink: 0;
+  padding: 8rpx 14rpx;
+  border-radius: 12rpx;
+  background: var(--card);
+  color: var(--sub);
+  font-size: 21rpx;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.dq-input {
+  flex: 1;
+  min-width: 0;
+  height: 80rpx;
+  font-size: 28rpx;
+}
+
+.dq-placeholder {
+  color: var(--sub);
+  opacity: 0.65;
+}
+
+.dq-clear {
+  flex-shrink: 0;
+  width: 56rpx;
+  height: 64rpx;
+  color: var(--sub);
+  font-size: 40rpx;
+  line-height: 1;
+}
+
+.dq-filter-list {
+  margin-top: 14rpx;
+  padding-top: 8rpx;
+  border-top: 1px solid var(--line);
+}
+
+.dq-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 5rpx 24rpx;
+}
+
+.dq-filter-label {
+  flex-shrink: 0;
+  width: 64rpx;
+  color: var(--sub);
+  font-size: 22rpx;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.dq-filter-scroll {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.dq-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 4rpx 8rpx 4rpx 0;
+}
+
+.dq-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  height: 58rpx;
+  padding: 0 20rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+  color: var(--sub);
+  font-size: 23rpx;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.dq-chip.selected {
+  background: var(--spot);
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.dq-chip-count {
+  color: inherit;
+  font-size: 19rpx;
+  font-weight: 500;
+  opacity: 0.76;
+}
+
+/* 结果标题 */
+.dq-result-head {
+  min-height: 72rpx;
+  margin: 26rpx 4rpx 0;
+  gap: 14rpx;
+}
+
+.dq-result-side {
+  flex-shrink: 0;
+  gap: 12rpx;
+}
+
+.dq-count {
+  margin: 0;
+  color: var(--sub);
+  font-size: 23rpx;
+}
+
+.dq-reset {
+  padding: 8rpx 16rpx;
+  border-radius: 14rpx;
+  background: var(--spot);
+  color: var(--teal);
+  font-size: 23rpx;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* 列表卡片 */
+.dq-card {
+  margin-top: 16rpx;
+  padding: 24rpx 26rpx;
+}
+
+.dq-card-open {
+  padding-bottom: 12rpx;
+}
+
+.dq-card-head {
+  align-items: flex-start;
+  gap: 14rpx;
+}
+
+.dq-card-name-wrap {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.dq-card-name {
+  margin-right: 4rpx;
+  color: var(--ink);
+  font-size: 31rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.dq-toggle {
+  flex-shrink: 0;
+  padding: 4rpx 0 4rpx 12rpx;
+  color: var(--teal);
+  font-size: 23rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dq-toggle.open {
+  color: var(--hot);
+}
+
+.dq-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 10rpx;
+  color: var(--sub);
+  font-size: 24rpx;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.dq-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 14rpx;
+  border-radius: 14rpx;
+  background: var(--alt);
+  color: var(--sub);
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.dq-badge.ok {
+  background: var(--spot);
+  color: var(--teal);
+}
+
+.dq-badge.plan {
+  background: var(--tint);
+  color: var(--hot);
+}
+
+.dq-badge.danger {
+  background: var(--tint);
+  color: var(--danger);
+}
+
+.dq-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 14rpx;
+}
+
+.dq-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5rpx 13rpx;
+  border-radius: 12rpx;
+  background: var(--alt);
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.35;
+}
+
+.dq-footnote {
+  margin-top: 12rpx;
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+/* 键值事实 */
+.dq-facts {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -8rpx;
+}
+
+.dq-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+  width: 50%;
+  min-width: 0;
+  padding: 8rpx;
+  box-sizing: border-box;
+}
+
+.dq-fact-wide {
+  width: 100%;
+}
+
+.dq-fact-label {
+  color: var(--sub);
+  font-size: 21rpx;
+  line-height: 1.4;
+}
+
+.dq-fact-value {
+  color: var(--ink);
+  font-size: 25rpx;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.dq-card-facts {
+  margin-top: 14rpx;
+  padding: 4rpx 6rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.dq-card-facts .dq-fact {
+  width: 33.333%;
+  padding: 6rpx 8rpx;
+}
+
+.dq-card-facts .dq-fact-value {
+  font-size: 24rpx;
+}
+
+/* 展开详情 */
+.dq-detail {
+  margin-top: 22rpx;
+  padding-top: 20rpx;
+  border-top: 1px solid var(--line);
+}
+
+.dq-section + .dq-section {
+  margin-top: 24rpx;
+}
+
+.dq-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.dq-section-title {
+  position: relative;
+  padding-left: 16rpx;
+  color: var(--ink);
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.dq-section-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11rpx;
+  bottom: 11rpx;
+  width: 6rpx;
+  border-radius: 6rpx;
+  background: var(--teal);
+}
+
+.dq-section-count {
+  flex-shrink: 0;
+  color: var(--sub);
+  font-size: 22rpx;
+}
+
+.dq-desc {
+  color: var(--ink);
+  font-size: 25rpx;
+  line-height: 1.75;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.dq-desc-danger {
+  color: var(--danger);
+}
+
+.dq-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.dq-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 16rpx;
+  background: var(--alt);
+}
+
+.dq-line-idx {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34rpx;
+  height: 34rpx;
+  margin-top: 2rpx;
+  border-radius: 10rpx;
+  background: var(--spot);
+  color: var(--teal);
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dq-line-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 24rpx;
+  line-height: 1.65;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.dq-line-danger {
+  background: var(--tint);
+}
+
+.dq-line-danger .dq-line-idx {
+  background: var(--card);
+  color: var(--danger);
+}
+
+.dq-subcards {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.dq-subcard {
+  padding: 16rpx 18rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.dq-subcard-head {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.dq-subcard-title {
+  margin-right: 4rpx;
+  color: var(--ink);
+  font-size: 25rpx;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.dq-subcard-text {
+  margin-top: 8rpx;
+  color: var(--ink);
+  font-size: 24rpx;
+  line-height: 1.65;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.dq-facts-inner {
+  margin: 8rpx -8rpx 0;
+}
+
+.dq-note {
+  margin-top: 10rpx;
+  padding: 10rpx 12rpx;
+  border-radius: 12rpx;
+  background: var(--card);
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.6;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.dq-detail-foot {
+  margin-top: 18rpx;
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.6;
+}
+
+/* 空态与页脚 */
+.dq-empty {
+  margin-top: 16rpx;
+}
+
+.dq-empty-hint {
+  margin-top: 6rpx;
+  color: var(--sub);
+  font-size: 23rpx;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.dq-caption {
+  display: block;
+  color: var(--sub);
+}

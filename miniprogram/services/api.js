@@ -313,7 +313,7 @@ function request(path, options) {
       method: settings.method || 'GET',
       data: settings.data,
       header,
-      timeout: 10000,
+      timeout: Number(settings.timeout) > 0 ? Number(settings.timeout) : 10000,
       success(response) {
         if (response.statusCode >= 200 && response.statusCode < 300) {
           resolve(response.data || {});
@@ -1039,26 +1039,54 @@ function refreshMyStand() {
 }
 
 /**
- * 伤害工具箱（Web 页）：现取一次性票据，返回 web-view 打开的 https 地址。
- * 票据短时有效且一次性，页面每次 onLoad / 重试都重新获取，不缓存 URL。
- * 403（无权限）、401（登录失效）等由后端 error 透出，redirect:false 避免误跳登录页。
+ * 成员伤害面板（原生计算页）：读取本人已保存的 PVE / PVP 面板。
+ * 返回 data.panel（{ pve, pvp, attributes, ... }）或整个 data；无成员 / 失败由后端 error 透出。
  */
-function getDamageToolsUrl() {
+function getDamagePanel() {
   if (isMockMode()) {
-    return Promise.reject(new Error('本地 mock 不支持伤害工具箱，请切换远程数据源'));
+    return Promise.reject(new Error('本地 mock 不支持成员属性面板'));
   }
-  const base = String(config.apiBase).replace(/\/+$/, '');
-  return request('/api/miniapp/damage-tools/ticket', {
+  return request('/api/miniapp/damage-panel').then((data) => {
+    if (data && data.panel && typeof data.panel === 'object' && !Array.isArray(data.panel)) {
+      return data.panel;
+    }
+    return data || {};
+  });
+}
+
+/**
+ * 保存单模式面板（手改 800ms 防抖 / 主动保存），body { mode, panel }。
+ * 后端返回 { ok, panel }；失败 reject，由调用方决定静默或提示。
+ */
+function saveDamagePanel(mode, panel) {
+  if (isMockMode()) {
+    return Promise.reject(new Error('本地 mock 不支持成员属性面板'));
+  }
+  const targetMode = mode === 'pvp' ? 'pvp' : 'pve';
+  const payload = panel && typeof panel === 'object' && !Array.isArray(panel) ? panel : {};
+  return request('/api/miniapp/damage-panel', {
+    method: 'PUT',
+    data: { mode: targetMode, panel: payload }
+  });
+}
+
+/**
+ * 上传 1–3 张属性截图（data URL 数组）识别并合并入成员面板；后端自动入库。
+ * 视觉识别耗时较长，单独放宽超时；403 / 422 / 429 / 501 / 502 等后端 error 原样 reject。
+ */
+function recognizeDamagePanel(images) {
+  if (isMockMode()) {
+    return Promise.reject(new Error('本地 mock 不支持成员属性面板'));
+  }
+  const list = (Array.isArray(images) ? images : [])
+    .map((item) => String(item === null || item === undefined ? '' : item))
+    .filter((item) => item.indexOf('data:image/') === 0);
+  if (!list.length) return Promise.reject(new Error('请上传 1-3 张属性截图'));
+  if (list.length > 3) return Promise.reject(new Error('请上传 1-3 张属性截图'));
+  return request('/api/miniapp/damage-panel/ocr', {
     method: 'POST',
-    data: {},
-    redirect: false
-  }).then((data) => {
-    const path = data && data.path ? String(data.path).trim() : '';
-    if (!path) throw new Error('获取伤害工具箱地址失败');
-    return base + path;
-  }).catch((error) => {
-    const message = error && error.message ? String(error.message) : '';
-    throw new Error(message || '获取伤害工具箱地址失败');
+    data: { images: list },
+    timeout: 60000
   });
 }
 
@@ -1077,7 +1105,9 @@ module.exports = {
   getBattleRecords,
   getMyStand,
   refreshMyStand,
-  getDamageToolsUrl,
+  getDamagePanel,
+  saveDamagePanel,
+  recognizeDamagePanel,
   normalizeNotification,
   normalizeLeaveRecord,
   normalizeMemberEdit,

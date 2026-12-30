@@ -1,0 +1,405 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="{{tab === 'synthesis' ? '物质合成' : '物质对比'}}" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view class="card pad dm-intro">
+      <view class="row between">
+        <view class="heading">伤害工具 · 物质对比 / 合成</view>
+        <view class="tag teal">本地存档</view>
+      </view>
+      <view class="small">离线估算：对比两套物质方案的等效秒伤收益，记录物质合成的保底、概率与库存。数据仅保存在当前设备，与网页端分开。</view>
+    </view>
+
+    <view class="toggle row dm-tabs">
+      <view
+        class="flex segment center {{tab === 'compare' ? 'chosen' : ''}}"
+        data-tab="compare"
+        bindtap="switchTab"
+        role="button"
+      >物质对比</view>
+      <view
+        class="flex segment center {{tab === 'synthesis' ? 'chosen' : ''}}"
+        data-tab="synthesis"
+        bindtap="switchTab"
+        role="button"
+      >物质合成</view>
+    </view>
+
+    <!-- ============================ 物质对比 ============================ -->
+    <block wx:if="{{tab === 'compare' && compare}}">
+      <view class="card pad dm-card">
+        <view class="row between">
+          <text class="heading">目标与基准</text>
+          <text class="tag off">等效秒伤估算</text>
+        </view>
+        <view class="toggle row dm-mini-toggle dm-target-toggle">
+          <view
+            wx:for="{{compare.modeTabs}}"
+            wx:for-item="m"
+            wx:key="key"
+            class="flex segment center {{m.chosen ? 'chosen' : ''}}"
+            data-mode="{{m.key}}"
+            bindtap="onCompareModeTab"
+            role="button"
+          >{{m.label}} 目标</view>
+        </view>
+        <view class="dm-field-label">选择 {{compare.targetModeLabel}} 目标模板</view>
+        <picker
+          mode="selector"
+          range="{{compare.targetLabels}}"
+          value="{{compare.targetIndex}}"
+          bindchange="onCompareTargetChange"
+        >
+          <view class="dm-picker row between">
+            <text class="dm-picker-text">{{compare.targetLabel}}</text>
+            <text class="dm-picker-arrow">▾</text>
+          </view>
+        </picker>
+        <view class="small">无词条基准 {{compare.targetBaseText}} 秒伤；切换目标会同时切换模板、基准与修正系数。PVE / PVP 两套口径会同时计算。</view>
+      </view>
+
+      <view class="dm-action-bar row">
+        <view class="dm-btn flex center" bindtap="onCompareSync" role="button">A 同步到 B</view>
+        <view class="dm-btn flex center" bindtap="onCompareSwap" role="button">互换</view>
+        <view class="dm-btn flex center" bindtap="onCompareClear" role="button">清空词条</view>
+        <view class="dm-btn flex center dm-btn-ghost" bindtap="onCompareReset" role="button">恢复示例</view>
+      </view>
+
+      <view
+        wx:for="{{compare.sides}}"
+        wx:for-item="side"
+        wx:key="key"
+        class="card pad dm-card dm-side"
+      >
+        <view class="row between">
+          <view class="row center">
+            <text class="heading">{{side.title}}</text>
+            <text class="tag off dm-side-tag">{{side.role}}</text>
+          </view>
+          <text class="small dm-count">{{side.entryCount}} / {{side.maxEntries}} 条词条</text>
+        </view>
+
+        <view class="toggle row dm-mini-toggle dm-type-toggle">
+          <view
+            class="flex segment center {{side.isNormal ? 'chosen' : ''}}"
+            data-side="{{side.key}}"
+            data-type="normal"
+            bindtap="onCompareSideType"
+            role="button"
+          >普通物质</view>
+          <view
+            class="flex segment center {{side.isMutated ? 'chosen' : ''}}"
+            data-side="{{side.key}}"
+            data-type="mutated"
+            bindtap="onCompareSideType"
+            role="button"
+          >异变物质</view>
+        </view>
+
+        <view wx:if="{{side.isMutated}}" class="dm-field">
+          <view class="dm-field-label">异变特殊词条</view>
+          <picker
+            mode="selector"
+            range="{{side.specialLabels}}"
+            value="{{side.specialIndex}}"
+            data-side="{{side.key}}"
+            bindchange="onCompareSpecialChange"
+          >
+            <view class="dm-picker row between">
+              <text class="dm-picker-text {{side.specialLabel === '未选择异变词条' ? 'dm-placeholder' : ''}}">{{side.specialLabel}}</text>
+              <text class="dm-picker-arrow">▾</text>
+            </view>
+          </picker>
+          <view wx:if="{{side.specialGainText}}" class="small dm-gain">{{side.specialGainText}}</view>
+        </view>
+
+        <view class="dm-field">
+          <view class="row between">
+            <text class="dm-field-label">词条与数值</text>
+            <text class="small dm-field-hint">词条为空或数值为 0 不计入</text>
+          </view>
+          <view wx:for="{{side.entries}}" wx:for-item="entry" wx:key="index" class="dm-entry">
+            <view class="dm-entry-main row">
+              <picker
+                class="flex dm-entry-stat"
+                mode="selector"
+                range="{{side.statLabels}}"
+                value="{{entry.statIndex}}"
+                data-side="{{side.key}}"
+                data-index="{{entry.index}}"
+                bindchange="onCompareStatChange"
+              >
+                <view class="dm-picker row between">
+                  <text class="dm-picker-text {{entry.grade ? '' : 'dm-placeholder'}}">{{entry.statLabel}}</text>
+                  <text wx:if="{{entry.grade}}" class="dm-grade">{{entry.grade}}</text>
+                  <text class="dm-picker-arrow">▾</text>
+                </view>
+              </picker>
+              <input
+                class="dm-input dm-entry-value"
+                type="digit"
+                value="{{entry.valueText}}"
+                data-side="{{side.key}}"
+                data-index="{{entry.index}}"
+                bindinput="onCompareValueInput"
+                bindblur="onCompareValueBlur"
+                placeholder="数值"
+              />
+              <view
+                wx:if="{{entry.canDelete}}"
+                class="dm-del center"
+                data-side="{{side.key}}"
+                data-index="{{entry.index}}"
+                bindtap="onCompareRemove"
+                role="button"
+                aria-label="删除该词条"
+              >×</view>
+            </view>
+            <view wx:if="{{entry.gainText}}" class="small dm-gain">{{entry.gainText}}</view>
+          </view>
+        </view>
+
+        <view
+          class="dm-add center {{side.canAdd ? '' : 'dm-btn-disabled'}}"
+          data-side="{{side.key}}"
+          bindtap="onCompareAdd"
+          role="button"
+        >+ 添加词条{{side.canAdd ? '' : '（已达上限）'}}</view>
+
+        <view class="dm-side-total">
+          <view class="flex">
+            <view class="dm-total-label">PVE 等效秒伤</view>
+            <view class="dm-total-value">{{side.pveDpsText}}</view>
+            <view class="small">较基准 {{side.pveDeltaText}}（{{side.pvePctText}}）</view>
+          </view>
+          <view class="flex">
+            <view class="dm-total-label">PVP 等效秒伤</view>
+            <view class="dm-total-value">{{side.pvpDpsText}}</view>
+            <view class="small">较基准 {{side.pvpDeltaText}}（{{side.pvpPctText}}）</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="card pad dm-card dm-result">
+        <view class="row between">
+          <text class="heading">对比结果</text>
+          <text class="tag teal">实时重算</text>
+        </view>
+        <view
+          wx:for="{{compare.modes}}"
+          wx:for-item="mode"
+          wx:key="key"
+          class="dm-mode {{mode.active ? 'dm-mode-active' : ''}}"
+        >
+          <view class="row between dm-mode-head">
+            <text class="bold">{{mode.label}} · {{mode.targetLabel}}</text>
+            <text class="tag {{mode.active ? 'teal' : 'off'}}">{{mode.active ? '当前口径' : '另一口径'}}</text>
+          </view>
+          <view class="small">无词条基准 {{mode.baseText}} 秒伤</view>
+          <view class="dm-compare-grid">
+            <view class="dm-compare-cell {{mode.leftWin ? 'dm-win' : ''}}">
+              <view class="row between">
+                <text class="dm-compare-name">方案 A</text>
+                <text wx:if="{{mode.leftWin}}" class="dm-win-badge">胜</text>
+              </view>
+              <view class="dm-cell-dps">{{mode.leftDpsText}}</view>
+              <view class="small">收益 {{mode.leftDeltaText}} 秒伤（{{mode.leftPctText}}）</view>
+            </view>
+            <view class="dm-compare-cell {{mode.rightWin ? 'dm-win' : ''}}">
+              <view class="row between">
+                <text class="dm-compare-name">方案 B</text>
+                <text wx:if="{{mode.rightWin}}" class="dm-win-badge">胜</text>
+              </view>
+              <view class="dm-cell-dps">{{mode.rightDpsText}}</view>
+              <view class="small">收益 {{mode.rightDeltaText}} 秒伤（{{mode.rightPctText}}）</view>
+            </view>
+          </view>
+          <view class="dm-verdict {{mode.tied ? '' : 'teal'}}">{{mode.verdict}} · {{mode.leadText}}</view>
+        </view>
+      </view>
+
+      <view class="card pad dm-card dm-note-card">
+        <view class="bold">口径说明</view>
+        <view class="small">以目标站默认循环秒伤（困难大帝 29,001.3 / 标准玩家 8,657.9）为锚点，按词条带来的面板变化估算等效秒伤。单条误差约 0–4%，多条叠加约 ±5%，仅供对比参考，实际以游戏内为准。</view>
+      </view>
+    </block>
+
+    <!-- ============================ 物质合成 ============================ -->
+    <block wx:if="{{tab === 'synthesis' && synthesis}}">
+      <view class="card pad dm-card">
+        <view class="row between">
+          <text class="heading">合成档位与概率</text>
+          <text class="tag teal">{{synthesis.factionLabel}}</text>
+        </view>
+        <view class="dm-field-label">词条档位</view>
+        <view class="dm-tab-wrap">
+          <view
+            wx:for="{{synthesis.tierTabs}}"
+            wx:for-item="tier"
+            wx:key="id"
+            class="dm-tab-chip {{tier.chosen ? 'dm-tab-chosen' : ''}}"
+            data-tier="{{tier.id}}"
+            bindtap="onSynthTier"
+            role="button"
+          >{{tier.label}}</view>
+        </view>
+        <view class="dm-field-label">物质类型</view>
+        <view class="toggle row dm-mini-toggle">
+          <view
+            wx:for="{{synthesis.factionTabs}}"
+            wx:for-item="faction"
+            wx:key="id"
+            class="flex segment center {{faction.chosen ? 'chosen' : ''}}"
+            data-faction="{{faction.id}}"
+            bindtap="onSynthFaction"
+            role="button"
+          >{{faction.label}}</view>
+        </view>
+        <view class="dm-metrics">
+          <view wx:for="{{synthesis.metrics}}" wx:for-item="metric" wx:key="key" class="dm-metric">
+            <view class="dm-metric-label">{{metric.label}}</view>
+            <view class="dm-metric-value {{metric.strong ? 'dm-strong' : ''}}">{{metric.value}}</view>
+          </view>
+        </view>
+        <view class="small dm-gain">{{synthesis.tierNote}}</view>
+      </view>
+
+      <view class="card pad dm-card">
+        <view class="row between">
+          <text class="heading">保底计数器</text>
+          <text class="tag off">{{synthesis.tierLabel}} · {{synthesis.factionLabel}}</text>
+        </view>
+        <view class="dm-counter">
+          <text class="dm-counter-big">{{synthesis.failsText}}</text>
+          <text class="dm-counter-label">当前已失败 / 保底上限</text>
+        </view>
+        <view class="dm-progress">
+          <view wx:for="{{synthesis.progress}}" wx:key="key" class="dm-progress-seg {{item.on ? 'on' : ''}}"></view>
+        </view>
+        <view class="dm-status {{synthesis.guaranteed ? 'dm-status-hot' : ''}}">{{synthesis.statusText}}</view>
+        <view class="small dm-gain">{{synthesis.failHint}}</view>
+        <view class="small">{{synthesis.successHint}}</view>
+
+        <view class="dm-syn-actions row">
+          <view
+            class="dm-btn flex center {{synthesis.canFail ? '' : 'dm-btn-disabled'}}"
+            bindtap="onSynthFail"
+            role="button"
+          >失败 +1</view>
+          <view
+            class="dm-btn flex center dm-btn-primary {{synthesis.canSuccess ? '' : 'dm-btn-disabled'}}"
+            bindtap="onSynthSuccess"
+            role="button"
+          >本次成功</view>
+          <view class="dm-btn flex center dm-btn-ghost" bindtap="onSynthResetPity" role="button">清零</view>
+        </view>
+
+        <view class="dm-stat-grid">
+          <view wx:for="{{synthesis.stats}}" wx:for-item="stat" wx:key="key" class="dm-stat">
+            <view class="dm-metric-label">{{stat.label}}</view>
+            <view class="dm-stat-value">{{stat.value}}</view>
+          </view>
+        </view>
+        <view class="small">当前档位累计统计；失败消耗 1 份原料并保底 +1，成功消耗 2 份原料、产出 1 份下一星级并清零保底。</view>
+      </view>
+
+      <view class="card pad dm-card">
+        <view class="row between">
+          <text class="heading">库存与方案</text>
+          <text class="tag off">失败保留一份原料</text>
+        </view>
+        <view class="dm-field-label">1★–6★ 库存数量（可输入或加减）</view>
+        <view class="dm-inv-grid">
+          <view
+            wx:for="{{synthesis.inventory}}"
+            wx:for-item="inv"
+            wx:key="key"
+            class="dm-inv-item {{inv.isFrom || inv.isTo ? 'dm-inv-active' : ''}}"
+          >
+            <view class="row between dm-inv-head">
+              <text class="dm-inv-star">{{inv.starLabel}}</text>
+              <text wx:if="{{inv.isFrom}}" class="dm-inv-tag">原料</text>
+              <text wx:elif="{{inv.isTo}}" class="dm-inv-tag dm-inv-tag-out">产出</text>
+            </view>
+            <view class="row center dm-inv-control">
+              <view
+                class="dm-step center {{inv.canDec ? '' : 'dm-btn-disabled'}}"
+                data-star="{{inv.star}}"
+                data-delta="-1"
+                bindtap="onSynthInventoryStep"
+                role="button"
+                aria-label="减少库存"
+              >-</view>
+              <input
+                class="dm-input dm-inv-input"
+                type="number"
+                value="{{inv.valueText}}"
+                data-star="{{inv.star}}"
+                bindinput="onSynthInventoryInput"
+                bindblur="onSynthInventoryBlur"
+              />
+              <view
+                class="dm-step center {{inv.canInc ? '' : 'dm-btn-disabled'}}"
+                data-star="{{inv.star}}"
+                data-delta="1"
+                bindtap="onSynthInventoryStep"
+                role="button"
+                aria-label="增加库存"
+              >+</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="dm-plan">
+          <view class="row between">
+            <text class="bold">库存方案</text>
+            <text class="tag {{synthesis.plan.statusClass === 'teal' ? 'teal' : (synthesis.plan.statusClass === 'warn' ? 'plan' : 'off')}}">{{synthesis.plan.statusText}}</text>
+          </view>
+          <view class="dm-plan-grid">
+            <view class="dm-plan-cell">
+              <view class="dm-metric-label">{{synthesis.plan.fromStar}}★ 当前库存</view>
+              <view class="dm-plan-value">{{synthesis.plan.stock}} 份</view>
+            </view>
+            <view class="dm-plan-cell">
+              <view class="dm-metric-label">最坏保底需</view>
+              <view class="dm-plan-value">{{synthesis.plan.worstNeed}} 份</view>
+            </view>
+            <view class="dm-plan-cell">
+              <view class="dm-metric-label">平均约需</view>
+              <view class="dm-plan-value">{{synthesis.plan.avgNeedText}} 份</view>
+            </view>
+          </view>
+          <view class="small">{{synthesis.plan.text}}</view>
+        </view>
+
+        <view class="dm-reset-row row center">
+          <view class="dm-btn dm-btn-ghost" bindtap="onSynthResetAll" role="button">重置全部（需确认）</view>
+        </view>
+      </view>
+
+      <view class="card pad dm-card">
+        <view class="row between">
+          <text class="heading">出手分布</text>
+          <text class="tag off">剩余 {{synthesis.remainingText}}必出</text>
+        </view>
+        <view class="dm-dist">
+          <view
+            wx:for="{{synthesis.distribution}}"
+            wx:for-item="cell"
+            wx:key="key"
+            class="dm-dist-cell {{cell.next ? 'dm-dist-next' : ''}} {{cell.guaranteed ? 'dm-dist-guaranteed' : ''}}"
+          >
+            <view class="dm-dist-hand">第 {{cell.hand}} 手</view>
+            <view class="dm-dist-chance">{{cell.chanceText}}</view>
+          </view>
+        </view>
+        <view class="small">每格为从现在起「恰好在第 N 手成功」的推算概率：非保底手 = 单次率 × 连续失败概率；最后一手为硬保底，到达即必成。</view>
+      </view>
+
+      <view class="card pad dm-card dm-note-card">
+        <view class="bold">口径说明</view>
+        <view class="small">档位综合率与硬保底取自目标站：1+1→2★ 25.72% / 10 手、2+2→3★ 24.72% / 10 手、3+3→4★ 23.91% / 8 手、4+4→5★ 22.88% / 8 手、5+5→6★ 21.92% / 8 手。综合率 = 1 ÷ 期望手数，单次率由「单次率 ÷（1 −（1 − 单次率）^保底手数）= 综合率」反解；到保底手必成。库存、保底与统计仅保存在当前设备。</view>
+      </view>
+    </block>
+  </view>
+</view>

@@ -1,0 +1,206 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="一键连招" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view class="card intro-card">
+      <view class="row between intro-top">
+        <view class="eyebrow">伤害工具 · 一键连招</view>
+        <view class="tag ok">{{totalCount}} 套收录</view>
+      </view>
+      <view class="headline">照着轴按，连招不慌</view>
+      <view class="intro-text">收录学徒与魔女的 PVE / PVP 一键连招。按职业、模式与场景筛选，或搜索标题、技能、封印物与赛季；点开卡片查看完整攻略、配置清单与连招码。</view>
+    </view>
+
+    <view class="card search-card">
+      <view class="search-box row">
+        <view class="search-icon"></view>
+        <input
+          class="search-input"
+          value="{{q}}"
+          bindinput="onSearchInput"
+          placeholder="搜索标题、标签、技能、封印物、赛季…"
+          placeholder-class="search-ph"
+          confirm-type="search"
+          maxlength="60"
+        />
+        <view wx:if="{{q}}" class="search-clear" bindtap="onClearSearch" hover-class="pressed" role="button">×</view>
+      </view>
+    </view>
+
+    <view class="card filter-card">
+      <view class="filter-row">
+        <view class="filter-label">职业</view>
+        <view class="chips">
+          <view
+            wx:for="{{classOptions}}"
+            wx:key="label"
+            class="chip {{item.active ? 'chip-on' : ''}}"
+            data-key="classId"
+            data-value="{{item.value}}"
+            bindtap="onPickFilter"
+            hover-class="pressed"
+            role="button"
+          >{{item.label}}<text class="chip-count">{{item.count}}</text></view>
+        </view>
+      </view>
+      <view class="filter-row">
+        <view class="filter-label">模式</view>
+        <view class="chips">
+          <view
+            wx:for="{{modeOptions}}"
+            wx:key="label"
+            class="chip {{item.active ? 'chip-on' : ''}}"
+            data-key="mode"
+            data-value="{{item.value}}"
+            bindtap="onPickFilter"
+            hover-class="pressed"
+            role="button"
+          >{{item.label}}<text class="chip-count">{{item.count}}</text></view>
+        </view>
+      </view>
+      <view class="filter-row">
+        <view class="filter-label">场景</view>
+        <view class="chips">
+          <view
+            wx:for="{{tabOptions}}"
+            wx:key="label"
+            class="chip {{item.active ? 'chip-on' : ''}} {{item.disabled ? 'chip-disabled' : ''}}"
+            data-key="tab"
+            data-value="{{item.value}}"
+            bindtap="onPickFilter"
+            hover-class="pressed"
+            role="button"
+          >{{item.label}}<text class="chip-count">{{item.count}}</text></view>
+        </view>
+      </view>
+      <view class="filter-row">
+        <view class="filter-label">推荐</view>
+        <view class="chips">
+          <view
+            wx:for="{{recommendOptions}}"
+            wx:key="label"
+            class="chip {{item.active ? 'chip-on' : ''}}"
+            data-key="recommendedOnly"
+            data-value="{{item.value}}"
+            bindtap="onPickFilter"
+            hover-class="pressed"
+            role="button"
+          >{{item.label}}<text class="chip-count">{{item.count}}</text></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="result-head row between">
+      <view class="result-count">共 <text class="result-num">{{resultCount}}</text> 套连招</view>
+      <view wx:if="{{hasFilters}}" class="result-reset" bindtap="onResetFilters" hover-class="pressed" role="button">重置筛选</view>
+    </view>
+
+    <view wx:if="{{!records.length}}" class="card empty-card">
+      <view class="empty-title">没有找到匹配的连招</view>
+      <view class="empty-text">换个关键词，或清空筛选条件再试试。</view>
+      <view class="empty-btn" bindtap="onResetFilters" hover-class="pressed" role="button">清空筛选</view>
+    </view>
+
+    <view
+      wx:for="{{records}}"
+      wx:key="id"
+      class="card combo-card {{item.expanded ? 'combo-open' : ''}}"
+    >
+      <view
+        class="combo-head"
+        data-id="{{item.id}}"
+        bindtap="onToggleExpand"
+        hover-class="pressed"
+        role="button"
+      >
+        <view class="row between combo-top">
+          <view class="combo-index">NO.{{item.displayNo}}</view>
+          <view class="combo-flags">
+            <text wx:if="{{item.recommended}}" class="flag flag-rec">推荐</text>
+            <text wx:if="{{item.isNew}}" class="flag flag-new">新</text>
+            <text wx:if="{{item.locked}}" class="flag flag-lock">未公开</text>
+            <view class="expand-wrap {{item.expanded ? 'expand-up' : ''}}"></view>
+          </view>
+        </view>
+        <view class="combo-title">{{item.title}}</view>
+        <view class="combo-meta">
+          <text class="meta-chip meta-class">{{item.classLabel}}</text>
+          <text class="meta-chip meta-mode">{{item.modeLabel}}</text>
+          <text class="meta-chip meta-tab">{{item.tabLabel}}</text>
+          <text class="meta-chip">{{item.seasonLabel}}</text>
+          <text wx:if="{{item.sequenceLevel}}" class="meta-chip">序列 {{item.sequenceLevel}}</text>
+          <text wx:if="{{item.archLabel}}" class="meta-chip">{{item.archLabel}}</text>
+          <text wx:if="{{item.customTag}}" class="meta-chip">{{item.customTag}}</text>
+        </view>
+        <view wx:if="{{item.highlights.length}}" class="highlights">
+          <text wx:for="{{item.highlights}}" wx:for-item="tag" wx:key="*this" class="highlight"># {{tag}}</text>
+        </view>
+        <view class="combo-foot row between">
+          <text class="combo-updated">{{item.updatedText}}</text>
+          <text class="combo-toggle">{{item.expanded ? '收起详情' : '展开详情'}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{item.expanded}}" class="combo-body">
+        <view class="detail-section">
+          <view class="detail-title">攻略说明</view>
+          <view wx:if="{{item.guideLines.length}}" class="guide">
+            <view
+              wx:for="{{item.guideLines}}"
+              wx:for-item="line"
+              wx:key="key"
+              class="guide-line {{line.lead ? 'guide-lead' : ''}}"
+            >{{line.text}}</view>
+          </view>
+          <view wx:else class="guide-empty">暂无攻略说明，可参考标签与连招码。</view>
+        </view>
+
+        <view class="detail-section">
+          <view class="detail-title">配置清单</view>
+          <view
+            wx:for="{{item.loadoutGroups}}"
+            wx:for-item="group"
+            wx:key="key"
+            class="loadout-row"
+          >
+            <view class="loadout-label">{{group.label}}</view>
+            <view class="loadout-items">
+              <text wx:if="{{!group.items.length}}" class="loadout-empty">暂无收录</text>
+              <text
+                wx:for="{{group.items}}"
+                wx:for-item="entry"
+                wx:key="*this"
+                class="loadout-tag"
+              >{{entry}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="code-box {{item.locked ? 'code-locked' : ''}}">
+          <view class="row between code-head">
+            <text class="code-label">连招码</text>
+            <text class="code-meta">{{item.codeMeta}}</text>
+          </view>
+          <block wx:if="{{item.locked}}">
+            <view class="code-note">{{item.codeNote}}</view>
+          </block>
+          <block wx:else>
+            <scroll-view scroll-y class="code-scroll {{item.codeLong ? 'code-scroll-long' : ''}}">
+              <text class="code-text" user-select="{{true}}">{{item.code}}</text>
+            </scroll-view>
+            <view
+              class="copy-btn"
+              data-id="{{item.id}}"
+              catchtap="onCopyCode"
+              hover-class="pressed"
+              role="button"
+            >复制连招码</view>
+            <view class="code-note">{{item.codeNote}}</view>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <view class="caption">连招内容由社区整理 · 以游戏内实际为准</view>
+  </view>
+</view>

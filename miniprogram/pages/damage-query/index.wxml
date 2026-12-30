@@ -1,0 +1,226 @@
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="{{navTitle}}" back="{{true}}" dark="{{theme === 'dark'}}" />
+
+  <view class="content">
+    <view class="card pad dq-intro">
+      <view class="dq-kicker">PIGENT · 资料查询</view>
+      <view class="row between dq-intro-head">
+        <view class="heading dq-intro-title">{{meta.title}}</view>
+        <view class="dq-badge ok dq-intro-tag">{{meta.totalText}}</view>
+      </view>
+      <view class="sub dq-lead">{{meta.intro}}</view>
+    </view>
+
+    <view class="card dq-toolbar">
+      <view class="search dq-search row">
+        <text class="dq-search-icon">搜索</text>
+        <input
+          class="field flex dq-input"
+          value="{{q}}"
+          placeholder="{{meta.searchPlaceholder}}"
+          placeholder-class="dq-placeholder"
+          confirm-type="search"
+          bindinput="onSearchInput"
+        />
+        <view
+          wx:if="{{q}}"
+          class="clear center dq-clear"
+          bindtap="onClearSearch"
+          hover-class="dq-pressed"
+          role="button"
+          aria-label="清空搜索"
+        >×</view>
+      </view>
+
+      <view wx:if="{{filterRows.length}}" class="dq-filter-list">
+        <view wx:for="{{filterRows}}" wx:for-item="row" wx:for-index="rowIndex" wx:key="key" class="dq-filter-row">
+          <text class="dq-filter-label">{{row.label}}</text>
+          <scroll-view class="dq-filter-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+            <view class="dq-chips">
+              <view
+                wx:for="{{row.options}}"
+                wx:for-item="opt"
+                wx:for-index="optIndex"
+                wx:key="value"
+                class="dq-chip {{opt.value === row.value ? 'selected' : ''}}"
+                data-key="{{row.key}}"
+                data-value="{{opt.value}}"
+                bindtap="onFilterTap"
+                hover-class="dq-pressed"
+                role="button"
+                aria-label="筛选{{row.label}}：{{opt.label}}"
+              >
+                <text>{{opt.label}}</text>
+                <text class="dq-chip-count">{{opt.count}}</text>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+      </view>
+    </view>
+
+    <view class="row between dq-result-head">
+      <text class="heading">查询结果</text>
+      <view class="row dq-result-side">
+        <text class="small dq-count">{{countText}}</text>
+        <view
+          wx:if="{{hasActiveFilters}}"
+          class="dq-reset"
+          bindtap="onResetFilters"
+          hover-class="dq-pressed"
+          role="button"
+          aria-label="重置搜索与筛选"
+        >重置</view>
+      </view>
+    </view>
+
+    <view wx:if="{{!filtered.length}}" class="card pad dq-empty">
+      <view class="empty">暂无数据</view>
+      <view class="dq-empty-hint">{{meta.emptyText}}</view>
+    </view>
+
+    <view
+      wx:for="{{filtered}}"
+      wx:key="id"
+      class="card dq-card {{selectedId === item.id ? 'dq-card-open' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onToggle"
+      hover-class="dq-pressed"
+      role="button"
+      aria-expanded="{{selectedId === item.id}}"
+      aria-label="{{item.name}}，{{selectedId === item.id ? '收起详情' : '展开详情'}}"
+    >
+      <view class="row between dq-card-head">
+        <view class="row dq-card-name-wrap">
+          <text class="dq-card-name">{{item.name}}</text>
+          <view
+            wx:for="{{item.badges}}"
+            wx:for-item="badge"
+            wx:for-index="badgeIndex"
+            wx:key="label"
+            class="dq-badge {{badge.tone}}"
+          >{{badge.label}}</view>
+        </view>
+        <text class="dq-toggle {{selectedId === item.id ? 'open' : ''}}">{{selectedId === item.id ? '收起' : '详情'}}</text>
+      </view>
+
+      <view wx:if="{{item.preview}}" class="dq-preview">{{item.preview}}</view>
+
+      <view wx:if="{{item.meta.length}}" class="dq-facts dq-card-facts">
+        <view
+          wx:for="{{item.meta}}"
+          wx:for-item="row"
+          wx:for-index="rowIndex"
+          wx:key="label"
+          class="dq-fact"
+        >
+          <text class="dq-fact-label">{{row.label}}</text>
+          <text class="dq-fact-value">{{row.value}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{item.tags.length}}" class="dq-tags">
+        <text
+          wx:for="{{item.tags}}"
+          wx:for-item="tag"
+          wx:for-index="tagIndex"
+          wx:key="*this"
+          class="dq-tag"
+        >{{tag}}</text>
+      </view>
+
+      <view wx:if="{{item.footnote}}" class="dq-footnote">{{item.footnote}}</view>
+
+      <view wx:if="{{selectedId === item.id && detail}}" class="dq-detail">
+        <view
+          wx:for="{{detail.sections}}"
+          wx:for-item="section"
+          wx:for-index="sectionIndex"
+          wx:key="key"
+          class="dq-section"
+        >
+          <view class="dq-section-head">
+            <view class="dq-section-title">{{section.title}}</view>
+            <text wx:if="{{section.countText}}" class="dq-section-count">{{section.countText}}</text>
+          </view>
+
+          <view wx:if="{{section.type === 'facts'}}" class="dq-facts">
+            <view
+              wx:for="{{section.rows}}"
+              wx:for-item="row"
+              wx:for-index="rowIndex"
+              wx:key="label"
+              class="dq-fact {{row.wide ? 'dq-fact-wide' : ''}}"
+            >
+              <text class="dq-fact-label">{{row.label}}</text>
+              <text class="dq-fact-value">{{row.value}}</text>
+            </view>
+          </view>
+
+          <view wx:elif="{{section.type === 'text'}}" class="dq-desc">{{section.text}}</view>
+
+          <view wx:elif="{{section.type === 'tags'}}" class="dq-tags">
+            <text
+              wx:for="{{section.items}}"
+              wx:for-item="tag"
+              wx:for-index="tagIndex"
+              wx:key="*this"
+              class="dq-tag"
+            >{{tag}}</text>
+          </view>
+
+          <view wx:elif="{{section.type === 'lines'}}" class="dq-lines">
+            <view
+              wx:for="{{section.items}}"
+              wx:for-item="line"
+              wx:for-index="lineIndex"
+              wx:key="key"
+              class="dq-line {{section.tone === 'danger' ? 'dq-line-danger' : ''}}"
+            >
+              <text class="dq-line-idx">{{lineIndex + 1}}</text>
+              <text class="dq-line-text">{{line.text}}</text>
+            </view>
+          </view>
+
+          <view wx:elif="{{section.type === 'cards'}}" class="dq-subcards">
+            <view
+              wx:for="{{section.items}}"
+              wx:for-item="card"
+              wx:for-index="cardIndex"
+              wx:key="key"
+              class="dq-subcard"
+            >
+              <view class="row dq-subcard-head">
+                <text class="dq-subcard-title">{{card.title}}</text>
+                <view
+                  wx:for="{{card.badges}}"
+                  wx:for-item="badge"
+                  wx:for-index="badgeIndex"
+                  wx:key="label"
+                  class="dq-badge {{badge.tone}}"
+                >{{badge.label}}</view>
+              </view>
+              <view wx:if="{{card.text}}" class="dq-subcard-text">{{card.text}}</view>
+              <view wx:if="{{card.rows.length}}" class="dq-facts dq-facts-inner">
+                <view
+                  wx:for="{{card.rows}}"
+                  wx:for-item="row"
+                  wx:for-index="rowIndex"
+                  wx:key="label"
+                  class="dq-fact {{row.wide ? 'dq-fact-wide' : ''}}"
+                >
+                  <text class="dq-fact-label">{{row.label}}</text>
+                  <text class="dq-fact-value">{{row.value}}</text>
+                </view>
+              </view>
+              <view wx:if="{{card.note}}" class="dq-note">{{card.note}}</view>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{detail.footer}}" class="dq-detail-foot">{{detail.footer}}</view>
+      </view>
+    </view>
+
+    <text class="caption dq-caption">{{meta.footer}}</text>
+  </view>
+</view>

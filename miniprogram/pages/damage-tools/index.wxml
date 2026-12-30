@@ -1,22 +1,57 @@
-<web-view wx:if="{{url}}" src="{{url}}" bindload="onWebLoad" binderror="onWebError"></web-view>
+<view class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <app-topbar title="伤害计算" back="{{true}}" dark="{{theme === 'dark'}}" />
 
-<view wx:else class="root {{theme === 'dark' ? 'theme-dark' : ''}}">
-  <view class="content state-content">
-    <view wx:if="{{loading}}" class="card state-card">
-      <view class="spinner"></view>
-      <view class="state-title">正在打开伤害工具箱…</view>
-      <view class="state-hint">正在获取一次性登录票据，请稍候</view>
+  <view class="content">
+    <view class="card pad dt-intro">
+      <view class="dt-kicker">PIGENT · DAMAGE TOOLBOX</view>
+      <view class="heading dt-title">学徒 / 魔女 伤害工具箱</view>
+      <view class="sub dt-lead">9 个原生工具，公式与游戏数据复用主项目，界面、交互与记录均为小程序原生实现；不加载网页或外部资源。</view>
+      <view class="dt-note">自身 PVE / PVP 面板会在「桩子测试 / PVP属性分析」中跟随成员档案同步；上传属性截图请先进入游戏角色页面，点击右下角「详细属性」后再截图（屏幕不同可能需要 2–3 张）。</view>
     </view>
 
-    <view wx:elif="{{error}}" class="card state-card" role="alert">
-      <view class="state-title">暂时无法打开伤害工具箱</view>
-      <view class="state-error">{{error}}</view>
-      <view class="retry-btn" bindtap="onRetry" hover-class="pressed" role="button">重试</view>
-      <view class="state-hint">请确认当前微信已绑定俱乐部成员，且账号拥有伤害计算权限；如已绑定仍无法打开，请联系管理员。</view>
+    <view class="row between sectionTitle">
+      <text class="heading">工具箱</text>
+      <text class="small">{{modules.length}} 个模块</text>
     </view>
 
-    <view wx:else class="card state-card">
-      <view class="state-title">正在准备伤害工具箱…</view>
+    <view class="dt-grid">
+      <view
+        wx:for="{{modules}}"
+        wx:key="id"
+        class="card dt-card"
+        data-url="{{item.url}}"
+        bindtap="openModule"
+        hover-class="dt-pressed"
+        role="button"
+        aria-label="{{item.title}}"
+      >
+        <view class="row between dt-card-head">
+          <view class="tile center {{item.color}}">
+            <image class="dt-icon" src="{{item.icon}}" mode="aspectFit" />
+          </view>
+          <text class="dt-seq">{{item.seq}}</text>
+        </view>
+        <view class="bold dt-card-title">{{item.title}}</view>
+        <view class="small dt-card-desc">{{item.desc}}</view>
+      </view>
     </view>
+
+    <view class="row between sectionTitle">
+      <text class="heading">旧版计算器</text>
+      <text class="small">保留</text>
+    </view>
+
+    <view class="card dt-legacy" bindtap="openLegacy" hover-class="dt-pressed" role="button" aria-label="旧版占卜家计算器">
+      <view class="tile center lav dt-legacy-tile">
+        <image class="dt-icon" src="/assets/SlidersHorizontal-blue.png" mode="aspectFit" />
+      </view>
+      <view class="flex">
+        <view class="bold dt-card-title">旧版占卜家计算器</view>
+        <view class="small dt-card-desc">1.4.1 战略服 PVP · 49 项输入</view>
+      </view>
+      <image class="sm" src="{{theme === 'dark' ? '/assets/ChevronRight-snow.png' : '/assets/ChevronRight-gray.png'}}" mode="aspectFit" />
+    </view>
+
+    <view class="caption center">数据来自主项目伤害工具箱 · 仅用于配装参考，实际以游戏内为准</view>
   </view>
 </view>

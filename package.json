@@ -1,10 +1,10 @@
 {
   "name": "pigent-miniapp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "PIGENT 微信报名、签到、公告与活动结果小程序",
   "scripts": {
     "preview": "node scripts/preview-server.mjs",
-    "test": "node --test tests/miniapp-data.test.mjs tests/data-view.test.mjs tests/theme.test.mjs tests/stand-radar.test.mjs tests/raffle-notice.test.mjs"
+    "test": "node --test tests/miniapp-data.test.mjs tests/data-view.test.mjs tests/theme.test.mjs tests/stand-radar.test.mjs tests/raffle-notice.test.mjs tests/damage-native.test.mjs"
   }
 }
