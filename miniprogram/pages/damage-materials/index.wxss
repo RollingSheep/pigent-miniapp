@@ -578,3 +578,226 @@
 .dm-dist-guaranteed .dm-dist-chance {
   color: var(--hot);
 }
+
+/* ------------------------------ 对比：双目标与结算拆解 ------------------------------ */
+
+.dm-target-hint {
+  margin-top: 10rpx;
+}
+
+.dm-target-row {
+  margin-top: 16rpx;
+}
+
+.dm-target-head {
+  margin-bottom: 8rpx;
+}
+
+.dm-count-note {
+  margin-top: 6rpx;
+}
+
+.dm-result-meta {
+  margin-top: 10rpx;
+  font-weight: 600;
+}
+
+.dm-delta-up {
+  color: var(--teal);
+}
+
+.dm-delta-down {
+  color: var(--hot);
+}
+
+.dm-delta-zero {
+  color: var(--sub);
+}
+
+.dm-breakdown {
+  margin-top: 26rpx;
+  padding-top: 22rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.dm-break-head {
+  align-items: center;
+}
+
+.dm-break-note {
+  margin-top: 10rpx;
+}
+
+.dm-break-empty {
+  margin-top: 14rpx;
+  padding: 16rpx;
+  border: 1rpx dashed var(--line);
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.dm-break-row,
+.dm-break-total {
+  margin-top: 16rpx;
+  padding: 16rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.dm-break-title-row {
+  align-items: flex-start;
+  gap: 10rpx;
+}
+
+.dm-break-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.dm-break-title {
+  font-size: 27rpx;
+  line-height: 1.4;
+}
+
+.dm-break-tag {
+  flex-shrink: 0;
+  margin-left: 10rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 10rpx;
+  background: var(--card);
+  color: var(--sub);
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.dm-break-diff {
+  flex-shrink: 0;
+  margin-left: 10rpx;
+  font-weight: 600;
+}
+
+.dm-break-cols {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 12rpx;
+}
+
+.dm-break-col {
+  flex: 1;
+  min-width: 0;
+  padding: 12rpx 14rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 14rpx;
+  background: var(--card);
+}
+
+.dm-break-col.dm-break-win {
+  border-color: var(--teal);
+  background: var(--spot);
+}
+
+.dm-break-side {
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.45;
+  word-break: break-all;
+}
+
+.dm-break-line {
+  margin-top: 4rpx;
+  color: var(--ink);
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+.dm-break-diffrow {
+  align-items: flex-start;
+  gap: 10rpx;
+  margin-top: 10rpx;
+  color: var(--sub);
+  line-height: 1.5;
+}
+
+.dm-break-verdict {
+  flex-shrink: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.dm-break-special {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx dashed var(--line);
+}
+
+.dm-break-totals {
+  margin-top: 24rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.dm-break-sum {
+  margin-top: 12rpx;
+  color: var(--sub);
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.dm-break-sum.dm-delta-up {
+  color: var(--teal);
+}
+
+.dm-break-sum.dm-delta-down {
+  color: var(--hot);
+}
+
+.dm-break-total .dm-break-side + .dm-win-badge {
+  flex-shrink: 0;
+}
+
+.dm-result-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  margin-top: 22rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.dm-result-foot-diff {
+  color: var(--teal);
+}
+
+/* ------------------------------ 合成：全档位总览 ------------------------------ */
+
+.dm-overview-row {
+  margin-top: 14rpx;
+  padding: 16rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.dm-overview-row.dm-overview-active {
+  border-color: var(--teal);
+  background: var(--spot);
+}
+
+.dm-overview-progress {
+  display: flex;
+  gap: 6rpx;
+  margin: 10rpx 0 8rpx;
+}
+
+.dm-overview-progress .dm-progress-seg {
+  height: 10rpx;
+  background: var(--line);
+}
+
+.dm-overview-progress .dm-progress-seg.on {
+  background: var(--hot);
+}

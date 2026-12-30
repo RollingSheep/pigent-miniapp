@@ -41,21 +41,33 @@
             data-mode="{{m.key}}"
             bindtap="onCompareModeTab"
             role="button"
-          >{{m.label}} 目标</view>
+          >{{m.label}} 置顶</view>
         </view>
-        <view class="dm-field-label">选择 {{compare.targetModeLabel}} 目标模板</view>
-        <picker
-          mode="selector"
-          range="{{compare.targetLabels}}"
-          value="{{compare.targetIndex}}"
-          bindchange="onCompareTargetChange"
+        <view class="small dm-target-hint">PVE / PVP 两套目标可分别选择并同时计算；「置顶」只调整结果区先展示哪一口径，不影响另一口径的结果。</view>
+        <view
+          wx:for="{{compare.targetPickers}}"
+          wx:for-item="tp"
+          wx:key="key"
+          class="dm-target-row"
         >
-          <view class="dm-picker row between">
-            <text class="dm-picker-text">{{compare.targetLabel}}</text>
-            <text class="dm-picker-arrow">▾</text>
+          <view class="row between dm-target-head">
+            <text class="bold">{{tp.label}}</text>
+            <text class="small">无词条基准 {{tp.baseText}} 秒伤</text>
           </view>
-        </picker>
-        <view class="small">无词条基准 {{compare.targetBaseText}} 秒伤；切换目标会同时切换模板、基准与修正系数。PVE / PVP 两套口径会同时计算。</view>
+          <picker
+            mode="selector"
+            range="{{tp.targetLabels}}"
+            value="{{tp.targetIndex}}"
+            data-mode="{{tp.targetMode}}"
+            bindchange="onCompareTargetPick"
+          >
+            <view class="dm-picker row between">
+              <text class="dm-picker-text">{{tp.targetLabel}}</text>
+              <text class="dm-picker-arrow">▾</text>
+            </view>
+          </picker>
+        </view>
+        <view class="small">切换目标会同时切换模板、基准与修正系数；PVE / PVP 两套口径会同时计算并完整展示。</view>
       </view>
 
       <view class="dm-action-bar row">
@@ -78,6 +90,7 @@
           </view>
           <text class="small dm-count">{{side.entryCount}} / {{side.maxEntries}} 条词条</text>
         </view>
+        <view class="small dm-count-note">{{side.countText}}</view>
 
         <view class="toggle row dm-mini-toggle dm-type-toggle">
           <view
@@ -185,6 +198,8 @@
           <text class="heading">对比结果</text>
           <text class="tag teal">实时重算</text>
         </view>
+        <view class="small dm-result-meta">{{compare.resultTargetsText}}</view>
+        <view class="small">{{compare.resultBaseText}}</view>
         <view
           wx:for="{{compare.modes}}"
           wx:for-item="mode"
@@ -216,11 +231,123 @@
           </view>
           <view class="dm-verdict {{mode.tied ? '' : 'teal'}}">{{mode.verdict}} · {{mode.leadText}}</view>
         </view>
+
+        <!-- 结算拆解：逐项对比 + 合计与基准 -->
+        <view class="dm-breakdown">
+          <view class="row between dm-break-head">
+            <text class="heading">结算拆解 · 逐项对比</text>
+            <text class="tag off">单条独立测算</text>
+          </view>
+          <view class="small dm-break-note">{{compare.breakdown.note}}</view>
+
+          <view wx:if="{{compare.breakdown.empty}}" class="small dm-break-empty">尚未选择有效词条；请在上方为至少一侧选择词条后查看逐项拆解。</view>
+
+          <view
+            wx:for="{{compare.breakdown.groups}}"
+            wx:for-item="row"
+            wx:key="key"
+            class="dm-break-row"
+          >
+            <view class="row between dm-break-title-row">
+              <view class="row center dm-break-title-wrap">
+                <text class="bold dm-break-title">{{row.label}}</text>
+                <text wx:if="{{row.grade}}" class="dm-grade">{{row.grade}}</text>
+                <text wx:if="{{row.noDamage}}" class="dm-break-tag">不计伤害</text>
+              </view>
+              <text class="small dm-break-diff {{row.pveDiffClass}}">A-B PVE {{row.pveDiffText}}</text>
+            </view>
+            <view class="dm-break-cols">
+              <view class="dm-break-col {{row.leftWinClass}}">
+                <view class="dm-break-side">方案 A · {{row.leftDetailText}}</view>
+                <view class="dm-break-line">PVE {{row.leftPveText}}</view>
+                <view class="dm-break-line">PVP {{row.leftPvpText}}</view>
+              </view>
+              <view class="dm-break-col {{row.rightWinClass}}">
+                <view class="dm-break-side">方案 B · {{row.rightDetailText}}</view>
+                <view class="dm-break-line">PVE {{row.rightPveText}}</view>
+                <view class="dm-break-line">PVP {{row.rightPvpText}}</view>
+              </view>
+            </view>
+            <view class="row between dm-break-diffrow">
+              <text class="small">差值 A-B：PVE {{row.pveDiffText}} · PVP {{row.pvpDiffText}}</text>
+              <text class="small dm-break-verdict">{{row.verdictText}}</text>
+            </view>
+          </view>
+
+          <view wx:if="{{compare.breakdown.special}}" class="dm-break-special">
+            <view class="row between dm-break-title-row">
+              <view class="row center dm-break-title-wrap">
+                <text class="bold dm-break-title">{{compare.breakdown.special.label}}</text>
+                <text class="dm-break-tag">计入面板</text>
+              </view>
+              <text class="small dm-break-diff {{compare.breakdown.special.pveDiffClass}}">A-B PVE {{compare.breakdown.special.pveDiffText}}</text>
+            </view>
+            <view class="dm-break-cols">
+              <view class="dm-break-col {{compare.breakdown.special.leftWinClass}}">
+                <view class="dm-break-side">方案 A · {{compare.breakdown.special.leftDetailText}}</view>
+                <view class="dm-break-line">PVE {{compare.breakdown.special.leftPveText}}</view>
+                <view class="dm-break-line">PVP {{compare.breakdown.special.leftPvpText}}</view>
+              </view>
+              <view class="dm-break-col {{compare.breakdown.special.rightWinClass}}">
+                <view class="dm-break-side">方案 B · {{compare.breakdown.special.rightDetailText}}</view>
+                <view class="dm-break-line">PVE {{compare.breakdown.special.rightPveText}}</view>
+                <view class="dm-break-line">PVP {{compare.breakdown.special.rightPvpText}}</view>
+              </view>
+            </view>
+            <view class="row between dm-break-diffrow">
+              <text class="small">差值 A-B：PVE {{compare.breakdown.special.pveDiffText}} · PVP {{compare.breakdown.special.pvpDiffText}}</text>
+              <text class="small dm-break-verdict">{{compare.breakdown.special.verdictText}}</text>
+            </view>
+          </view>
+
+          <view class="dm-break-totals">
+            <view class="row between">
+              <text class="bold">合计与基准</text>
+              <text class="small">含叠加校准</text>
+            </view>
+            <view
+              wx:for="{{compare.breakdown.totals}}"
+              wx:for-item="total"
+              wx:key="key"
+              class="dm-break-total"
+            >
+              <view class="row between">
+                <text class="bold">{{total.label}} · {{total.targetLabel}}</text>
+                <text class="small">无词条基准 {{total.baseText}} 秒伤</text>
+              </view>
+              <view class="dm-break-cols">
+                <view class="dm-break-col {{total.leftWin ? 'dm-break-win' : ''}}">
+                  <view class="row between">
+                    <text class="dm-break-side">方案 A 合计</text>
+                    <text wx:if="{{total.leftWin}}" class="dm-win-badge">胜</text>
+                  </view>
+                  <view class="dm-break-line">{{total.leftDpsText}} 秒伤</view>
+                  <view class="small">收益 {{total.leftDeltaText}}（{{total.leftPctText}}）</view>
+                </view>
+                <view class="dm-break-col {{total.rightWin ? 'dm-break-win' : ''}}">
+                  <view class="row between">
+                    <text class="dm-break-side">方案 B 合计</text>
+                    <text wx:if="{{total.rightWin}}" class="dm-win-badge">胜</text>
+                  </view>
+                  <view class="dm-break-line">{{total.rightDpsText}} 秒伤</view>
+                  <view class="small">收益 {{total.rightDeltaText}}（{{total.rightPctText}}）</view>
+                </view>
+              </view>
+              <view class="dm-break-sum {{total.abDiffClass}}">{{total.abDiffText}} · {{total.verdictText}}</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="dm-result-foot">
+          <view class="small">{{compare.leftSummary}}</view>
+          <view class="small">{{compare.rightSummary}}</view>
+          <view class="small bold dm-result-foot-diff">{{compare.abDiffText}}</view>
+        </view>
       </view>
 
       <view class="card pad dm-card dm-note-card">
         <view class="bold">口径说明</view>
-        <view class="small">以目标站默认循环秒伤（困难大帝 29,001.3 / 标准玩家 8,657.9）为锚点，按词条带来的面板变化估算等效秒伤。单条误差约 0–4%，多条叠加约 ±5%，仅供对比参考，实际以游戏内为准。</view>
+        <view class="small">以目标站默认循环秒伤（困难大帝 29,001.3 / 标准玩家 8,657.9）为锚点，按词条带来的面板变化估算等效秒伤。智慧、敏捷会自动按目标站换算折成破防、技能增强与穿刺：132 智慧 = 240 破防 + 79 技能增强；239 敏捷 = 444 穿刺；异变词条占 1 条并自动计入面板。单条误差约 0–4%，多条叠加约 ±5%，仅供对比参考，实际以游戏内为准。</view>
       </view>
     </block>
 
@@ -269,6 +396,7 @@
           <text class="heading">保底计数器</text>
           <text class="tag off">{{synthesis.tierLabel}} · {{synthesis.factionLabel}}</text>
         </view>
+        <view class="small dm-gain">{{synthesis.ratesText}}</view>
         <view class="dm-counter">
           <text class="dm-counter-big">{{synthesis.failsText}}</text>
           <text class="dm-counter-label">当前已失败 / 保底上限</text>
@@ -396,9 +524,36 @@
         <view class="small">每格为从现在起「恰好在第 N 手成功」的推算概率：非保底手 = 单次率 × 连续失败概率；最后一手为硬保底，到达即必成。</view>
       </view>
 
+      <view class="card pad dm-card">
+        <view class="row between">
+          <text class="heading">全档位保底与累计</text>
+          <text class="tag off">{{synthesis.factionLabel}}</text>
+        </view>
+        <view class="small dm-gain">{{synthesis.overviewTitle}}；点击任一档位可切换。累计统计按「档位 + 阵营」分槽保存。</view>
+        <view
+          wx:for="{{synthesis.overview}}"
+          wx:for-item="row"
+          wx:key="key"
+          class="dm-overview-row {{row.chosen ? 'dm-overview-active' : ''}}"
+          data-tier="{{row.key}}"
+          bindtap="onSynthTier"
+          role="button"
+        >
+          <view class="row between">
+            <text class="bold">{{row.label}}</text>
+            <text class="tag {{row.guaranteed ? 'plan' : 'off'}}">{{row.statusText}}</text>
+          </view>
+          <view class="dm-overview-progress">
+            <view wx:for="{{row.progress}}" wx:for-item="seg" wx:key="key" class="dm-progress-seg {{seg.on ? 'on' : ''}}"></view>
+          </view>
+          <view class="small">{{row.pityText}} · {{row.rateText}}</view>
+          <view class="small">{{row.statsText}}</view>
+        </view>
+      </view>
+
       <view class="card pad dm-card dm-note-card">
         <view class="bold">口径说明</view>
-        <view class="small">档位综合率与硬保底取自目标站：1+1→2★ 25.72% / 10 手、2+2→3★ 24.72% / 10 手、3+3→4★ 23.91% / 8 手、4+4→5★ 22.88% / 8 手、5+5→6★ 21.92% / 8 手。综合率 = 1 ÷ 期望手数，单次率由「单次率 ÷（1 −（1 − 单次率）^保底手数）= 综合率」反解；到保底手必成。库存、保底与统计仅保存在当前设备。</view>
+        <view class="small">档位综合率与硬保底取自目标站：1+1→2★ 25.72% / 10 手、2+2→3★ 24.72% / 10 手、3+3→4★ 23.91% / 8 手、4+4→5★ 22.88% / 8 手、5+5→6★ 21.92% / 8 手。综合率 = 1 ÷ 期望手数，单次率由「单次率 ÷（1 −（1 − 单次率）^保底手数）= 综合率」反解；到保底手必成。消耗 / 产出按「失败保留一份原料、消耗 1 份；成功消耗 2 份并产出 1 份下一星级」记账，库存最坏消耗与平均消耗均由当前保底进度推算。统计与库存仅保存在当前设备。</view>
       </view>
     </block>
   </view>

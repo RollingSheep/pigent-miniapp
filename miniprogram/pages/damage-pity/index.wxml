@@ -21,71 +21,113 @@
       <view class="overview-hint">{{overviewText}}</view>
     </view>
 
-    <view wx:for="{{groups}}" wx:key="id" class="card group-card">
-      <view class="group-head">
-        <view class="flex">
-          <view class="group-title">{{item.title}}</view>
-          <view class="group-note">{{item.note}}</view>
+    <block wx:for="{{groups}}" wx:key="id">
+      <view wx:if="{{item.sectionStart}}" class="section-head">
+        <view class="section-kicker">{{item.sectionKicker}}</view>
+        <view class="section-title">{{item.sectionTitle}}</view>
+        <view class="section-note">{{item.sectionNote}}</view>
+      </view>
+      <view class="card group-card">
+        <view class="group-head">
+          <view class="flex">
+            <view class="group-title">{{item.title}}</view>
+            <view class="group-note">{{item.note}}</view>
+          </view>
+          <view class="group-badge">{{item.badge}}</view>
         </view>
-        <view class="group-badge">{{item.badge}}</view>
+
+        <view
+          wx:for="{{item.rows}}"
+          wx:for-item="row"
+          wx:key="id"
+          class="pity-row {{row.ready ? 'is-ready' : ''}} {{row.hasPity ? '' : 'is-quiet'}}"
+        >
+          <view class="row between row-head">
+            <view class="row-label">{{row.label}}</view>
+            <view wx:if="{{row.ready}}" class="ready-chip">下一手必出</view>
+            <view wx:elif="{{!row.hasPity}}" class="quiet-chip">无保底</view>
+          </view>
+
+          <view class="metrics">
+            <view class="metric">
+              <view class="metric-label">单次概率</view>
+              <view class="metric-value">{{row.rate}}</view>
+            </view>
+            <view class="metric">
+              <view class="metric-label">保底手数</view>
+              <view class="metric-value">{{row.pityText}}</view>
+            </view>
+            <view class="metric">
+              <view class="metric-label">当前失败</view>
+              <view class="metric-value">{{row.failsText}}</view>
+            </view>
+            <view class="metric">
+              <view class="metric-label">还差必出</view>
+              <view class="metric-value {{row.ready ? 'metric-hot' : ''}}">{{row.remainingText}}</view>
+            </view>
+          </view>
+
+          <view wx:if="{{row.hasPity}}" class="progress-track">
+            <view class="progress-fill {{row.ready ? 'progress-ready' : ''}}" style="width: {{row.percent}}%;"></view>
+          </view>
+
+          <view class="row-foot row between">
+            <view class="row-status">{{row.status}}</view>
+            <view wx:if="{{row.hasPity}}" class="row-actions">
+              <view
+                class="btn btn-soft {{row.ready ? 'btn-disabled' : ''}}"
+                data-id="{{row.id}}"
+                bindtap="onFail"
+                hover-class="pressed"
+                role="button"
+              >失败 +1</view>
+              <view
+                class="btn btn-ghost"
+                data-id="{{row.id}}"
+                bindtap="onResetRow"
+                hover-class="pressed"
+                role="button"
+              >出了清零</view>
+            </view>
+          </view>
+        </view>
       </view>
 
-      <view
-        wx:for="{{item.rows}}"
-        wx:for-item="row"
-        wx:key="id"
-        class="pity-row {{row.ready ? 'is-ready' : ''}} {{row.hasPity ? '' : 'is-quiet'}}"
-      >
-        <view class="row between row-head">
-          <view class="row-label">{{row.label}}</view>
-          <view wx:if="{{row.ready}}" class="ready-chip">下一手必出</view>
-          <view wx:elif="{{!row.hasPity}}" class="quiet-chip">无保底</view>
+        <view wx:if="{{item.blessingAfter}}" class="card bless-card">
+        <view class="group-head">
+          <view class="flex">
+            <view class="group-title">恩赐效果参考</view>
+            <view class="group-note">按部位查看各恩赐数量档位的效果与出现概率。该表没有可累计的保底手数，仅作概率查表。</view>
+          </view>
+          <view class="group-badge">{{blessingTabs.length}} 部位</view>
         </view>
 
-        <view class="metrics">
-          <view class="metric">
-            <view class="metric-label">单次概率</view>
-            <view class="metric-value">{{row.rate}}</view>
-          </view>
-          <view class="metric">
-            <view class="metric-label">保底手数</view>
-            <view class="metric-value">{{row.pityText}}</view>
-          </view>
-          <view class="metric">
-            <view class="metric-label">当前失败</view>
-            <view class="metric-value">{{row.failsText}}</view>
-          </view>
-          <view class="metric">
-            <view class="metric-label">还差必出</view>
-            <view class="metric-value {{row.ready ? 'metric-hot' : ''}}">{{row.remainingText}}</view>
-          </view>
+        <view class="slot-tabs">
+          <view
+            wx:for="{{blessingTabs}}"
+            wx:key="name"
+            class="slot-tab {{item.active ? 'slot-on' : ''}}"
+            data-slot="{{item.name}}"
+            bindtap="onPickSlot"
+            hover-class="pressed"
+            role="button"
+          >{{item.name}}<text class="slot-count">{{item.count}}</text></view>
         </view>
 
-        <view wx:if="{{row.hasPity}}" class="progress-track">
-          <view class="progress-fill {{row.ready ? 'progress-ready' : ''}}" style="width: {{row.percent}}%;"></view>
-        </view>
-
-        <view class="row-foot row between">
-          <view class="row-status">{{row.status}}</view>
-          <view wx:if="{{row.hasPity}}" class="row-actions">
-            <view
-              class="btn btn-soft {{row.ready ? 'btn-disabled' : ''}}"
-              data-id="{{row.id}}"
-              bindtap="onFail"
-              hover-class="pressed"
-              role="button"
-            >失败 +1</view>
-            <view
-              class="btn btn-ghost"
-              data-id="{{row.id}}"
-              bindtap="onResetRow"
-              hover-class="pressed"
-              role="button"
-            >出了清零</view>
+        <view class="bless-table">
+          <view class="bless-row bless-head">
+            <text class="bless-c1 bless-head-cell">恩赐数量</text>
+            <text class="bless-c2 bless-head-cell">恩赐效果</text>
+            <text class="bless-c3 bless-head-cell">出现概率</text>
+          </view>
+          <view wx:for="{{blessingRows}}" wx:key="key" class="bless-row">
+            <text class="bless-c1">{{item.count}} 条</text>
+            <text class="bless-c2">{{item.effect}}</text>
+            <text class="bless-c3">{{item.rate}}</text>
           </view>
         </view>
       </view>
-    </view>
+    </block>
 
     <view class="card fool-card {{fool.ready ? 'is-ready' : ''}}">
       <view class="group-head">
@@ -168,41 +210,6 @@
       </view>
     </view>
 
-    <view class="card bless-card">
-      <view class="group-head">
-        <view class="flex">
-          <view class="group-title">恩赐效果参考</view>
-          <view class="group-note">按部位查看各恩赐数量档位的效果与出现概率。该表没有可累计的保底手数，仅作概率查表。</view>
-        </view>
-        <view class="group-badge">{{blessingTabs.length}} 部位</view>
-      </view>
-
-      <view class="slot-tabs">
-        <view
-          wx:for="{{blessingTabs}}"
-          wx:key="name"
-          class="slot-tab {{item.active ? 'slot-on' : ''}}"
-          data-slot="{{item.name}}"
-          bindtap="onPickSlot"
-          hover-class="pressed"
-          role="button"
-        >{{item.name}}<text class="slot-count">{{item.count}}</text></view>
-      </view>
-
-      <view class="bless-table">
-        <view class="bless-row bless-head">
-          <text class="bless-c1 bless-head-cell">恩赐数量</text>
-          <text class="bless-c2 bless-head-cell">恩赐效果</text>
-          <text class="bless-c3 bless-head-cell">出现概率</text>
-        </view>
-        <view wx:for="{{blessingRows}}" wx:key="key" class="bless-row">
-          <text class="bless-c1">{{item.count}} 条</text>
-          <text class="bless-c2">{{item.effect}}</text>
-          <text class="bless-c3">{{item.rate}}</text>
-        </view>
-      </view>
-    </view>
-
     <view class="card rules-card">
       <view class="row between rules-head" bindtap="toggleRules" hover-class="pressed" role="button">
         <view class="group-title">保底规则与数据说明</view>
@@ -212,7 +219,7 @@
         <view class="rule-item">1. 单次概率为对应档位的公示概率，各手独立计算，不代表累计概率；触发保底的那一手必出。</view>
         <view class="rule-item">2. 累计失败达到“保底手数 − 1”次后，下一手必出。例如 8 手保底 = 连续失败 7 次后，第 8 手必出；“还差必出”按还需失败的次数显示。</view>
         <view class="rule-item">3. 无保底档位（如 0 条非凡）只提供概率参考，不累计失败次数；恩赐效果表同样没有可累计的保底手数。</view>
-        <view class="rule-item">4. 愚者按等效 4+4 累计：4+4 每手 ×1、5+3 每手 ×0.2、5+5 每手 ×5、6+6 每手 ×25；折算进度达到 {{fool.limit}} 手触发保底。4+4 单次愚者概率 {{fool.rate}}，稀有词条（3+3 例）不累计愚者进度。</view>
+        <view class="rule-item">4. 愚者按等效 4+4 累计：4+4 每手 ×1、5+3 每手 ×0.2、5+5 每手 ×5、6+6 每手 ×25；折算进度达到 {{fool.limit}} 手触发保底。4+4 单次愚者概率 {{fool.rate}}，保底 {{fool.limit}} 手；稀有词条（3+3 例）单次概率 1.95%，保底 73 手，且不累计愚者进度。</view>
         <view class="rule-item">5. 失败次数与愚者次数保存在当前设备的微信本地存储，重新打开小程序会自动恢复；清除小程序数据或更换设备不会保留。点“清空全部记录”会先二次确认，只清空记录，保留恩赐参考表。</view>
         <view class="rule-foot">数据依据游戏公示的概率与保底档位整理；版本调整时以游戏内说明为准。</view>
       </view>

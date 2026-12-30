@@ -55,6 +55,41 @@
   line-height: 1.65;
 }
 
+.intro-stats {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+
+.intro-stat {
+  flex: 1;
+  min-width: 0;
+  padding: 14rpx 16rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.stat-label {
+  color: var(--sub);
+  font-size: 21rpx;
+  line-height: 1.4;
+}
+
+.stat-value {
+  margin-top: 4rpx;
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.stat-date {
+  font-family: inherit;
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
 /* 搜索 */
 .search-card {
   margin-top: 20rpx;
@@ -183,6 +218,135 @@
   opacity: 0.38;
 }
 
+/* 高级筛选（人脉 / 秘偶 / 封印物 / 赛季 / 序列 / 流派 / 连招码） */
+.filter-more-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  min-height: 80rpx;
+  margin-top: 16rpx;
+  padding: 12rpx 18rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.filter-more-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.filter-more-title {
+  color: var(--ink);
+  font-size: 25rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.filter-more-hint {
+  margin-top: 2rpx;
+  color: var(--sub);
+  font-size: 20rpx;
+  line-height: 1.4;
+}
+
+.filter-more-arrow {
+  flex-shrink: 0;
+  width: 13rpx;
+  height: 13rpx;
+  margin: 0 6rpx 8rpx;
+  border-right: 4rpx solid var(--sub);
+  border-bottom: 4rpx solid var(--sub);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.filter-more-up {
+  margin-bottom: 0;
+  margin-top: 8rpx;
+  transform: rotate(-135deg);
+}
+
+.filter-summary {
+  margin-top: 12rpx;
+  padding: 12rpx 18rpx;
+  border-radius: 16rpx;
+  background: var(--spot);
+  color: var(--teal);
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.facet-panel {
+  padding-top: 6rpx;
+}
+
+.facet-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx 16rpx;
+  padding-top: 14rpx;
+}
+
+.facet-item {
+  width: calc(50% - 8rpx);
+  min-width: 0;
+}
+
+.facet-label {
+  margin-bottom: 6rpx;
+  color: var(--sub);
+  font-size: 21rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.facet-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+  min-height: 70rpx;
+  padding: 0 14rpx 0 16rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 16rpx;
+  background: var(--alt);
+  color: var(--sub);
+}
+
+.facet-picker-on {
+  border-color: transparent;
+  background: var(--spot);
+  color: var(--teal);
+}
+
+.facet-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 24rpx;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.facet-picker-on .facet-value {
+  font-weight: 700;
+}
+
+.facet-arrow {
+  flex-shrink: 0;
+  color: var(--sub);
+  font-size: 20rpx;
+}
+
+.facet-picker-on .facet-arrow {
+  color: var(--teal);
+}
+
 /* 结果数 */
 .result-head {
   margin: 26rpx 6rpx 4rpx;
@@ -190,8 +354,11 @@
 }
 
 .result-count {
+  flex: 1;
+  min-width: 0;
   color: var(--sub);
   font-size: 25rpx;
+  line-height: 1.5;
 }
 
 .result-num {
@@ -199,6 +366,11 @@
   font-family: Arial, sans-serif;
   font-size: 31rpx;
   font-weight: 700;
+}
+
+.result-extra {
+  color: var(--sub);
+  font-size: 22rpx;
 }
 
 .result-reset {

@@ -10,26 +10,60 @@
         </view>
         <view class="tag teal">原生计算器</view>
       </view>
-      <view class="small">复用主项目伤害引擎与数据，本机实时计算；自身属性面板随成员档案保存。调整技能、目标或面板后结果立即更新。</view>
+      <view class="small">{{isPve ? '按当前技能、面板属性与目标坦度估算期望伤害。连招秒伤按 240 秒「三星云一键连招」模拟，单技能为当前所选技能单次完整结算。' : '使用独立的 PVP 面板与标准玩家目标，可在「期望秒伤」与当前技能之间切换；PVE / PVP 配置互不覆盖。'}}</view>
     </view>
 
     <!-- 结果 -->
     <view class="card dc-result dc-hero">
       <view class="row between dc-result-head">
-        <view class="dc-result-label">{{heroLabel}}</view>
+        <view class="flex">
+          <view class="eyebrow">RESULT</view>
+          <view class="dc-result-label">{{heroLabel}}</view>
+        </view>
+        <view class="toggle dc-metric-toggle">
+          <view
+            wx:for="{{metricOptions}}"
+            wx:key="id"
+            class="flex center segment {{metric === item.id ? 'chosen' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onMetricTap"
+            hover-class="pressed"
+            role="button"
+          >{{item.label}}</view>
+        </view>
+      </view>
+      <view class="dc-result-value dc-hero-value {{heroKind === 'combo' ? 'is-combo' : 'is-skill'}}">{{heroValue}}</view>
+      <view class="dc-hero-unit">{{heroUnit}}</view>
+      <view class="row dc-result-tags">
         <view class="tag teal">{{heroTag}}</view>
       </view>
-      <view class="dc-result-value dc-hero-value">{{heroValue}}</view>
-      <view class="muted tiny">{{heroSub}}</view>
-    </view>
 
-    <view class="card dc-result dc-single">
-      <view class="row between dc-result-head">
-        <view class="dc-result-label">单技能期望伤害</view>
-        <view class="tag off">{{isPve ? '参考口径' : '单次完整结算'}}</view>
+      <view class="dc-stat-grid">
+        <view wx:for="{{miniStats}}" wx:key="label" class="dc-stat">
+          <view class="dc-stat-label">{{item.label}}</view>
+          <view class="dc-stat-value">{{item.value}}</view>
+        </view>
       </view>
-      <view class="dc-result-value dc-single-value">{{singleValue}}</view>
-      <view class="muted tiny">{{singleSub}}</view>
+
+      <view wx:if="{{singleStrip}}" class="dc-single-strip">
+        <view class="dc-subhead">{{singleStrip.label}}</view>
+        <view class="dc-stat-grid">
+          <view wx:for="{{singleStrip.stats}}" wx:key="label" class="dc-stat">
+            <view class="dc-stat-label">{{item.label}}</view>
+            <view class="dc-stat-value">{{item.value}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="dc-rates">
+        <view wx:for="{{rates}}" wx:key="label" class="dc-rate">
+          <view class="dc-rate-label">{{item.label}}</view>
+          <view class="dc-rate-value">{{item.value}}</view>
+          <view class="dc-rate-note">{{item.note}}</view>
+        </view>
+      </view>
+      <view class="dc-result-foot">{{resultFootnote}}</view>
+      <view class="dc-status {{statusWarn ? 'warn' : ''}}">{{statusText}}</view>
     </view>
 
     <view class="card pad dc-meta">
@@ -41,23 +75,132 @@
         <text class="muted">当前技能</text>
         <text class="dc-meta-value">{{skillName}} · {{skillLevelDisplay}} 级 · 冷却 {{skillCooldownText}} 秒</text>
       </view>
-      <view class="dc-meta-row">
+      <view wx:if="{{hasCombo}}" class="dc-meta-row">
         <text class="muted">连招</text>
         <text class="dc-meta-value">{{comboName}} · {{comboDurationText}} 秒 · 研习覆盖率 {{studyCoverageText}}</text>
       </view>
-      <view class="dc-meta-row">
+      <view wx:if="{{hasCombo}}" class="dc-meta-row">
         <text class="muted">模拟总伤害</text>
         <text class="dc-meta-value">{{comboTotalText}}</text>
       </view>
-      <view class="dc-status {{statusWarn ? 'warn' : ''}}">{{statusText}}</view>
+    </view>
+
+    <!-- 结算拆解 -->
+    <view class="card pad dc-section">
+      <view class="row between dc-section-head">
+        <view class="flex">
+          <view class="eyebrow">BREAKDOWN</view>
+          <view class="dc-section-title">{{breakdown.title}}</view>
+          <view class="muted tiny dc-section-desc">{{breakdown.desc}}</view>
+        </view>
+        <view class="tag off">{{breakdown.skillName}}</view>
+      </view>
+
+      <view wx:for="{{breakdown.comboRows}}" wx:key="label" class="dc-bd-row {{item.emph ? 'emph' : ''}}">
+        <view class="dc-bd-main">
+          <view class="dc-bd-label">{{item.label}}</view>
+          <view class="dc-bd-note">{{item.note}}</view>
+        </view>
+        <view class="dc-bd-value">{{item.value}}</view>
+      </view>
+
+      <view wx:if="{{breakdown.hasCombo}}" class="dc-subhead">单技能结算拆解</view>
+
+      <view wx:for="{{breakdown.items}}" wx:key="key" class="dc-bd-row">
+        <view class="dc-bd-main">
+          <view class="dc-bd-label">{{item.label}}</view>
+          <view class="dc-bd-note">{{item.note}}</view>
+        </view>
+        <view class="dc-bd-value">{{item.value}}</view>
+      </view>
+      <view wx:if="{{breakdown.items.length === 0}}" class="dc-empty">{{breakdown.emptyText}}</view>
+    </view>
+
+    <!-- 连招构成 / 分段明细 -->
+    <view class="card pad dc-section">
+      <view class="row between dc-section-head">
+        <view class="flex">
+          <view class="eyebrow">{{segmentsCard.kicker}}</view>
+          <view class="dc-section-title">{{segmentsCard.title}}</view>
+          <view class="muted tiny dc-section-desc">{{segmentsCard.desc}}</view>
+        </view>
+        <view class="tag off">{{segmentsCard.tag}}</view>
+      </view>
+
+      <block wx:if="{{segmentsCard.useCombo}}">
+        <view wx:for="{{segmentsCard.comboRows}}" wx:key="index" class="dc-seg-row">
+          <view class="dc-seg-main">
+            <view class="row dc-seg-title">
+              <text class="dc-seg-name">{{item.name}}</text>
+              <text class="dc-seg-cond">{{item.tag}}</text>
+            </view>
+            <view class="dc-seg-meta">{{item.meta}}</view>
+          </view>
+          <view class="dc-seg-side">
+            <view class="dc-seg-dmg">{{item.total}}</view>
+            <view class="dc-seg-share">
+              <view class="dc-seg-bar"><view class="dc-seg-fill" style="width: {{item.shareWidth}}"></view></view>
+              <text class="dc-seg-pct">{{item.shareText}}</text>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{segmentsCard.comboRows.length === 0}}" class="dc-empty">{{segmentsCard.comboEmpty}}</view>
+
+        <view class="dc-details-toggle" bindtap="toggleSegmentDetails" hover-class="pressed" role="button">
+          {{segmentDetailOpen ? '收起' : '展开'}}单技能分段明细（{{segmentsCard.skillLabel}}）
+        </view>
+        <block wx:if="{{segmentDetailOpen}}">
+          <view wx:for="{{segmentsCard.segmentRows}}" wx:key="index" class="dc-seg-row">
+            <view class="dc-seg-main">
+              <view class="row dc-seg-title">
+                <text class="dc-seg-name">{{item.name}}</text>
+                <text wx:if="{{item.condition}}" class="dc-seg-cond">{{item.condition}}</text>
+              </view>
+              <view class="dc-seg-meta">{{item.meta}}</view>
+            </view>
+            <view class="dc-seg-side">
+              <view class="dc-seg-dmg">{{item.damage}}</view>
+              <view class="dc-seg-share">
+                <view class="dc-seg-bar"><view class="dc-seg-fill" style="width: {{item.shareWidth}}"></view></view>
+                <text class="dc-seg-pct">{{item.shareText}}</text>
+              </view>
+            </view>
+          </view>
+          <view wx:if="{{segmentsCard.segmentRows.length === 0}}" class="dc-empty">{{segmentsCard.segmentEmpty}}</view>
+        </block>
+      </block>
+
+      <block wx:else>
+        <view wx:for="{{segmentsCard.segmentRows}}" wx:key="index" class="dc-seg-row">
+          <view class="dc-seg-main">
+            <view class="row dc-seg-title">
+              <text class="dc-seg-name">{{item.name}}</text>
+              <text wx:if="{{item.condition}}" class="dc-seg-cond">{{item.condition}}</text>
+            </view>
+            <view class="dc-seg-meta">{{item.meta}}</view>
+          </view>
+          <view class="dc-seg-side">
+            <view class="dc-seg-dmg">{{item.damage}}</view>
+            <view class="dc-seg-share">
+              <view class="dc-seg-bar"><view class="dc-seg-fill" style="width: {{item.shareWidth}}"></view></view>
+              <text class="dc-seg-pct">{{item.shareText}}</text>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{segmentsCard.segmentRows.length === 0}}" class="dc-empty">{{segmentsCard.segmentEmpty}}</view>
+      </block>
     </view>
 
     <!-- 技能与计算条件 -->
     <view class="card pad dc-section">
       <view class="row between dc-section-head">
-        <view class="dc-section-title">技能与计算条件</view>
+        <view class="flex">
+          <view class="eyebrow">SKILL</view>
+          <view class="dc-section-title">技能配置</view>
+        </view>
         <view class="dc-reset" bindtap="onReset" hover-class="pressed" role="button">恢复默认条件</view>
       </view>
+      <view class="muted tiny dc-section-desc">每个技能按当前面板与目标独立结算；切换职业 / 技能时高级开关恢复该技能自身默认值。</view>
 
       <view class="dc-field-block">
         <view class="dc-field-label">职业</view>
@@ -97,17 +240,9 @@
             placeholder-class="dc-placeholder"
           />
         </view>
-        <view wx:if="{{isRecordExile}}" class="form-field">
-          <view class="dc-field-label">记录·放逐阶数（1–4）</view>
-          <input
-            class="dc-input"
-            type="number"
-            value="{{rank}}"
-            bindinput="onRankInput"
-            bindblur="onRankBlur"
-            placeholder="4"
-            placeholder-class="dc-placeholder"
-          />
+        <view class="form-field">
+          <view class="dc-field-label">当前指标</view>
+          <view class="dc-static-value">{{metric === 'combo' ? '连招 / 期望秒伤' : '单技能完整结算'}}</view>
         </view>
       </view>
 
@@ -145,27 +280,65 @@
         </view>
       </view>
 
-      <view class="muted tiny dc-note">天赋树、封印物与自定义连招保持引擎默认（默认 240 秒三星云一键连招）；记录·放逐阶数仅在选中该技能时显示。</view>
+      <view class="dc-rule-list">
+        <view wx:for="{{skillMetaRows}}" wx:key="label" class="dc-rule-row">
+          <text class="muted">{{item.label}}</text>
+          <text class="dc-rule-value">{{item.value}}</text>
+        </view>
+      </view>
+      <view wx:if="{{skillEffectsText}}" class="muted tiny dc-note">{{skillEffectsText}}</view>
+
+      <view class="dc-details-toggle" bindtap="toggleSkillAdvanced" hover-class="pressed" role="button">
+        {{skillAdvancedOpen ? '收起' : '展开'}}技能高级参数（目标数 / 连招加成 / 条件开关）
+      </view>
+      <block wx:if="{{skillAdvancedOpen}}">
+        <view class="form-grid">
+          <view class="form-field">
+            <view class="dc-field-label">命中目标数（1–99）</view>
+            <input class="dc-input" type="number" value="{{skillFlagValues.hitTargets}}" data-key="hitTargets" bindinput="onSkillFlagInput" bindblur="onSkillFlagBlur" placeholder="1" placeholder-class="dc-placeholder" />
+          </view>
+          <view class="form-field">
+            <view class="dc-field-label">满额目标数（1–99）</view>
+            <input class="dc-input" type="number" value="{{skillFlagValues.fullTargets}}" data-key="fullTargets" bindinput="onSkillFlagInput" bindblur="onSkillFlagBlur" placeholder="1" placeholder-class="dc-placeholder" />
+          </view>
+          <view class="form-field">
+            <view class="dc-field-label">阵营基础倍率（×）</view>
+            <input class="dc-input" type="digit" value="{{skillFlagValues.factionBase}}" data-key="factionBase" bindinput="onSkillFlagInput" bindblur="onSkillFlagBlur" placeholder="1" placeholder-class="dc-placeholder" />
+          </view>
+          <view class="form-field">
+            <view class="dc-field-label">连招额外增伤（%）</view>
+            <input class="dc-input" type="digit" value="{{skillFlagValues.comboBonus}}" data-key="comboBonus" bindinput="onSkillFlagInput" bindblur="onSkillFlagBlur" placeholder="0" placeholder-class="dc-placeholder" />
+          </view>
+          <view wx:if="{{isRecordExile}}" class="form-field">
+            <view class="dc-field-label">记录·放逐阶数（1–4）</view>
+            <input class="dc-input" type="number" value="{{rank}}" bindinput="onRankInput" bindblur="onRankBlur" placeholder="4" placeholder-class="dc-placeholder" />
+          </view>
+        </view>
+        <view class="muted tiny dc-note">命中目标数超过满额目标数时按目标数折算；连招额外增伤直接填百分数；以上开关仅影响带对应条件的技能段，默认值即可覆盖大多数技能。</view>
+      </block>
     </view>
 
     <!-- 目标 -->
     <view class="card pad dc-section">
       <view class="row between dc-section-head">
-        <view class="dc-section-title">目标</view>
+        <view class="flex">
+          <view class="eyebrow">TARGET</view>
+          <view class="dc-section-title">目标数据</view>
+        </view>
         <view class="tag off">{{isPve ? 'PVE 首领' : 'PVP 玩家'}}</view>
       </view>
+      <view class="muted tiny dc-section-desc">{{isPve ? 'PVE 默认使用困难大帝木桩；切换预设会按预设重新生成目标，手动修改字段后以当前输入为准。' : 'PVP 默认使用标准玩家模板；切换预设会按预设重新生成目标，手动修改字段后以当前输入为准。'}}</view>
 
-      <view class="dc-field-block">
-        <view class="dc-field-label">目标预设</view>
-        <picker mode="selector" range="{{targetNames}}" value="{{targetIndex}}" bindchange="onTargetChange">
-          <view class="dc-picker">
-            <text class="dc-picker-value">{{targetName}}</text>
-            <text class="dc-picker-arrow">切换 ›</text>
-          </view>
-        </picker>
-      </view>
-
-      <view class="form-grid">
+      <view class="form-grid dc-target-controls">
+        <view class="form-field">
+          <view class="dc-field-label">目标预设</view>
+          <picker mode="selector" range="{{targetNames}}" value="{{targetIndex}}" bindchange="onTargetChange">
+            <view class="dc-picker">
+              <text class="dc-picker-value">{{targetName}}</text>
+              <text class="dc-picker-arrow">切换 ›</text>
+            </view>
+          </picker>
+        </view>
         <view class="form-field">
           <view class="dc-field-label">目标等级（1–{{targetMaxLevel}}）</view>
           <input
@@ -180,7 +353,150 @@
         </view>
       </view>
 
+      <view class="dc-target-meta">
+        <view wx:for="{{targetMeta.tags}}" wx:key="*this" class="dc-meta-chip {{item === '已手动调整' ? 'manual' : ''}}">{{item}}</view>
+      </view>
+      <view wx:if="{{targetMeta.manualText}}" class="dc-notice warn-note">{{targetMeta.manualText}}</view>
       <view class="muted tiny dc-note">{{targetHint}}</view>
+
+      <view class="dc-field-block dc-target-fields-head">
+        <view class="dc-field-label">目标属性（可手动编辑）</view>
+      </view>
+      <view class="form-grid">
+        <view wx:for="{{targetFields}}" wx:key="key" class="form-field">
+          <view class="dc-field-label">{{item.label}}<text wx:if="{{item.unit}}" class="dc-field-unit">（{{item.unit}}）</text></view>
+          <input
+            class="dc-input"
+            type="digit"
+            value="{{targetValues[item.key]}}"
+            data-key="{{item.key}}"
+            bindinput="onTargetFieldInput"
+            bindblur="onTargetFieldBlur"
+            placeholder="0"
+            placeholder-class="dc-placeholder"
+          />
+          <view wx:if="{{item.hint}}" class="dc-field-hint">{{item.hint}}</view>
+        </view>
+      </view>
+
+      <view class="dc-details-toggle" bindtap="toggleTargetExtra" hover-class="pressed" role="button">
+        {{targetExtraOpen ? '收起' : '展开'}}更多目标属性（弱点 / 规避 / 修正）
+      </view>
+      <block wx:if="{{targetExtraOpen}}">
+        <view class="form-grid">
+          <view wx:for="{{targetExtraFields}}" wx:key="key" class="form-field">
+            <view class="dc-field-label">{{item.label}}<text wx:if="{{item.unit}}" class="dc-field-unit">（{{item.unit}}）</text></view>
+            <input
+              class="dc-input"
+              type="digit"
+              value="{{targetValues[item.key]}}"
+              data-key="{{item.key}}"
+              bindinput="onTargetFieldInput"
+              bindblur="onTargetFieldBlur"
+              placeholder="{{item.key === 'defenseCorrection' ? '1' : '0'}}"
+              placeholder-class="dc-placeholder"
+            />
+            <view wx:if="{{item.hint}}" class="dc-field-hint">{{item.hint}}</view>
+          </view>
+        </view>
+        <view class="muted tiny dc-note">未在预设中提供的隐藏项按 0 处理；副本若改写防御修正等参数，可在此手动填写。</view>
+      </block>
+    </view>
+
+    <!-- 高级配置：天赋 / 封印物 / 配装建议 -->
+    <view class="card pad dc-section">
+      <view class="row between dc-section-head dc-adv-head" bindtap="toggleAdvanced" hover-class="pressed" role="button">
+        <view class="flex">
+          <view class="eyebrow">ADVANCED</view>
+          <view class="dc-section-title">高级配置 · 天赋 / 封印物 / 配装建议</view>
+        </view>
+        <view class="tag off">可选 · {{advancedOpen ? '收起' : '展开'}}</view>
+      </view>
+
+      <block wx:if="{{advancedOpen}}">
+        <view class="dc-adv-block">
+          <view class="dc-subhead">天赋</view>
+          <view class="form-grid">
+            <view class="form-field">
+              <view class="dc-field-label">天赋流派</view>
+              <picker mode="selector" range="{{talentPathOptions}}" range-key="label" value="{{talents.pathIndex}}" bindchange="onTalentPathChange">
+                <view class="dc-picker">
+                  <text class="dc-picker-value">{{talents.pathLabel}}</text>
+                  <text class="dc-picker-arrow">切换 ›</text>
+                </view>
+              </picker>
+            </view>
+            <view class="form-field">
+              <view class="dc-field-label">生效序列层（1–10）</view>
+              <input class="dc-input" type="number" value="{{talentSeqInput}}" bindinput="onTalentSeqInput" bindblur="onTalentSeqBlur" placeholder="8" placeholder-class="dc-placeholder" />
+            </view>
+            <view class="form-field">
+              <view class="dc-field-label">天赋星空能量（0–10）</view>
+              <input class="dc-input" type="number" value="{{talentStarInput}}" bindinput="onTalentStarInput" bindblur="onTalentStarBlur" placeholder="3" placeholder-class="dc-placeholder" />
+            </view>
+          </view>
+          <view wx:if="{{talents.levels.length === 0}}" class="muted tiny dc-note">{{talents.emptyText}}</view>
+          <view wx:for="{{talents.levels}}" wx:key="level" wx:for-item="levelItem" class="dc-talent-level {{levelItem.disabled ? 'is-disabled' : ''}}">
+            <view class="dc-talent-seq">{{levelItem.label}}</view>
+            <view class="dc-talent-list">
+              <view
+                wx:for="{{levelItem.items}}"
+                wx:key="id"
+                wx:for-item="talent"
+                class="dc-talent-item {{talent.checked ? 'checked' : ''}} {{talent.disabled ? 'disabled' : ''}}"
+                data-level="{{levelItem.level}}"
+                data-id="{{talent.id}}"
+                bindtap="onTalentTap"
+                hover-class="pressed"
+                role="checkbox"
+                aria-checked="{{talent.checked}}"
+                aria-disabled="{{talent.disabled}}"
+              >
+                <view class="dc-talent-box">{{talent.checked ? '✓' : ''}}</view>
+                <view class="flex">
+                  <view class="dc-talent-name">{{talent.name}}</view>
+                  <view class="dc-talent-effects">{{talent.effectsText}}</view>
+                </view>
+              </view>
+            </view>
+          </view>
+          <view class="muted tiny dc-note">{{talents.note}}</view>
+        </view>
+
+        <view class="dc-adv-block">
+          <view class="dc-subhead">封印物</view>
+          <view class="dc-seal-list">
+            <view wx:for="{{seals}}" wx:key="slot" class="dc-seal-block">
+              <view class="dc-field-label">{{item.label}}</view>
+              <picker mode="selector" range="{{item.names}}" value="{{item.index}}" data-slot="{{item.slot}}" bindchange="onSealChange">
+                <view class="dc-picker">
+                  <text class="dc-picker-value">{{item.active ? item.name : '不装备'}}</text>
+                  <text class="dc-picker-arrow">切换 ›</text>
+                </view>
+              </picker>
+              <view wx:if="{{item.active}}" class="dc-seal-note">
+                <view class="dc-seal-name">{{item.label}} · {{item.name}}</view>
+                <view class="dc-seal-effects">{{item.note}}</view>
+              </view>
+            </view>
+          </view>
+          <view class="muted tiny dc-note">每类最多 1 件。仅部分封印物公式参与伤害模拟（如蠕动的饥饿、深红月冕、许愿神灯等）；其余效果按资料展示，不改变结果。</view>
+        </view>
+
+        <view class="dc-adv-block">
+          <view class="dc-subhead">目标配装建议</view>
+          <view class="dc-rec-list">
+            <view wx:for="{{recommendations.rows}}" wx:key="label" class="dc-rec-row">
+              <view class="dc-rec-main">
+                <view class="dc-rec-label">{{item.label}}</view>
+                <view class="dc-rec-detail {{item.reached ? 'ok' : ''}}">{{item.detail}}</view>
+              </view>
+              <view class="dc-rec-value">{{item.value}}</view>
+            </view>
+          </view>
+          <view class="muted tiny dc-note">{{recommendations.note}}</view>
+        </view>
+      </block>
     </view>
 
     <!-- 自身属性面板 -->

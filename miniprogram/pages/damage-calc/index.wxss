@@ -240,6 +240,7 @@
 }
 
 .dc-toggle {
+  display: flex;
   background: var(--alt);
 }
 
@@ -460,4 +461,568 @@
 .dc-notice.ok {
   border-left-color: var(--teal);
   color: var(--teal);
+}
+
+/* ------------------------------ 结果指标 / 摘要 ------------------------------ */
+
+.dc-result-head {
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.dc-metric-toggle {
+  display: flex;
+  flex-shrink: 0;
+  background: var(--alt);
+}
+
+.dc-metric-toggle .segment {
+  min-width: 128rpx;
+  min-height: 68rpx;
+  padding: 0 18rpx;
+  font-size: 24rpx;
+}
+
+.dc-metric-toggle .chosen {
+  background: var(--card);
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.dc-hero-unit {
+  color: var(--sub);
+  font-size: 23rpx;
+  line-height: 1.6;
+}
+
+.dc-result-tags {
+  gap: 12rpx;
+  margin-top: 12rpx;
+  flex-wrap: wrap;
+}
+
+.dc-stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 20rpx -8rpx 0;
+}
+
+.dc-stat {
+  box-sizing: border-box;
+  width: calc(50% - 16rpx);
+  margin: 0 8rpx 16rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.dc-stat-label {
+  color: var(--sub);
+  font-size: 21rpx;
+  line-height: 1.45;
+}
+
+.dc-stat-value {
+  margin-top: 4rpx;
+  color: var(--ink);
+  font-family: Arial, "Helvetica Neue", sans-serif;
+  font-size: 31rpx;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: break-all;
+}
+
+.dc-single-strip {
+  margin-top: 8rpx;
+  padding-top: 18rpx;
+  border-top: 1px solid var(--line);
+}
+
+.dc-subhead {
+  margin: 22rpx 0 12rpx;
+  color: var(--ink);
+  font-size: 27rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.dc-rates {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 18rpx -8rpx 0;
+}
+
+.dc-rate {
+  box-sizing: border-box;
+  width: calc(50% - 16rpx);
+  margin: 0 8rpx 14rpx;
+  padding: 14rpx 16rpx;
+  border: 1px solid var(--line);
+  border-radius: 18rpx;
+}
+
+.dc-rate-label {
+  color: var(--sub);
+  font-size: 21rpx;
+  line-height: 1.45;
+}
+
+.dc-rate-value {
+  margin-top: 4rpx;
+  color: var(--teal);
+  font-family: Arial, "Helvetica Neue", sans-serif;
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.dc-rate-note {
+  margin-top: 4rpx;
+  color: var(--sub);
+  font-size: 19rpx;
+  line-height: 1.45;
+  opacity: 0.9;
+}
+
+.dc-result-foot {
+  margin-top: 8rpx;
+  padding-top: 14rpx;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  font-size: 21rpx;
+  line-height: 1.6;
+}
+
+/* ------------------------------ 拆解 / 分段 ------------------------------ */
+
+.dc-section-desc {
+  display: block;
+  margin-top: 4rpx;
+}
+
+.dc-bd-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 16rpx 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.dc-bd-row.emph {
+  padding: 18rpx 16rpx;
+  border-bottom: 0;
+  border-radius: 18rpx;
+  background: var(--spot);
+}
+
+.dc-bd-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dc-bd-label {
+  color: var(--ink);
+  font-size: 25rpx;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.dc-bd-note {
+  margin-top: 4rpx;
+  color: var(--sub);
+  font-size: 20rpx;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.dc-bd-value {
+  flex-shrink: 0;
+  max-width: 46%;
+  color: var(--teal);
+  font-family: Arial, "Helvetica Neue", sans-serif;
+  font-size: 27rpx;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: right;
+  word-break: break-word;
+}
+
+.dc-bd-row.emph .dc-bd-value {
+  font-size: 32rpx;
+}
+
+.dc-empty {
+  padding: 30rpx 0 16rpx;
+  color: var(--sub);
+  font-size: 24rpx;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.dc-seg-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18rpx;
+  padding: 18rpx 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.dc-seg-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dc-seg-title {
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.dc-seg-name {
+  color: var(--ink);
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.dc-seg-cond {
+  padding: 3rpx 10rpx;
+  border-radius: 10rpx;
+  background: var(--spot);
+  color: var(--teal);
+  font-size: 19rpx;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.dc-seg-meta {
+  margin-top: 5rpx;
+  color: var(--sub);
+  font-size: 20rpx;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.dc-seg-side {
+  flex-shrink: 0;
+  width: 210rpx;
+  text-align: right;
+}
+
+.dc-seg-dmg {
+  color: var(--ink);
+  font-family: Arial, "Helvetica Neue", sans-serif;
+  font-size: 27rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.dc-seg-share {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8rpx;
+  margin-top: 8rpx;
+}
+
+.dc-seg-bar {
+  flex: 1;
+  height: 10rpx;
+  overflow: hidden;
+  border-radius: 10rpx;
+  background: var(--alt);
+}
+
+.dc-seg-fill {
+  height: 100%;
+  border-radius: 10rpx;
+  background: var(--teal);
+}
+
+.dc-seg-pct {
+  flex-shrink: 0;
+  width: 68rpx;
+  color: var(--sub);
+  font-size: 19rpx;
+  text-align: right;
+}
+
+.dc-seg-row:last-child {
+  border-bottom: 0;
+}
+
+.dc-details-toggle {
+  margin-top: 18rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+  color: var(--teal);
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ------------------------------ 技能 / 目标 ------------------------------ */
+
+.dc-static-value {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 76rpx;
+  padding: 0 18rpx;
+  border-radius: 16rpx;
+  background: var(--alt);
+  color: var(--ink);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.dc-rule-list {
+  margin-top: 20rpx;
+  padding-top: 8rpx;
+  border-top: 1px solid var(--line);
+}
+
+.dc-rule-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 10rpx 0;
+  font-size: 23rpx;
+  line-height: 1.55;
+}
+
+.dc-rule-value {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+  word-break: break-word;
+}
+
+.dc-target-controls {
+  margin-top: 16rpx;
+}
+
+.dc-target-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin: 6rpx 0 14rpx;
+}
+
+.dc-meta-chip {
+  padding: 7rpx 13rpx;
+  border-radius: 13rpx;
+  background: var(--alt);
+  color: var(--sub);
+  font-size: 21rpx;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.dc-meta-chip.manual {
+  background: var(--tint);
+  color: var(--hot);
+  font-weight: 700;
+}
+
+.dc-notice.warn-note {
+  margin-top: 0;
+  margin-bottom: 10rpx;
+  border-left-color: var(--hot);
+  color: var(--hot);
+}
+
+.dc-target-fields-head {
+  margin-top: 22rpx;
+  padding-top: 18rpx;
+  border-top: 1px solid var(--line);
+}
+
+/* ------------------------------ 高级配置 ------------------------------ */
+
+.dc-adv-head {
+  margin-bottom: 0;
+}
+
+.dc-adv-block {
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1px solid var(--line);
+}
+
+.dc-adv-block > .dc-subhead:first-child {
+  margin-top: 0;
+}
+
+.dc-talent-level {
+  margin-top: 16rpx;
+  padding: 16rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.dc-talent-level.is-disabled {
+  opacity: 0.6;
+}
+
+.dc-talent-seq {
+  margin-bottom: 10rpx;
+  color: var(--sub);
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.dc-talent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.dc-talent-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  padding: 14rpx;
+  border: 1px solid var(--line);
+  border-radius: 16rpx;
+  background: var(--card);
+}
+
+.dc-talent-item.checked {
+  border-color: var(--teal);
+  background: var(--spot);
+}
+
+.dc-talent-item.disabled {
+  opacity: 0.62;
+}
+
+.dc-talent-box {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38rpx;
+  height: 38rpx;
+  margin-top: 2rpx;
+  border: 2rpx solid var(--line);
+  border-radius: 10rpx;
+  background: var(--card);
+  color: var(--card);
+  font-size: 24rpx;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.dc-talent-item.checked .dc-talent-box {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--card);
+}
+
+.dc-talent-name {
+  color: var(--ink);
+  font-size: 25rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.dc-talent-effects {
+  margin-top: 4rpx;
+  color: var(--sub);
+  font-size: 20rpx;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.dc-seal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.dc-seal-block {
+  padding: 16rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.dc-seal-note {
+  margin-top: 12rpx;
+  padding: 14rpx 16rpx;
+  border-left: 6rpx solid var(--teal);
+  border-radius: 12rpx;
+  background: var(--card);
+}
+
+.dc-seal-name {
+  color: var(--ink);
+  font-size: 23rpx;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.dc-seal-effects {
+  margin-top: 4rpx;
+  color: var(--sub);
+  font-size: 20rpx;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.dc-rec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.dc-rec-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 18rpx;
+  background: var(--alt);
+}
+
+.dc-rec-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dc-rec-label {
+  color: var(--ink);
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.dc-rec-detail {
+  margin-top: 4rpx;
+  color: var(--sub);
+  font-size: 20rpx;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.dc-rec-detail.ok {
+  color: var(--teal);
+}
+
+.dc-rec-value {
+  flex-shrink: 0;
+  color: var(--teal);
+  font-family: Arial, "Helvetica Neue", sans-serif;
+  font-size: 33rpx;
+  font-weight: 800;
+  line-height: 1.3;
 }

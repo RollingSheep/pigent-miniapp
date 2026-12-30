@@ -66,3 +66,54 @@ test('damage native: materials compare and synthesis pure logic run on default s
   assert.ok(summary && Number.isFinite(Number(summary.effectiveRate ?? summary.rate ?? rates.effectiveRate)));
   assert.ok(synth.inventory && typeof synth.inventory === 'object');
 });
+
+test('damage native parity: calc view exposes breakdown, combo rows and metric/state changes', () => {
+  const calc = require('../miniprogram/utils/damage-calc-view.js');
+  const ui = calc.defaultUi('pve');
+  const computed = calc.computeAll('pve', ui, ui.player);
+  assert.equal(Number(computed.result.totalDamage.toFixed(2)), 13589.21);
+  assert.equal(Number(computed.combo.dps.toFixed(1)), 29001.3);
+  assert.equal(computed.result.breakdown.length, 14);
+  assert.ok(computed.result.breakdown.every((row) => row.label && row.display !== undefined));
+  assert.equal(computed.combo.rows.length, 10);
+  assert.ok(computed.result.segments.length >= 1);
+  const skillOnly = calc.computeAll('pve', { ...ui, metric: 'skill' }, ui.player);
+  assert.equal(skillOnly.combo, null);
+  const stronger = calc.computeAll('pve', { ...ui, target: { ...ui.target, armor: Number(ui.target.armor) + 1000 } }, ui.player);
+  assert.notEqual(stronger.result.totalDamage, computed.result.totalDamage);
+  const pvpComputed = calc.computeAll('pvp', calc.defaultUi('pvp'), calc.defaultUi('pvp').player);
+  assert.equal(Number(pvpComputed.result.totalDamage.toFixed(2)), 4225.38);
+  assert.equal(Number(pvpComputed.combo.dps.toFixed(1)), 8657.9);
+});
+
+test('damage native parity: query estimators match Web simplified baselines', () => {
+  const view = require('../miniprogram/utils/damage-query-view.js');
+  const data = require('../miniprogram/utils/damage-query-data.js');
+  const nebula = data.skills.list.find((row) => row.id === 'nebula_aria');
+  const estimate = view.dqSkillCompute(nebula, {
+    attack: 4696, level: 49, energy: 3, study: false, footprint: false, talent: false, mode: 'pve', maxLevel: 100,
+  });
+  assert.equal(estimate.expected.toFixed(6), '8217.056188');
+  assert.equal(Number(estimate.baseTotal.toFixed(2)), 4567.65);
+  const puppet = data.puppets.list.find((row) => row.id === 'star_worm_cornerstone');
+  const damage = view.dqPuppetDamage(puppet, 3747, 50);
+  assert.ok(damage && damage.current && damage.full);
+  assert.ok(Math.abs(Number(damage.current.total) - 30042.86) < 0.05);
+  assert.ok(Number(damage.full.total) >= Number(damage.current.total));
+});
+
+test('damage native parity: combos facets and materials/pity view models stay consistent', () => {
+  const combos = require('../miniprogram/utils/damage-combos-view.js');
+  assert.equal(combos.filteredRecords(combos.emptyFilters()).length, 35);
+  assert.equal(combos.filteredRecords({ ...combos.emptyFilters(), access: 'locked' }).length, 8);
+  assert.equal(combos.filteredRecords({ ...combos.emptyFilters(), access: 'copyable' }).length, 27);
+  const materialsView = require('../miniprogram/utils/damage-materials-view.js');
+  const logic = require('../miniprogram/utils/damage-materials-logic.js');
+  const compare = materialsView.buildCompareView(logic.createCompareState());
+  assert.ok(compare.breakdown && Array.isArray(compare.breakdown.groups) && compare.breakdown.groups.length > 0);
+  assert.ok(Array.isArray(compare.modes) && compare.modes.length === 2);
+  const synthesis = materialsView.buildSynthesisView(logic.createSynthState());
+  assert.ok(synthesis.metrics && Array.isArray(synthesis.distribution));
+  const pity = require('../miniprogram/utils/damage-pity-view.js');
+  assert.equal(pity.foolRemaining(pity.foolProgress({ 'fool-44': 5 })), 100);
+});

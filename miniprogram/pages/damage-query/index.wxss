@@ -516,3 +516,283 @@
   display: block;
   color: var(--sub);
 }
+
+/* 简化期望估算（原生控件） */
+.dq-est {
+  margin-bottom: 24rpx;
+  padding: 18rpx 18rpx 20rpx;
+  border-radius: 20rpx;
+  background: var(--alt);
+}
+
+.dq-est-head {
+  margin-bottom: 12rpx;
+}
+
+.dq-est-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.dq-est-field {
+  flex: 1 1 44%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.dq-est-label {
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.dq-est-input {
+  width: 100%;
+  height: 72rpx;
+  padding: 0 18rpx;
+  box-sizing: border-box;
+  border-radius: 16rpx;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 27rpx;
+}
+
+.dq-est-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 14rpx;
+}
+
+.dq-est .dq-chip {
+  background: var(--card);
+}
+
+.dq-est .dq-chip.selected {
+  background: var(--spot);
+}
+
+.dq-chip-disabled {
+  opacity: 0.48;
+}
+
+.dq-est-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 14rpx;
+}
+
+.dq-est-stat {
+  flex: 1 1 30%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+  padding: 12rpx 14rpx;
+  border-radius: 16rpx;
+  background: var(--card);
+}
+
+.dq-est-stat-main {
+  flex: 1 1 100%;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10rpx;
+}
+
+.dq-est-stat-label {
+  color: var(--sub);
+  font-size: 21rpx;
+  line-height: 1.4;
+}
+
+.dq-est-stat-value {
+  color: var(--ink);
+  font-size: 29rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.dq-est-stat-main .dq-est-stat-value {
+  color: var(--teal);
+  font-size: 38rpx;
+}
+
+.dq-est-stat-sub {
+  color: var(--sub);
+  font-size: 20rpx;
+  line-height: 1.4;
+}
+
+.dq-est-projection {
+  margin-top: 14rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 16rpx;
+  background: var(--card);
+}
+
+.dq-est-proj-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 10rpx;
+}
+
+.dq-est-proj-item {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 8rpx 14rpx;
+  border-radius: 14rpx;
+  background: var(--alt);
+  color: var(--sub);
+  font-size: 23rpx;
+  line-height: 1.4;
+}
+
+.dq-est-proj-name {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.dq-est-strong {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.dq-est-formula {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  margin-top: 14rpx;
+  padding: 12rpx 14rpx;
+  border-radius: 14rpx;
+  background: var(--card);
+}
+
+.dq-est-formula-text {
+  margin-top: 8rpx;
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.6;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.dq-est-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.dq-est-row {
+  padding: 16rpx 18rpx;
+  border-radius: 18rpx;
+  background: var(--card);
+}
+
+.dq-est-row-off {
+  opacity: 0.62;
+}
+
+.dq-est-row-head {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.dq-est-row-name {
+  margin-right: 4rpx;
+  color: var(--ink);
+  font-size: 25rpx;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.dq-est-row-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.dq-est-row .dq-facts-inner .dq-fact {
+  width: 33.333%;
+}
+
+.dq-est-row .dq-note {
+  margin-top: 8rpx;
+}
+
+.dq-est .dq-note {
+  background: var(--card);
+}
+
+/* 学徒天赋资料折叠 */
+.dq-talent-head {
+  gap: 12rpx;
+  padding: 8rpx 0;
+}
+
+.dq-talent-body {
+  margin-top: 10rpx;
+}
+
+.dq-talent-col {
+  margin-top: 14rpx;
+}
+
+.dq-talent-path {
+  margin-bottom: 8rpx;
+  color: var(--teal);
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.dq-talent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+  padding: 12rpx 14rpx;
+  border-radius: 16rpx;
+  background: var(--alt);
+}
+
+.dq-talent-items {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.dq-talent-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+
+.dq-talent-name {
+  color: var(--ink);
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.dq-talent-effect {
+  color: var(--sub);
+  font-size: 22rpx;
+  line-height: 1.6;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}

@@ -9,21 +9,21 @@ const DATA = require('./damage-query-data.js');
 const KIND_META = {
   skills: {
     title: '技能查询',
-    intro: '按职业与技能类型浏览学徒 / 魔女技能，展开查看伤害分段、效果文字、投影说明与品阶资料。',
+    intro: '按职业与技能类型浏览学徒 / 魔女技能，展开可做简化期望伤害估算，并查看伤害分段、效果文字、投影说明、品阶与学徒天赋资料。',
     searchPlaceholder: '搜索技能名、标签或效果',
     emptyText: '没有匹配的技能，试试调整关键词或筛选条件',
     unit: '条技能',
   },
   puppets: {
     title: '秘偶技能',
-    intro: '查看秘偶的定位、技能机制、伤害分段、升星效果与属性成长，全部资料来自主项目。',
+    intro: '查看秘偶的定位、技能机制、伤害分段、升星效果与属性成长，并按面板攻击力、等级与星级估算整套伤害。',
     searchPlaceholder: '搜索秘偶、技能、定位或效果',
     emptyText: '没有匹配的秘偶，试试调整关键词或筛选条件',
     unit: '个秘偶',
   },
   seals: {
     title: '封印物查询',
-    intro: '按槽位、赛季、稀有度与品质浏览封印物，展开查看效果、负面效果与资料中的伤害估算口径。',
+    intro: '按槽位、赛季、稀有度、等级与品质浏览封印物，展开查看效果、负面效果与伤害估算（有公式的条目可按面板攻击力试算）。',
     searchPlaceholder: '搜索名称、效果或负面效果',
     emptyText: '没有匹配的封印物，试试调整关键词或筛选条件',
     unit: '件封印物',
@@ -101,7 +101,7 @@ function buildMeta(kind) {
 function defaultFilters(kind) {
   const key = normalizeKind(kind);
   if (key === 'puppets') return { tier: 'all', tag: 'all' };
-  if (key === 'seals') return { slot: 'all', season: 'all', rarity: 'all', quality: 'all' };
+  if (key === 'seals') return { slot: 'all', season: 'all', rarity: 'all', quality: 'all', grade: 'all' };
   return { classId: 'all', category: 'all' };
 }
 
@@ -145,16 +145,19 @@ function normalizeFilters(kind, data, filters) {
   const seasons = [];
   const rarities = [];
   const qualities = [];
+  const grades = [];
   for (const item of list) {
     if (item.slot && slots.indexOf(item.slot) < 0) slots.push(item.slot);
     if (item.season && seasons.indexOf(item.season) < 0) seasons.push(item.season);
     if (item.rarity && rarities.indexOf(item.rarity) < 0) rarities.push(item.rarity);
     if (item.quality && qualities.indexOf(item.quality) < 0) qualities.push(item.quality);
+    if (item.grade !== undefined && item.grade !== null && grades.indexOf(String(item.grade)) < 0) grades.push(String(item.grade));
   }
   next.slot = input.slot && slots.indexOf(input.slot) >= 0 ? input.slot : 'all';
   next.season = input.season && seasons.indexOf(input.season) >= 0 ? input.season : 'all';
   next.rarity = input.rarity && rarities.indexOf(input.rarity) >= 0 ? input.rarity : 'all';
   next.quality = input.quality && qualities.indexOf(input.quality) >= 0 ? input.quality : 'all';
+  next.grade = input.grade !== undefined && input.grade !== null && grades.indexOf(String(input.grade)) >= 0 ? String(input.grade) : 'all';
   return next;
 }
 
@@ -224,11 +227,13 @@ function buildFilterRows(kind, data, filters) {
   const seasons = [];
   const rarities = [];
   const qualities = [];
+  const grades = [];
   for (const item of list) {
     if (item.slot && slots.indexOf(item.slot) < 0) slots.push(item.slot);
     if (item.season && seasons.indexOf(item.season) < 0) seasons.push(item.season);
     if (item.rarity && rarities.indexOf(item.rarity) < 0) rarities.push(item.rarity);
     if (item.quality && qualities.indexOf(item.quality) < 0) qualities.push(item.quality);
+    if (item.grade !== undefined && item.grade !== null && grades.indexOf(String(item.grade)) < 0) grades.push(String(item.grade));
   }
   const slotOptions = [option('all', '全部', list.length)];
   for (const slot of sortByOrder(slots, SLOT_ORDER)) {
@@ -247,10 +252,16 @@ function buildFilterRows(kind, data, filters) {
   for (const quality of sortByOrder(qualities, QUALITY_ORDER)) {
     qualityOptions.push(option(quality, quality, list.filter((item) => item.quality === quality).length));
   }
+  const gradeOptions = [option('all', '全部', list.length)];
+  const orderedGrades = grades.slice().sort((a, b) => Number(b) - Number(a));
+  for (const grade of orderedGrades) {
+    gradeOptions.push(option(grade, grade + ' 级', list.filter((item) => String(item.grade) === grade).length));
+  }
   return [
     { key: 'slot', label: '槽位', value: active.slot, options: slotOptions },
     { key: 'season', label: '赛季', value: active.season, options: seasonOptions },
     { key: 'rarity', label: '稀有度', value: active.rarity, options: rarityOptions },
+    { key: 'grade', label: '等级', value: active.grade, options: gradeOptions },
     { key: 'quality', label: '品质', value: active.quality, options: qualityOptions },
   ];
 }
@@ -271,6 +282,7 @@ function matchesFilters(kind, item, filters) {
   if (filters.season !== 'all' && item.season !== filters.season) return false;
   if (filters.rarity !== 'all' && item.rarity !== filters.rarity) return false;
   if (filters.quality !== 'all' && item.quality !== filters.quality) return false;
+  if (filters.grade !== 'all' && String(item.grade) !== String(filters.grade)) return false;
   return true;
 }
 
@@ -388,6 +400,514 @@ function energyScalingText(scaling) {
     parts.push('每点 +' + fmt(scaling.bonusPerPoint, 1) + '%');
   }
   return parts.length ? parts.join('，') : '—';
+}
+
+/* ------------------------------------------------------------------ *
+ * 简化期望估算（与 Web public/damage-ui-query.js 同款口径）
+ * ------------------------------------------------------------------ */
+
+const SKILL_DEFAULT_ATTACK = 3747;
+const PUPPET_DEFAULT_ATTACK = 3747;
+const PUPPET_DEFAULT_LEVEL = 30;
+const PUPPET_DEFAULT_STAR = 50;
+const SEAL_DEFAULT_ATTACK = 3747;
+const TALENT_LABELS = { flash: '闪袭天赋', patrol: '巡星天赋' };
+// 与 Web DQ_COND_LABEL 一致，用于估算分段的徽标与未生效原因。
+const CONDITION_LABELS = {
+  study: '研习状态',
+  noStudy: '非研习',
+  footprint: '足迹状态',
+  noFootprint: '非足迹',
+  stackDoorTalent: '星空之邀',
+  spaceCageTalent: '群星囚笼',
+};
+
+function numOrDefault(value, fallback) {
+  const num = Number(value);
+  return Number.isFinite(num) ? num : fallback;
+}
+
+function clampNumber(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function toMainNumber(value, fallback) {
+  const num = Number(value);
+  return Number.isFinite(num) ? num : fallback;
+}
+
+function defaultSkillInputs() {
+  return {
+    attack: SKILL_DEFAULT_ATTACK,
+    attackText: String(SKILL_DEFAULT_ATTACK),
+    energy: 3,
+    study: false,
+    footprint: false,
+    talent: false,
+    mode: 'pve',
+    levels: {},
+    levelDraft: null,
+  };
+}
+
+function normalizeSkillInputs(inputs) {
+  const raw = inputs || {};
+  const attack = clampNumber(toMainNumber(raw.attack, SKILL_DEFAULT_ATTACK), 0, 100000000);
+  const levels = raw.levels && typeof raw.levels === 'object' && !Array.isArray(raw.levels)
+    ? Object.assign({}, raw.levels)
+    : {};
+  let levelDraft = null;
+  if (raw.levelDraft && typeof raw.levelDraft === 'object' && raw.levelDraft.id) {
+    levelDraft = { id: String(raw.levelDraft.id), text: String(raw.levelDraft.text == null ? '' : raw.levelDraft.text) };
+  }
+  return {
+    attack,
+    attackText: typeof raw.attackText === 'string' ? raw.attackText : String(attack),
+    energy: clampNumber(Math.round(toMainNumber(raw.energy, 3)), 3, 10),
+    study: !!raw.study,
+    footprint: !!raw.footprint,
+    talent: !!raw.talent,
+    mode: raw.mode === 'pvp' ? 'pvp' : 'pve',
+    levels,
+    levelDraft,
+  };
+}
+
+function defaultPuppetInputs() {
+  return {
+    attack: PUPPET_DEFAULT_ATTACK,
+    attackText: String(PUPPET_DEFAULT_ATTACK),
+    level: PUPPET_DEFAULT_LEVEL,
+    levelText: String(PUPPET_DEFAULT_LEVEL),
+    star: PUPPET_DEFAULT_STAR,
+    starText: String(PUPPET_DEFAULT_STAR),
+  };
+}
+
+function normalizePuppetInputs(inputs) {
+  const raw = inputs || {};
+  const attack = clampNumber(toMainNumber(raw.attack, PUPPET_DEFAULT_ATTACK), 0, 100000000);
+  const level = clampNumber(Math.round(toMainNumber(raw.level, PUPPET_DEFAULT_LEVEL)), 1, 50);
+  const star = clampNumber(Math.round(toMainNumber(raw.star, PUPPET_DEFAULT_STAR)), 1, 50);
+  return {
+    attack,
+    attackText: typeof raw.attackText === 'string' ? raw.attackText : String(attack),
+    level,
+    levelText: typeof raw.levelText === 'string' ? raw.levelText : String(level),
+    star,
+    starText: typeof raw.starText === 'string' ? raw.starText : String(star),
+  };
+}
+
+function defaultSealInputs() {
+  return { attack: SEAL_DEFAULT_ATTACK, attackText: String(SEAL_DEFAULT_ATTACK) };
+}
+
+function normalizeSealInputs(inputs) {
+  const raw = inputs || {};
+  const attack = clampNumber(toMainNumber(raw.attack, SEAL_DEFAULT_ATTACK), 0, 100000000);
+  return { attack, attackText: typeof raw.attackText === 'string' ? raw.attackText : String(attack) };
+}
+
+/**
+ * 技能等级插值。与 Web dqBaseAt 完全一致：
+ * raw = base + (level - refLevel) * (next - base)，魔女（refLevel = 47）结果下限为 0。
+ */
+function dqBaseAt(skill, comp, level) {
+  const raw = Number(comp.base || 0) + (level - Number(skill.refLevel || 0)) * (Number(comp.next || 0) - Number(comp.base || 0));
+  return Number(skill.refLevel) === 47 ? Math.max(0, raw) : raw;
+}
+
+function dqCondOk(comp, opts) {
+  const options = opts || {};
+  switch (comp.condition) {
+    case 'study': return !!options.study;
+    case 'noStudy': return !options.study;
+    case 'footprint': return !!options.footprint;
+    case 'noFootprint': return !options.footprint;
+    case 'stackDoorTalent': return !!options.talent && numOrDefault(options.energy, 0) >= numOrDefault(comp.minEnergy, 6);
+    case 'spaceCageTalent': return !!options.talent;
+    default: return true;
+  }
+}
+
+function dqInactiveReason(comp, opts) {
+  const options = opts || {};
+  if (comp.condition === 'stackDoorTalent') {
+    return numOrDefault(options.energy, 0) < numOrDefault(comp.minEnergy, 6)
+      ? '需 ≥ ' + numOrDefault(comp.minEnergy, 6) + ' 层星空能量'
+      : '未计入天赋';
+  }
+  if (comp.condition === 'spaceCageTalent') return '未计入天赋';
+  const label = CONDITION_LABELS[comp.condition];
+  return label ? '需' + label : '条件未满足';
+}
+
+/**
+ * 与 Web dqSkillCompute 同款：单段 = 基础伤害（等级）+ 攻击系数 × 面板攻击力，
+ * 再按段数、概率、研习/足迹/能量/天赋与 PVE 倍率汇总。
+ */
+function dqSkillCompute(skill, opts) {
+  const options = opts || {};
+  const attack = Math.max(0, numOrDefault(options.attack, 0));
+  const level = clampNumber(Math.round(numOrDefault(options.level, skill.level)), 1, numOrDefault(options.maxLevel, 100));
+  const energy = clampNumber(Math.round(numOrDefault(options.energy, 3)), 3, 10);
+  const rows = (skill.components || []).map((comp) => {
+    const active = dqCondOk(comp, Object.assign({}, options, { energy }));
+    const base = dqBaseAt(skill, comp, level);
+    const coef = numOrDefault(comp.coef, 0);
+    const hit = Math.max(1, Math.round(numOrDefault(comp.hit, 1)));
+    const prob = Math.max(0, numOrDefault(comp.prob, 1));
+    const pve = options.mode === 'pve' && comp.pveMultiplier ? numOrDefault(comp.pveMultiplier, 1) : 1;
+    let energyMult = 1;
+    let scaling = null;
+    if (skill.id === 'stack_door') {
+      scaling = comp.energyScaling || skill.energyScaling || null;
+      if (scaling) {
+        const min = numOrDefault(scaling.minimum, 0);
+        const max = numOrDefault(scaling.maximum, 10);
+        const e = clampNumber(energy, min, max);
+        energyMult = 1 + Math.max(0, e - min) * numOrDefault(scaling.bonusPerPoint, 0) / 100;
+      }
+    }
+    const mult = prob * pve * energyMult;
+    const unit = base + coef * attack;
+    const basePart = base * hit * mult;
+    const coefPart = coef * hit * mult;
+    return {
+      comp, active, base, coef, hit, prob, pve, energyMult, unit,
+      total: unit * hit * mult, basePart, coefPart,
+    };
+  });
+  let baseTotal = 0;
+  let coefTotal = 0;
+  let expected = 0;
+  let hits = 0;
+  for (const row of rows) {
+    if (!row.active) continue;
+    baseTotal += row.basePart;
+    coefTotal += row.coefPart;
+    expected += row.total;
+    hits += row.hit * row.prob;
+  }
+  return { rows, baseTotal, coefTotal, expected, hits, level, attack, energy };
+}
+
+function dqSkillProjection(skill, opts, all) {
+  const ids = Array.isArray(skill.projectionPool) ? skill.projectionPool : [];
+  if (!ids.length) return null;
+  const pool = ids.map((id) => (all || []).find((item) => item.id === id)).filter(Boolean);
+  if (!pool.length) return null;
+  const parts = pool.map((ps) => ({
+    skill: ps,
+    expected: dqSkillCompute(ps, Object.assign({}, opts, { footprint: false, energy: 3, talent: false })).expected,
+  }));
+  const sum = parts.reduce((acc, part) => acc + part.expected, 0);
+  return { parts, average: sum / parts.length };
+}
+
+function skillEstimateFlags(item) {
+  const comps = (item && item.components) || [];
+  return {
+    hasStudy: comps.some((comp) => comp.condition === 'study' || comp.condition === 'noStudy') || !!(item && item.projectionPool),
+    hasFootprint: comps.some((comp) => comp.condition === 'footprint' || comp.condition === 'noFootprint'),
+    hasStackTalent: comps.some((comp) => comp.condition === 'stackDoorTalent') || !!(item && item.energyScaling),
+    hasSpaceTalent: comps.some((comp) => comp.condition === 'spaceCageTalent'),
+  };
+}
+
+function buildSkillEstimate(item, data, inputs) {
+  const source = data || DATA;
+  const state = normalizeSkillInputs(inputs);
+  const maxLevel = (source.skills && source.skills.maxLevel) || 100;
+  const flags = skillEstimateFlags(item);
+  const level = clampNumber(
+    Math.round(numOrDefault(state.levels[item.id], item.level)),
+    1,
+    maxLevel
+  );
+  const draftActive = !!(state.levelDraft && state.levelDraft.id === item.id);
+  const levelText = draftActive ? state.levelDraft.text : String(level);
+  const opts = {
+    attack: state.attack,
+    level,
+    maxLevel,
+    study: state.study,
+    footprint: state.footprint,
+    energy: state.energy,
+    talent: state.talent,
+    mode: state.mode,
+  };
+  const result = dqSkillCompute(item, opts);
+  const projection = dqSkillProjection(item, opts, getList('skills', source));
+  const primary = projection ? projection.average : result.expected;
+  const rows = result.rows.map((row, index) => {
+    const comp = row.comp;
+    const badges = [];
+    if (CONDITION_LABELS[comp.condition]) badges.push({ label: CONDITION_LABELS[comp.condition], tone: '' });
+    if (row.prob < 1) {
+      badges.push({
+        label: '触发 ' + fmt(row.prob * 100, 0) + '%' + (comp.randomGroup ? ' · 随机' : ''),
+        tone: 'plan',
+      });
+    }
+    if (!row.active) badges.push({ label: '未计入', tone: 'plan' });
+    const bonuses = [];
+    if (row.energyMult !== 1) bonuses.push('×' + fmt(row.energyMult, 2) + ' 能量');
+    if (row.pve !== 1) bonuses.push('×' + fmt(row.pve, 2) + ' PVE');
+    return {
+      key: 'est-comp-' + index,
+      name: comp.name || comp.id || '伤害段 ' + (index + 1),
+      active: row.active,
+      badges,
+      facts: [
+        { label: '单段伤害', value: fmt(row.unit, 1) },
+        { label: '基础伤害', value: fmt(row.base, 2) },
+        { label: '攻击系数', value: fmt(row.coef, 5) },
+        { label: '段数 × 概率', value: row.hit + ' × ' + fmt(row.prob, 2) },
+        { label: '加成', value: bonuses.length ? bonuses.join(' / ') : '—' },
+        { label: row.active ? '计入合计' : '未计入', value: row.active ? fmt(row.total, 1) : '—' },
+      ],
+      note: row.active ? '' : dqInactiveReason(comp, Object.assign({}, opts, { energy: opts.energy })),
+    };
+  });
+  let emptyText = '该技能没有直接伤害分段。';
+  if (item.placeholder) emptyText = '该技能数据待补：原始资料尚未给出可拆分的伤害系数。';
+  else if (item.projectionPool) emptyText = '该技能本身没有直接伤害；第二段会随机投影其他技能，见下方投影机制。';
+  const stats = [
+    {
+      key: 'expected',
+      label: projection ? '投影期望伤害' : '期望总伤害',
+      value: fmt(primary, 1),
+      sub: projection ? '等概率均值' : '简化期望',
+      main: true,
+    },
+    { key: 'coef', label: '攻击系数合计', value: fmt(result.coefTotal, 5) },
+    { key: 'base', label: '基础伤害合计', value: fmt(result.baseTotal, 1) },
+    { key: 'cooldown', label: '冷却', value: item.cooldownSeconds ? fmt(item.cooldownSeconds, 1) + 's' : '—' },
+    {
+      key: 'dps',
+      label: '期望秒伤',
+      value: item.cooldownSeconds ? fmt(primary / item.cooldownSeconds, 0) : '—',
+    },
+    { key: 'self', label: '本体期望', value: fmt(result.expected, 1), sub: projection ? '不含投影' : '' },
+  ];
+  return {
+    kind: 'skills',
+    inputs: {
+      attackText: state.attackText,
+      attack: state.attack,
+      levelText,
+      level,
+      energy: state.energy,
+      study: state.study,
+      footprint: state.footprint,
+      talent: state.talent,
+      mode: state.mode,
+    },
+    flags: Object.assign({}, flags, {
+      talentDisabled: flags.hasStackTalent && !flags.hasSpaceTalent && state.energy < 6,
+    }),
+    maxLevel,
+    energyOptions: [3, 4, 5, 6, 7, 8, 9, 10].map((value) => ({ value, label: value + ' 层' })),
+    modeOptions: [{ value: 'pve', label: 'PVE' }, { value: 'pvp', label: 'PVP' }],
+    stats,
+    rows,
+    emptyText,
+    projection: projection ? {
+      averageText: fmt(projection.average, 1),
+      partsText: projection.parts.map((part) => part.skill.name).join(' / '),
+      parts: projection.parts.map((part) => ({
+        key: part.skill.id,
+        name: part.skill.name,
+        expectedText: fmt(part.expected, 1),
+      })),
+    } : null,
+    note: '口径：单段 = 基础伤害（等级 ' + level + '）+ 攻击系数 × 面板攻击力；合计按段数、触发概率、研习/足迹/能量/天赋与 PVE 倍率汇总（随机组按等概率期望计）。不含防御、暴击、技能增强、品阶倍率等战斗结算。',
+  };
+}
+
+function dqPuppetDamage(puppet, attack, star) {
+  const comps = puppet && puppet.skill && Array.isArray(puppet.skill.damageComponents) ? puppet.skill.damageComponents : [];
+  if (!comps.length) return null;
+  const calc = (starValue) => {
+    const rows = comps.map((comp) => {
+      const baseHits = Math.max(1, Math.round(numOrDefault(comp.hitCount, 1)));
+      const upHits = Math.max(baseHits, Math.round(numOrDefault(comp.upgradedHitCount, baseHits)));
+      const at = numOrDefault(comp.upgradedAtStar, 0);
+      const hits = at > 0 && starValue >= at ? upHits : baseHits;
+      const full = starValue >= 50 ? numOrDefault(comp.fullStarMultiplier, 1) || 1 : 1;
+      const bonus = numOrDefault(comp.attackBonus, 0);
+      const coef = numOrDefault(comp.attackCoefficient, 0);
+      const baseDamage = numOrDefault(comp.baseDamage, 0);
+      const unit = (attack + bonus) * coef + baseDamage;
+      const sum = unit * hits * full;
+      return {
+        comp, hits, baseHits, upHits, at, full, bonus, coef, baseDamage, unit, sum,
+        coefPart: coef * hits * full,
+        basePart: baseDamage * hits * full,
+      };
+    });
+    let total = 0;
+    let coef = 0;
+    let base = 0;
+    let hits = 0;
+    for (const row of rows) {
+      total += row.sum;
+      coef += row.coefPart;
+      base += row.basePart;
+      hits += row.hits;
+    }
+    return { rows, total, coef, base, hits };
+  };
+  return { current: calc(star), full: calc(50) };
+}
+
+function buildPuppetEstimate(item, data, inputs) {
+  const state = normalizePuppetInputs(inputs);
+  const dm = dqPuppetDamage(item, state.attack, state.star);
+  const inputsView = {
+    attackText: state.attackText,
+    attack: state.attack,
+    levelText: state.levelText,
+    level: state.level,
+    starText: state.starText,
+    star: state.star,
+  };
+  if (!dm) {
+    let stageOne = null;
+    if (item.stageOneDamage !== null && item.stageOneDamage !== undefined) {
+      stageOne = {
+        label: '一段伤害（原始资料）',
+        value: fmt(item.stageOneDamage, 0),
+        sub: '未提供攻击系数',
+      };
+    }
+    return {
+      kind: 'puppets',
+      available: false,
+      stageOne,
+      inputs: inputsView,
+      stats: stageOne ? [{
+        key: 'stage-one',
+        label: stageOne.label,
+        value: stageOne.value,
+        sub: stageOne.sub,
+        main: true,
+      }] : [],
+      rows: [],
+      emptyText: stageOne
+        ? '该秘偶只提供了单段参考伤害，未给出可随面板攻击力换算的系数与基础伤害，因此不做换算。'
+        : '该秘偶暂无伤害系数资料，以下为技能机制、升星效果与属性成长。',
+      note: '',
+    };
+  }
+  const rows = dm.current.rows.map((row, index) => {
+    const fullRow = dm.full.rows[index];
+    const comp = row.comp;
+    const badges = [{ label: row.hits + ' 段' + (row.upHits > row.baseHits
+      ? (row.hits === row.baseHits ? ' · ' + row.at + '★后 ' + row.upHits + ' 段' : ' · ' + row.at + '★起 ' + row.upHits + ' 段')
+      : ''), tone: '' }];
+    if (row.full !== 1) badges.push({ label: '满星 ×' + fmt(row.full, 2), tone: 'plan' });
+    const formulaText = '(' + fmt(state.attack + row.bonus, 0)
+      + (row.bonus ? ' 含攻击加成 ' + fmt(row.bonus, 0) : '')
+      + ') × ' + fmt(row.coef, 6) + ' + ' + fmt(row.baseDamage, 2)
+      + (row.hits > 1 ? ' ，× ' + row.hits + ' 段' : '')
+      + (row.full !== 1 ? ' × ' + fmt(row.full, 2) + '（满星）' : '');
+    return {
+      key: 'est-puppet-comp-' + index,
+      name: comp.name || '伤害段',
+      badges,
+      facts: [
+        { label: '攻击系数', value: fmt(row.coef, 6) },
+        { label: '基础伤害', value: fmt(row.baseDamage, 2) },
+        { label: '攻击加成', value: row.bonus ? '+' + fmt(row.bonus, 0) : '—' },
+        { label: '当前星级合计', value: fmt(row.sum, 0) },
+        { label: '满星合计', value: fmt(fullRow.sum, 0) },
+        { label: '每段伤害', value: fmt(row.unit, 1) },
+      ],
+      formulaText,
+      note: comp.note || '',
+    };
+  });
+  return {
+    kind: 'puppets',
+    available: true,
+    inputs: inputsView,
+    stats: [
+      {
+        key: 'current',
+        label: '当前星级整套伤害',
+        value: fmt(dm.current.total, 0),
+        sub: state.star + '★ · 攻击 ' + fmt(state.attack, 0),
+        main: true,
+      },
+      { key: 'full', label: '满星整套伤害', value: fmt(dm.full.total, 0), sub: '50★ · 计入满星倍率' },
+      { key: 'coef', label: '当前攻击系数合计', value: fmt(dm.current.coef, 4) },
+      { key: 'base', label: '当前基础伤害合计', value: fmt(dm.current.base, 1) },
+      { key: 'hits', label: '段数', value: fmt(dm.current.hits, 0) },
+    ],
+    rows,
+    emptyText: '',
+    note: '口径：每段 =（面板攻击力 + 攻击加成）× 攻击系数 + 基础伤害；整套 = Σ 每段 × 段数 × 满星倍率。满星倍率仅 50★ 计入；升星提高段数按资料中的星级门槛生效。不含防御、暴击、技能增强、破盾等战斗结算。',
+  };
+}
+
+function buildSealEstimate(item, inputs) {
+  const state = normalizeSealInputs(inputs);
+  const estimate = item && item.formulaEstimate;
+  const baseDamage = estimate ? numOrDefault(estimate.baseDamage, NaN) : NaN;
+  const coef = estimate ? numOrDefault(estimate.attackCoefficient, NaN) : NaN;
+  const inputsView = { attackText: state.attackText, attack: state.attack };
+  if (!estimate || !Number.isFinite(baseDamage) || !Number.isFinite(coef)) {
+    return null;
+  }
+  const result = Math.floor(baseDamage + coef * state.attack);
+  return {
+    kind: 'seals',
+    available: true,
+    inputs: inputsView,
+    formula: estimate.formula || '',
+    baseDamageText: fmt(baseDamage, 2),
+    attackCoefficientText: fmt(coef, 6),
+    confidence: estimate.confidence || '',
+    resultText: fmt(result, 0),
+    result,
+    stats: [
+      { key: 'result', label: '按当前攻击力估算伤害', value: fmt(result, 0), sub: '攻击 ' + fmt(state.attack, 0), main: true },
+      { key: 'base', label: '基础伤害', value: fmt(baseDamage, 2) },
+      { key: 'coef', label: '攻击系数', value: fmt(coef, 6) },
+    ],
+    rows: [],
+    emptyText: '',
+    note: '按资料公式以当前面板攻击力试算；仅作参考，不含防御、暴击、技能增强等战斗结算。',
+  };
+}
+
+function buildTalentView(data) {
+  const source = data || DATA;
+  const trees = (source.skills && source.skills.talentTrees) || {};
+  const paths = Object.keys(trees).map((path) => {
+    const levels = trees[path] || {};
+    const rows = Object.keys(levels)
+      .sort((a, b) => Number(a) - Number(b))
+      .map((level) => ({
+        key: path + '-lv-' + level,
+        level,
+        items: (levels[level] || []).map((talent, index) => ({
+          key: path + '-' + level + '-' + index,
+          name: talent.name,
+          effects: Array.isArray(talent.effects) ? talent.effects.slice() : [],
+        })),
+      }));
+    return { key: path, label: TALENT_LABELS[path] || path, rows };
+  }).filter((path) => path.rows.length);
+  if (!paths.length) return null;
+  return {
+    title: '学徒天赋资料（闪袭 / 巡星）',
+    paths,
+    note: '天赋树仅作资料展示，未计入上方简化期望。',
+  };
 }
 
 function buildCard(kind, item, data) {
@@ -625,22 +1145,46 @@ function buildSkillDetail(item, data) {
   if (energyRows.length) {
     sections.push({ key: 'energy', type: 'facts', title: '星空能量', rows: energyRows });
   }
-  const samples = Array.isArray(item.panelSamples) ? item.panelSamples : [];
+  const rawSamples = Array.isArray(item.panelSamples) ? item.panelSamples : [];
+  // 兼容不同技能的面板样本字段：damage（如人脉技）与 hitDamage/hitCount/finalDamage（如 record_exile）。
+  const samples = rawSamples.filter((sample) => {
+    if (!sample || typeof sample !== 'object' || Array.isArray(sample)) return false;
+    return ['damage', 'hitDamage', 'finalDamage', 'hitCount'].some((key) => (
+      sample[key] !== undefined && sample[key] !== null && Number.isFinite(Number(sample[key]))
+    ));
+  });
   if (samples.length) {
     sections.push({
       key: 'panels',
       type: 'cards',
       title: '面板样本',
       countText: samples.length + ' 组',
-      items: samples.map((sample, index) => ({
-        key: 'panel-' + index,
-        title: (sample.level !== undefined && sample.level !== null ? sample.level + ' 级' : '样本')
-          + (sample.attack !== undefined && sample.attack !== null ? ' · 攻击 ' + sample.attack : ''),
-        badges: [],
-        rows: [],
-        text: sample.damage !== undefined && sample.damage !== null ? '伤害 ' + sample.damage : '',
-        note: '',
-      })),
+      items: samples.map((sample, index) => {
+        const titleParts = [];
+        if (sample.level !== undefined && sample.level !== null) titleParts.push(sample.level + ' 级');
+        if (sample.attack !== undefined && sample.attack !== null) titleParts.push('攻击 ' + fmt(sample.attack, 0));
+        const rows = [];
+        if (sample.hitDamage !== undefined && sample.hitDamage !== null) {
+          rows.push(factsRow('单段伤害', fmt(sample.hitDamage, 2)));
+        }
+        if (sample.hitCount !== undefined && sample.hitCount !== null) {
+          rows.push(factsRow('段数', fmt(sample.hitCount, 0) + ' 段'));
+        }
+        if (sample.finalDamage !== undefined && sample.finalDamage !== null) {
+          rows.push(factsRow('最终伤害', fmt(sample.finalDamage, 2)));
+        }
+        if (sample.damage !== undefined && sample.damage !== null) {
+          rows.push(factsRow('伤害', fmt(sample.damage, 2)));
+        }
+        return {
+          key: 'panel-' + index,
+          title: titleParts.length ? titleParts.join(' · ') : '样本',
+          badges: [],
+          rows,
+          text: '',
+          note: '',
+        };
+      }),
     });
   }
   return { id: item.id, name: item.name, sections, footer: '' };
@@ -686,10 +1230,12 @@ function puppetComponentCard(comp, index) {
   };
 }
 
-function buildPuppetDetail(item, data) {
+function buildPuppetDetail(item, data, inputs) {
   const source = data || DATA;
   const attrDefs = (source.puppets && source.puppets.attrDefs) || {};
   const skill = item.skill || {};
+  const state = normalizePuppetInputs(inputs);
+  const level = state.level;
   const sections = [];
   const facts = [
     factsRow('类型', item.role || '秘偶'),
@@ -712,13 +1258,19 @@ function buildPuppetDetail(item, data) {
   if (tags.length) sections.push({ key: 'tags', type: 'tags', title: '定位标签', items: tags.slice() });
   const attrRows = (item.attributes || []).map((attrKey) => {
     const def = attrDefs[attrKey];
-    return factsRow(def && def.label ? def.label : attrKey, attrGrowthText(def));
+    const precision = def && def.precision !== null && def.precision !== undefined ? def.precision : 0;
+    const unit = (def && def.unit) || '';
+    const current = evalAttr(def, level);
+    const max = evalAttr(def, 50);
+    const currentText = current === null || !Number.isFinite(Number(current)) ? '待补充' : fmt(current, precision) + unit;
+    const maxText = max === null || !Number.isFinite(Number(max)) ? '—' : fmt(max, precision) + unit;
+    return factsRow(def && def.label ? def.label : attrKey, 'Lv.' + level + '：' + currentText + ' · 50级 ' + maxText, true);
   });
   if (attrRows.length) {
     sections.push({
       key: 'attributes',
       type: 'facts',
-      title: '属性成长（1★ → 50★）',
+      title: '属性成长（Lv.' + level + ' / 50级参考）',
       rows: attrRows,
       countText: attrRows.length + ' 项',
     });
@@ -726,7 +1278,7 @@ function buildPuppetDetail(item, data) {
       key: 'attributes-note',
       type: 'text',
       title: '成长说明',
-      text: '按主项目 attrDefs 公式换算 1★ 与 50★ 的参考值；标为「待补充」的静态属性资料未给出数值。',
+      text: '按主项目 attrDefs 公式换算当前秘偶等级与 50 级的参考值；标为「待补充」的静态属性资料未给出数值。',
     });
   }
   if (skill.desc) sections.push({ key: 'skill-desc', type: 'text', title: '技能机制', text: skill.desc });
@@ -752,7 +1304,8 @@ function buildPuppetDetail(item, data) {
       items: stars.map((star, index) => ({
         key: 'star-' + (star.star !== undefined && star.star !== null ? star.star : index),
         title: star.star !== undefined && star.star !== null ? star.star + '★' : '升星',
-        badges: star.skillStar !== undefined && star.skillStar !== null ? [{ label: '技能 ' + star.skillStar + ' 星', tone: '' }] : [],
+        badges: (star.skillStar !== undefined && star.skillStar !== null ? [{ label: '技能 ' + star.skillStar + ' 星', tone: '' }] : [])
+          .concat([{ label: state.star >= Number(star.star || 0) ? '已解锁' : '未解锁', tone: state.star >= Number(star.star || 0) ? 'ok' : 'plan' }]),
         rows: [],
         text: star.effect || '',
         note: '',
@@ -809,13 +1362,36 @@ function buildSealDetail(item, data) {
   return { id: item.id, name: item.name, sections, footer: '' };
 }
 
-function buildDetail(kind, item, data) {
+function buildDetail(kind, item, data, inputs) {
   if (!item) return null;
   const key = normalizeKind(kind);
   const source = data || DATA;
-  if (key === 'puppets') return buildPuppetDetail(item, source);
-  if (key === 'seals') return buildSealDetail(item, source);
-  return buildSkillDetail(item, source);
+  if (key === 'puppets') {
+    const detail = buildPuppetDetail(item, source, inputs);
+    detail.estimate = buildPuppetEstimate(item, source, inputs);
+    return detail;
+  }
+  if (key === 'seals') {
+    const detail = buildSealDetail(item, source);
+    detail.estimate = buildSealEstimate(item, inputs);
+    return detail;
+  }
+  const detail = buildSkillDetail(item, source);
+  detail.estimate = buildSkillEstimate(item, source, inputs);
+  if (item.classId === 'apprentice') {
+    const talent = buildTalentView(source);
+    if (talent) detail.talent = talent;
+  }
+  return detail;
+}
+
+function buildEstimate(kind, item, data, inputs) {
+  if (!item) return null;
+  const key = normalizeKind(kind);
+  const source = data || DATA;
+  if (key === 'puppets') return buildPuppetEstimate(item, source, inputs);
+  if (key === 'seals') return buildSealEstimate(item, inputs);
+  return buildSkillEstimate(item, source, inputs);
 }
 
 function findItem(kind, data, id) {
@@ -835,7 +1411,25 @@ module.exports = {
   hasActiveFilters,
   buildCard,
   buildDetail,
+  buildEstimate,
   findItem,
   evalAttr,
   fmt,
+  // 估算纯逻辑与输入默认值（与 Web 对齐，供页面与测试复用）
+  defaultSkillInputs,
+  normalizeSkillInputs,
+  defaultPuppetInputs,
+  normalizePuppetInputs,
+  defaultSealInputs,
+  normalizeSealInputs,
+  dqBaseAt,
+  dqCondOk,
+  dqInactiveReason,
+  dqSkillCompute,
+  dqSkillProjection,
+  dqPuppetDamage,
+  buildSkillEstimate,
+  buildPuppetEstimate,
+  buildSealEstimate,
+  buildTalentView,
 };

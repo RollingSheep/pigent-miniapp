@@ -155,6 +155,34 @@
 }
 
 /* 分组卡片 */
+.section-head {
+  margin: 30rpx 8rpx 0;
+}
+
+.section-kicker {
+  color: var(--teal);
+  font-family: Arial, sans-serif;
+  font-size: 21rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  line-height: 1.5;
+}
+
+.section-title {
+  margin-top: 4rpx;
+  color: var(--ink);
+  font-size: 34rpx;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.section-note {
+  margin-top: 6rpx;
+  color: var(--sub);
+  font-size: 23rpx;
+  line-height: 1.65;
+}
+
 .group-card {
   margin-top: 20rpx;
   padding: 26rpx 26rpx 8rpx;

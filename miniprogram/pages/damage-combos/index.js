@@ -14,6 +14,16 @@ Page({
     modeOptions: [],
     tabOptions: [],
     recommendOptions: [],
+    accessOptions: [],
+    facetFilters: [],
+    activeFacetText: '',
+    copyableTotal: 0,
+    lockedTotal: 0,
+    latestDate: '',
+    visibleCopyable: 0,
+    visibleLocked: 0,
+    resultNote: '',
+    moreFiltersOpen: false,
   },
 
   onLoad() {
@@ -48,6 +58,15 @@ Page({
       modeOptions: view.modeOptions,
       tabOptions: view.tabOptions,
       recommendOptions: view.recommendOptions,
+      accessOptions: view.accessOptions,
+      facetFilters: view.facetFilters,
+      activeFacetText: view.activeFacetText,
+      copyableTotal: view.copyableTotal,
+      lockedTotal: view.lockedTotal,
+      latestDate: view.latestDate,
+      visibleCopyable: view.visibleCopyable,
+      visibleLocked: view.visibleLocked,
+      resultNote: view.resultNote,
     });
   },
 
@@ -77,9 +96,33 @@ Page({
     this.applyFilters();
   },
 
+  onFacetChange(event) {
+    const dataset = (event && event.currentTarget && event.currentTarget.dataset) || {};
+    const key = dataset.key;
+    if (!key) return;
+    const facets = this.data.facetFilters || [];
+    let facet = null;
+    for (const item of facets) {
+      if (item.key === key) {
+        facet = item;
+        break;
+      }
+    }
+    if (!facet) return;
+    const index = Number(event && event.detail ? event.detail.value : 0);
+    const value = facet.values && facet.values[index] !== undefined ? facet.values[index] : 'all';
+    this.filters = combosView.setFilter(this.filters, key, value);
+    this.applyFilters();
+  },
+
+  onToggleMoreFilters() {
+    this.setData({ moreFiltersOpen: !this.data.moreFiltersOpen });
+  },
+
   onResetFilters() {
     this.filters = combosView.emptyFilters();
     this.expandedId = '';
+    this.setData({ moreFiltersOpen: false });
     this.applyFilters();
   },
 

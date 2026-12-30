@@ -17,6 +17,20 @@ const ROW_BY_ID = new Map(ROWS.map((row) => [row.id, row]));
 const FOOL_BY_ID = new Map(FOOL_FIELDS.map((field) => [field.id, field]));
 const BLESSING_SLOTS = Object.keys(BLESSINGS);
 
+// 与 Web 一致的分区说明：装备区 / 非凡物质区。
+const SECTIONS = {
+  equip: {
+    kicker: '01 / EQUIPMENT',
+    title: '装备保底',
+    note: '装备重塑、神话武器与恩赐效果。记录失败次数，达到保底阈值后下一手必出。',
+  },
+  material: {
+    kicker: '02 / MATERIAL',
+    title: '非凡物质保底',
+    note: '合成词条记录与愚者 4+4 等效进度；重新打开小程序会自动恢复。',
+  },
+};
+
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
@@ -201,13 +215,17 @@ function buildView(state, options) {
   const safe = normalizeState(state);
   const groups = [];
   const flatRows = [];
-  for (const group of PITY_GROUPS) {
+  for (let groupIndex = 0; groupIndex < PITY_GROUPS.length; groupIndex += 1) {
+    const group = PITY_GROUPS[groupIndex];
     const rows = group.rows.map((row) => {
       const view = rowView(row, safe);
       flatRows.push(view);
       return view;
     });
     const pityRows = group.rows.filter((row) => row.pity).length;
+    const section = SECTIONS[group.category] || SECTIONS.equip;
+    const previous = groupIndex > 0 ? PITY_GROUPS[groupIndex - 1] : null;
+    const next = groupIndex < PITY_GROUPS.length - 1 ? PITY_GROUPS[groupIndex + 1] : null;
     groups.push({
       id: group.id,
       category: group.category,
@@ -215,6 +233,13 @@ function buildView(state, options) {
       note: group.note,
       badge: pityRows + ' 档保底',
       rows,
+      section: group.category,
+      sectionStart: !previous || previous.category !== group.category,
+      sectionKicker: section.kicker,
+      sectionTitle: section.title,
+      sectionNote: section.note,
+      // 恩赐参考表属于装备区，紧跟在最后一个装备分组之后（同 Web 顺序）。
+      blessingAfter: group.category === 'equip' && (!next || next.category !== 'equip'),
     });
   }
 
@@ -242,6 +267,7 @@ function buildView(state, options) {
   const blessing = buildBlessingView(options && options.activeSlot);
   return {
     groups,
+    sections: SECTIONS,
     activeCount: count,
     activeText: activeText(count),
     overviewText,

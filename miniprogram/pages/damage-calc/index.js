@@ -2,73 +2,42 @@ const api = require('../../services/api.js');
 const themeUtil = require('../../utils/theme.js');
 const engine = require('../../utils/damage-engine.js');
 const panelClient = require('../../utils/damage-panel-client.js');
+const view = require('../../utils/damage-calc-view.js');
 
-// 原生伤害计算页使用独立存储 key，避免与旧版 WebView 计算器页的数据冲突。
-const STORAGE_STATE = 'pigent_damage_calc_v2_state';
+// v3 扩展了 metric / target 全量字段 / talents / seals / skillFlags；旧 v2 仍可读取。
+const STORAGE_STATE = 'pigent_damage_calc_v3_state';
+const STORAGE_STATE_LEGACY = 'pigent_damage_calc_v2_state';
 const STORAGE_PANEL_PREFIX = 'pigent_damage_calc_v2_panel_';
 const OCR_MAX_IMAGES = 3;
 // 与后端 damage-tools.ts 的上限对齐：单张 data URL ≤ 8,000,000 字符、合计 ≤ 18,000,000 字符。
 const MAX_IMAGE_DATA_URL = 8000000;
 const MAX_TOTAL_DATA_URL = 18000000;
 
-const CLASS_OPTIONS = [
-  { id: 'apprentice', label: '学徒' },
-  { id: 'witch', label: '魔女' },
-];
+const INITIAL_UI = view.defaultUi('pve');
+const INITIAL_UI_DATA = view.buildUiData('pve', INITIAL_UI);
 
-const ATTACK_MODE_OPTIONS = [
-  { id: 'mid', label: '区间中点' },
-  { id: 'min', label: '攻击下限' },
-  { id: 'max', label: '攻击上限' },
-];
-
-const PVE_TARGET_IDS = ['hardEmperor', 'standardBoss', 'chaosFairyTale', 'redemptionTempleUpper', 'redemptionTempleLower', 'custom'];
-const PVP_TARGET_IDS = ['standardPlayer', 's2MidPlayer', 's2HighPlayer', 'custom'];
-
-const FLAG_DEFS = [
-  { key: 'studyBuff', label: '研习 Buff', desc: '技能研习增益' },
-  { key: 'footprintBuff', label: '足迹', desc: '足迹增益' },
-  { key: 'starryInvite', label: '星空之邀', desc: '星空之邀增益' },
-  { key: 'groupStarCage', label: '群星囚笼', desc: '群星囚笼增益' },
-];
-
-const TARGET_HINTS = {
-  hardEmperor: '困难大帝木桩：等级参与战斗等级换算，属性取最近标准首领表项。',
-  standardBoss: '标准首领模板：按输入等级取最近内置表项。',
-  chaosFairyTale: '错乱童话（普通）：使用内置固定首领属性，等级仅作展示。',
-  redemptionTempleUpper: '救赎圣殿上卷（普通）：使用内置固定首领属性，等级仅作展示。',
-  redemptionTempleLower: '救赎圣殿下卷（普通）：使用内置固定首领属性，等级仅作展示。',
-  standardPlayer: '标准玩家模板：按输入等级取最近内置玩家表项。',
-  s2MidPlayer: 'S2 赛季中战玩家模板：使用内置固定属性。',
-  s2HighPlayer: 'S2 赛季高战玩家模板：使用内置固定属性。',
-  custom: '自定义目标：引擎按标准首领模板与输入等级换算数值（未提供逐项目标属性编辑）。',
-};
-
-function rankForSkill(skillId) {
-  const skill = (engine.SKILLS || []).find((item) => item.id === skillId);
-  const raw = Number(skill && skill.rank);
-  if (!Number.isFinite(raw) || raw <= 0) return 1;
-  return Math.min(4, Math.max(1, Math.round(raw)));
+function readStore(key) {
+  try {
+    let saved = wx.getStorageSync(key);
+    if (typeof saved === 'string' && saved) {
+      try {
+        saved = JSON.parse(saved);
+      } catch (error) {
+        saved = null;
+      }
+    }
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : null;
+  } catch (error) {
+    return null;
+  }
 }
 
-function skillsFor(classId) {
-  const wanted = classId === 'witch' ? 'witch' : 'apprentice';
-  return (engine.SKILLS || [])
-    .filter((skill) => (skill.classId || 'apprentice') === wanted && skill.id !== 'custom')
-    .map((skill) => ({
-      id: skill.id,
-      name: skill.name,
-      classId: skill.classId || 'apprentice',
-      cooldownSeconds: Number(skill.cooldownSeconds) || 0,
-      rank: Number(skill.rank) || 0,
-    }));
-}
-
-function targetsFor(mode) {
-  const ids = mode === 'pvp' ? PVP_TARGET_IDS : PVE_TARGET_IDS;
-  return ids
-    .filter((id) => Boolean(engine.TARGET_LABELS && engine.TARGET_LABELS[id]))
-    .map((id) => ({ id, name: engine.TARGET_LABELS[id] }));
+function writeStore(key, value) {
+  try {
+    wx.setStorageSync(key, value);
+  } catch (error) {
+    // 本地缓存失败不影响实时计算。
+  }
 }
 
 function clampSkillLevel(raw, fallback) {
@@ -92,60 +61,55 @@ function clampRank(raw, fallback) {
   return Math.min(4, Math.max(1, Math.round(value)));
 }
 
-function defaultControls(mode) {
-  const state = engine.createDamageState(mode, {});
+function emptyBreakdown() {
+  return { title: '结算拆解', desc: '', skillName: '', comboRows: [], items: [], hasCombo: false, emptyText: '当前没有可展示的拆解项。' };
+}
+
+function emptySegmentsCard() {
   return {
-    classId: state.skill.classId === 'witch' ? 'witch' : 'apprentice',
-    skillId: state.skill.id,
-    skillLevel: state.skill.level,
-    studyBuff: false,
-    footprintBuff: false,
-    starryInvite: false,
-    groupStarCage: false,
-    rank: rankForSkill(state.skill.id),
-    attackMode: state.attackMode || 'mid',
-    targetPreset: state.target.preset,
-    targetLevel: state.target.level,
+    useCombo: false, kicker: 'SEGMENTS', title: '分段明细', desc: '', tag: '0 段',
+    comboRows: [], segmentRows: [], skillLabel: '', comboEmpty: '连招表为空。', segmentEmpty: '该技能没有直接伤害组件（或当前条件未启用）。',
   };
 }
 
-function plainPanel(source) {
-  return source && typeof source === 'object' && !Array.isArray(source) ? source : null;
+function emptyRecommendations() {
+  return { available: false, rows: [], note: '暂无建议。' };
 }
 
-function formatPercent(value, digits) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return '—';
-  return (n * 100).toFixed(digits === undefined ? 1 : digits) + '%';
+function emptyTargetMeta() {
+  return { tags: [], changed: false, manualText: '' };
 }
 
 Page({
-  data: {
+  data: Object.assign({
     theme: '',
     mode: 'pve',
     isPve: true,
     pageTitle: '桩子测试',
-    classOptions: CLASS_OPTIONS,
-    classId: 'apprentice',
-    skillNames: [],
-    skillIndex: 0,
-    skillId: '',
-    skillName: '',
-    skillCooldownText: '0',
-    skillLevel: '49',
-    skillLevelDisplay: '49',
-    flags: [],
-    isRecordExile: false,
-    rank: '1',
-    attackModeOptions: ATTACK_MODE_OPTIONS,
-    attackMode: 'mid',
-    targetNames: [],
-    targetIndex: 0,
-    targetPreset: '',
-    targetName: '',
-    targetLevel: '100',
-    targetMaxLevel: engine.TARGET_MAX_LEVEL || 500,
-    targetHint: '',
+    classOptions: view.CLASS_OPTIONS,
+    attackModeOptions: view.ATTACK_MODE_OPTIONS,
+    talentPathOptions: view.TALENT_PATH_OPTIONS,
+    metricOptions: view.metricOptions('pve'),
+    metric: 'combo',
+    heroLabel: '连招期望秒伤',
+    heroValue: '—',
+    heroUnit: '',
+    heroSub: '',
+    heroTag: '',
+    miniStats: [],
+    singleStrip: null,
+    rates: [],
+    resultFootnote: '',
+    breakdown: emptyBreakdown(),
+    segmentsCard: emptySegmentsCard(),
+    recommendations: emptyRecommendations(),
+    targetMeta: emptyTargetMeta(),
+    talentSeqInput: '8',
+    talentStarInput: '3',
+    skillAdvancedOpen: false,
+    targetExtraOpen: false,
+    advancedOpen: false,
+    segmentDetailOpen: false,
     panelOpen: true,
     panelSections: [],
     panelValues: {},
@@ -155,18 +119,13 @@ Page({
     panelNote: '',
     syncState: '',
     syncText: '',
-    heroLabel: '连招期望秒伤',
-    heroTag: '',
-    heroValue: '—',
-    heroSub: '',
-    singleValue: '—',
-    singleSub: '',
+    targetText: '',
+    hasCombo: false,
     comboName: '三星云一键连招',
-    comboDurationText: '240',
+    comboDurationText: '—',
     comboTotalText: '—',
     comboDpsText: '—',
     studyCoverageText: '—',
-    targetText: '',
     statusText: '',
     statusWarn: false,
     engineVersion: '',
@@ -174,7 +133,7 @@ Page({
     uploading: false,
     ocrError: '',
     ocrNotice: '',
-  },
+  }, INITIAL_UI_DATA, {}),
 
   onLoad(options) {
     const query = options || {};
@@ -189,7 +148,7 @@ Page({
     this.lastPanelLoad = 0;
     this.imageSeq = 0;
     this.ready = false;
-    this.panelLoading = false;
+    this.lastComputed = null;
 
     this.syncTheme();
     try {
@@ -215,6 +174,7 @@ Page({
       pageTitle: this.pageTitle,
       panelSections: this.panelSections,
       panelFieldCount: this.panelFieldCount,
+      metricOptions: view.metricOptions(this.mode),
     });
     this.applyControlsToData({}, () => {
       this.ready = true;
@@ -268,70 +228,22 @@ Page({
   },
 
   readControls() {
-    const controls = defaultControls(this.mode);
-    let saved = null;
-    try {
-      saved = wx.getStorageSync(STORAGE_STATE);
-      if (typeof saved === 'string' && saved) {
-        try {
-          saved = JSON.parse(saved);
-        } catch (error) {
-          saved = null;
-        }
-      }
-    } catch (error) {
-      saved = null;
+    let stored = null;
+    const v3 = readStore(STORAGE_STATE);
+    if (v3 && v3[this.mode]) stored = v3[this.mode];
+    if (!stored) {
+      const legacy = readStore(STORAGE_STATE_LEGACY);
+      if (legacy && legacy[this.mode]) stored = legacy[this.mode];
     }
-    const stored = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved[this.mode] : null;
-    if (!stored || typeof stored !== 'object') return controls;
-
-    const classId = stored.classId === 'witch' ? 'witch' : 'apprentice';
-    const skills = skillsFor(classId);
-    if (skills.length) {
-      controls.classId = classId;
-      const wanted = skills.find((skill) => skill.id === stored.skillId);
-      controls.skillId = wanted ? wanted.id : skills[0].id;
-    }
-    controls.skillLevel = clampSkillLevel(stored.skillLevel, controls.skillLevel);
-    controls.studyBuff = Boolean(stored.studyBuff);
-    controls.footprintBuff = Boolean(stored.footprintBuff);
-    controls.starryInvite = Boolean(stored.starryInvite);
-    controls.groupStarCage = Boolean(stored.groupStarCage);
-    controls.rank = clampRank(stored.rank, rankForSkill(controls.skillId));
-    if (['mid', 'min', 'max'].indexOf(stored.attackMode) >= 0) controls.attackMode = stored.attackMode;
-    const targets = targetsFor(this.mode);
-    if (targets.some((item) => item.id === stored.targetPreset)) controls.targetPreset = stored.targetPreset;
-    controls.targetLevel = clampTargetLevel(stored.targetLevel, controls.targetLevel);
-    return controls;
+    return view.loadControls(this.mode, stored);
   },
 
   persistControls() {
-    const controls = this.controls;
-    const record = {
-      classId: controls.classId,
-      skillId: controls.skillId,
-      skillLevel: controls.skillLevel,
-      studyBuff: controls.studyBuff,
-      footprintBuff: controls.footprintBuff,
-      starryInvite: controls.starryInvite,
-      groupStarCage: controls.groupStarCage,
-      rank: controls.rank,
-      attackMode: controls.attackMode,
-      targetPreset: controls.targetPreset,
-      targetLevel: controls.targetLevel,
-    };
     try {
-      let saved = wx.getStorageSync(STORAGE_STATE);
-      if (typeof saved === 'string' && saved) {
-        try {
-          saved = JSON.parse(saved);
-        } catch (error) {
-          saved = null;
-        }
-      }
-      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
-      saved[this.mode] = record;
-      wx.setStorageSync(STORAGE_STATE, saved);
+      const all = readStore(STORAGE_STATE) || {};
+      all.v = view.STORAGE_VERSION;
+      all[this.mode] = view.serializeControls(this.mode, this.controls);
+      writeStore(STORAGE_STATE, all);
     } catch (error) {
       // 本地缓存失败不影响实时计算。
     }
@@ -349,58 +261,18 @@ Page({
 
   applyControlsToData(extra, callback) {
     const controls = this.controls;
-    const skills = skillsFor(controls.classId);
-    let skillIndex = skills.findIndex((skill) => skill.id === controls.skillId);
-    let skill = skills[skillIndex];
-    if (!skill) {
-      skillIndex = 0;
-      skill = skills[0] || { id: controls.skillId, name: '', cooldownSeconds: 0, rank: 0 };
-      controls.skillId = skill.id;
-      controls.classId = skill.classId || 'apprentice';
-    }
-    const targets = targetsFor(this.mode);
-    let targetIndex = targets.findIndex((item) => item.id === controls.targetPreset);
-    if (targetIndex < 0) {
-      targetIndex = 0;
-      controls.targetPreset = targets[0] ? targets[0].id : controls.targetPreset;
-    }
-    const target = targets[targetIndex] || { id: controls.targetPreset, name: '' };
-    const flags = FLAG_DEFS.map((item) => ({
-      key: item.key,
-      label: item.label,
-      desc: item.desc,
-      on: Boolean(controls[item.key]),
-    }));
-
+    const uiData = view.buildUiData(this.mode, controls);
     const patch = Object.assign({
       mode: this.mode,
       isPve: this.isPve,
       pageTitle: this.pageTitle,
-      classId: controls.classId,
-      skillNames: skills.map((item) => item.name),
-      skillIndex,
-      skillId: controls.skillId,
-      skillName: skill.name,
-      skillCooldownText: String(Number(skill.cooldownSeconds) || 0),
-      skillLevel: String(controls.skillLevel),
-      skillLevelDisplay: String(controls.skillLevel),
-      flags,
-      isRecordExile: controls.skillId === 'record_exile',
-      rank: String(controls.rank),
-      attackMode: controls.attackMode,
-      targetNames: targets.map((item) => item.name),
-      targetIndex,
-      targetPreset: controls.targetPreset,
-      targetName: target.name,
-      targetLevel: String(controls.targetLevel),
-      targetMaxLevel: engine.TARGET_MAX_LEVEL || 500,
-      targetHint: TARGET_HINTS[controls.targetPreset] || '按引擎内置目标模板换算。',
+      metric: controls.metric === 'skill' ? 'skill' : 'combo',
+      metricOptions: view.metricOptions(this.mode),
       panelValues: panelClient.toInputValues(controls.player, this.mode),
       panelSections: this.panelSections,
       panelFieldCount: this.panelFieldCount,
       panelSummary: panelClient.panelSummary(controls.player, this.mode),
-      heroTag: this.isPve ? '默认突出 · 连招' : '默认突出 · 期望秒伤',
-    }, extra || {});
+    }, uiData, extra || {});
     this.setData(patch, () => {
       this.recalc();
       if (typeof callback === 'function') callback();
@@ -408,124 +280,106 @@ Page({
   },
 
   buildState() {
-    const controls = this.controls;
-    const skill = {
-      id: controls.skillId,
-      level: controls.skillLevel,
-      studyBuff: Boolean(controls.studyBuff),
-      footprintBuff: Boolean(controls.footprintBuff),
-      starryInvite: Boolean(controls.starryInvite),
-      groupStarCage: Boolean(controls.groupStarCage),
-    };
-    if (controls.skillId === 'record_exile') skill.rank = controls.rank;
-    return engine.createDamageState(this.mode, {
-      player: controls.player,
-      skill,
-      attackMode: controls.attackMode,
-      targetPreset: controls.targetPreset,
-      targetLevel: controls.targetLevel,
-    });
+    return view.buildState(this.mode, this.controls, this.controls.player);
   },
 
   recalc() {
-    let patch;
+    let outputs;
     try {
-      const state = this.buildState();
-      const result = engine.calculateDamageState(state, this.mode);
-      const combo = engine.calculateComboSimulation(state, this.mode);
-      const skill = state.skill || {};
-      const target = state.target || {};
-      const singleValue = panelClient.formatNumber(result.totalDamage, 2);
-      const comboDps = panelClient.formatNumber(combo.dps, 1);
-      const comboTotal = panelClient.formatNumber(combo.totalDamage, 0);
-      const comboDuration = panelClient.formatNumber(combo.durationSeconds, 0);
-      const cooldown = Number(result.cooldownSeconds || skill.cooldownSeconds || 0);
-      const valid = result.valid !== false;
-      const targetLabel = (engine.TARGET_LABELS && engine.TARGET_LABELS[target.preset]) || target.preset || this.data.targetName;
-      patch = {
-        heroLabel: '连招期望秒伤',
-        heroTag: this.isPve ? '默认突出 · 连招' : '默认突出 · 期望秒伤',
-        heroValue: comboDps,
-        heroSub: (combo.comboName || '三星云一键连招') + ' · ' + comboDuration + ' 秒 · 模拟总伤害 ' + comboTotal,
-        singleValue,
-        singleSub: (skill.name || this.data.skillName) + ' · ' + panelClient.formatNumber(skill.level, 0) + ' 级 · 冷却 '
-          + panelClient.formatNumber(cooldown, 0) + ' 秒 · 单次完整结算',
-        comboName: combo.comboName || '三星云一键连招',
-        comboDurationText: comboDuration,
-        comboTotalText: comboTotal,
-        comboDpsText: comboDps,
-        studyCoverageText: formatPercent(combo.studyCoverage, 1),
-        skillLevelDisplay: String(skill.level),
-        skillCooldownText: panelClient.formatNumber(cooldown, 0),
-        targetText: (targetLabel || '目标') + ' · ' + panelClient.formatNumber(target.level, 0) + ' 级',
-        statusText: valid ? '计算正常 · 结果随当前面板 / 技能 / 目标实时更新' : '当前输入无效，请检查技能等级或面板数值',
-        statusWarn: !valid,
-        engineVersion: engine.ENGINE_VERSION || '',
-        rawSingle: result.totalDamage,
-        rawComboDps: combo.dps,
-        rawComboTotal: combo.totalDamage,
-      };
+      const computed = view.computeAll(this.mode, this.controls, this.controls.player);
+      this.lastComputed = computed;
+      outputs = view.buildOutputs(this.mode, computed);
     } catch (error) {
-      patch = {
-        heroLabel: '连招期望秒伤',
+      this.lastComputed = null;
+      const message = (error && error.message) || '计算失败，请检查输入';
+      outputs = {
+        metric: this.controls.metric === 'skill' ? 'skill' : 'combo',
+        metricOptions: view.metricOptions(this.mode),
+        heroLabel: '计算失败',
         heroValue: '—',
-        heroSub: '计算失败，请检查输入',
-        singleValue: '—',
-        singleSub: '',
+        heroUnit: message,
+        heroSub: message,
+        heroTag: this.isPve ? 'PVE · 桩子测试' : 'PVP · 属性分析',
+        heroKind: 'skill',
+        useCombo: false,
+        miniStats: [],
+        singleStrip: null,
+        rates: [],
+        resultFootnote: '',
+        breakdown: emptyBreakdown(),
+        segmentsCard: emptySegmentsCard(),
+        recommendations: emptyRecommendations(),
+        targetMeta: view.buildTargetMeta(this.mode, this.controls, null),
+        targetText: '',
+        hasCombo: false,
+        comboName: '三星云一键连招',
+        comboDurationText: '—',
         comboTotalText: '—',
         comboDpsText: '—',
-        comboDurationText: '—',
         studyCoverageText: '—',
-        statusText: (error && error.message) || '计算失败，请检查输入',
+        statusText: message,
         statusWarn: true,
+        engineVersion: engine.ENGINE_VERSION || '',
         rawSingle: null,
         rawComboDps: null,
         rawComboTotal: null,
       };
     }
-    this.setData(patch);
+    this.setData(outputs);
   },
 
-  /* ------------------------------ 技能与目标 ------------------------------ */
+  /* ------------------------------ 技能与计算条件 ------------------------------ */
+
+  onMetricTap(event) {
+    const id = event.currentTarget.dataset.id === 'skill' ? 'skill' : 'combo';
+    if (this.controls.metric === id) return;
+    this.controls.metric = id;
+    this.setData({ metric: id });
+    this.recalc();
+    this.persistControls();
+  },
 
   onClassTap(event) {
     const id = event.currentTarget.dataset.id;
     if (id !== 'apprentice' && id !== 'witch') return;
     if (id === this.controls.classId) return;
-    const skills = skillsFor(id);
-    if (!skills.length) return;
+    const skill = view.defaultSkillForClass(id);
+    if (!skill) return;
     this.controls.classId = id;
-    this.controls.skillId = skills[0].id;
-    this.controls.rank = rankForSkill(this.controls.skillId);
+    this.controls.skillId = skill.id;
+    // 与 Web applyClassChange 一致：切换职业 / 技能后 flags 取该技能自身默认，指标回落到单技能。
+    this.controls.skillFlags = view.defaultSkillFlags(skill);
+    this.controls.metric = 'skill';
     this.applyControlsToData();
     this.persistControls();
   },
 
   onSkillChange(event) {
     const index = Number(event.detail && event.detail.value);
-    const skills = skillsFor(this.controls.classId);
-    const skill = skills[index];
+    const pool = view.skillsFor(this.controls.classId);
+    const skill = pool[index];
     if (!skill) return;
     this.controls.skillId = skill.id;
-    this.controls.rank = rankForSkill(skill.id);
+    this.controls.skillFlags = view.defaultSkillFlags(skill);
+    this.controls.metric = 'skill';
     this.applyControlsToData();
     this.persistControls();
   },
 
   onSkillLevelInput(event) {
     const raw = event.detail && event.detail.value !== undefined ? String(event.detail.value) : '';
-    this.controls.skillLevel = clampSkillLevel(raw, this.controls.skillLevel);
-    this.setData({ skillLevel: raw, skillLevelDisplay: String(this.controls.skillLevel) });
+    this.controls.skillFlags.level = clampSkillLevel(raw, this.controls.skillFlags.level);
+    this.setData({ skillLevel: raw, skillLevelDisplay: String(this.controls.skillFlags.level) });
     this.recalc();
     this.persistControls();
   },
 
   onSkillLevelBlur(event) {
     const raw = event.detail && event.detail.value !== undefined ? String(event.detail.value) : '';
-    this.controls.skillLevel = clampSkillLevel(raw, this.controls.skillLevel);
+    this.controls.skillFlags.level = clampSkillLevel(raw, this.controls.skillFlags.level);
     this.setData({
-      skillLevel: String(this.controls.skillLevel),
-      skillLevelDisplay: String(this.controls.skillLevel),
+      skillLevel: String(this.controls.skillFlags.level),
+      skillLevelDisplay: String(this.controls.skillFlags.level),
     });
     this.recalc();
     this.persistControls();
@@ -533,21 +387,19 @@ Page({
 
   onToggleFlag(event) {
     const key = event.currentTarget.dataset.key;
-    if (!FLAG_DEFS.some((item) => item.key === key)) return;
-    this.controls[key] = !this.controls[key];
+    if (!view.FLAG_DEFS.some((item) => item.key === key)) return;
+    this.controls.skillFlags[key] = !this.controls.skillFlags[key];
     const flags = (this.data.flags || []).map((item) => (
-      item.key === key ? Object.assign({}, item, { on: this.controls[key] }) : item
+      item.key === key ? Object.assign({}, item, { on: this.controls.skillFlags[key] }) : item
     ));
-    const patch = { flags };
-    patch[key] = this.controls[key];
-    this.setData(patch);
+    this.setData({ flags });
     this.recalc();
     this.persistControls();
   },
 
   onRankInput(event) {
     const raw = event.detail && event.detail.value !== undefined ? String(event.detail.value) : '';
-    this.controls.rank = clampRank(raw, this.controls.rank);
+    this.controls.skillFlags.rank = clampRank(raw, this.controls.skillFlags.rank);
     this.setData({ rank: raw });
     this.recalc();
     this.persistControls();
@@ -555,8 +407,31 @@ Page({
 
   onRankBlur(event) {
     const raw = event.detail && event.detail.value !== undefined ? String(event.detail.value) : '';
-    this.controls.rank = clampRank(raw, this.controls.rank);
-    this.setData({ rank: String(this.controls.rank) });
+    this.controls.skillFlags.rank = clampRank(raw, this.controls.skillFlags.rank);
+    this.setData({ rank: String(this.controls.skillFlags.rank) });
+    this.recalc();
+    this.persistControls();
+  },
+
+  onSkillFlagInput(event) {
+    const key = event.currentTarget.dataset.key;
+    if (!view.SKILL_EXTRA_DEFS.some((item) => item.key === key)) return;
+    const raw = event.detail && event.detail.value !== undefined ? String(event.detail.value) : '';
+    const fallback = this.controls.skillFlags[key];
+    this.controls.skillFlags[key] = view.parseSkillFlag(key, raw, fallback);
+    const patch = {};
+    patch['skillFlagValues.' + key] = raw;
+    this.setData(patch);
+    this.recalc();
+    this.persistControls();
+  },
+
+  onSkillFlagBlur(event) {
+    const key = event.currentTarget.dataset.key;
+    if (!view.SKILL_EXTRA_DEFS.some((item) => item.key === key)) return;
+    const patch = {};
+    patch['skillFlagValues.' + key] = String(this.controls.skillFlags[key]);
+    this.setData(patch);
     this.recalc();
     this.persistControls();
   },
@@ -570,24 +445,25 @@ Page({
     this.persistControls();
   },
 
+  toggleSkillAdvanced() {
+    this.setData({ skillAdvancedOpen: !this.data.skillAdvancedOpen });
+  },
+
+  /* ------------------------------ 目标 ------------------------------ */
+
   onTargetChange(event) {
     const index = Number(event.detail && event.detail.value);
-    const targets = targetsFor(this.mode);
-    const target = targets[index];
+    const target = view.targetsFor(this.mode)[index];
     if (!target) return;
-    this.controls.targetPreset = target.id;
-    // 与 Web 一致：切到非自定义预设时回到该预设的默认等级；自定义保留当前等级。
-    const presetLevels = engine.DEFAULT_TARGET_LEVELS || {};
-    if (target.id !== 'custom' && presetLevels[target.id] !== undefined) {
-      this.controls.targetLevel = clampTargetLevel(presetLevels[target.id], this.controls.targetLevel);
-    }
+    // 与 Web 一致：切换预设按 createTarget 重新生成目标，清除手动调整；custom 保留当前字段。
+    view.applyTargetPreset(this.mode, this.controls, target.id);
     this.applyControlsToData();
     this.persistControls();
   },
 
   onTargetLevelInput(event) {
     const raw = event.detail && event.detail.value !== undefined ? String(event.detail.value) : '';
-    this.controls.targetLevel = clampTargetLevel(raw, this.controls.targetLevel);
+    this.controls.target.level = clampTargetLevel(raw, this.controls.target.level);
     this.setData({ targetLevel: raw });
     this.recalc();
     this.persistControls();
@@ -595,42 +471,171 @@ Page({
 
   onTargetLevelBlur(event) {
     const raw = event.detail && event.detail.value !== undefined ? String(event.detail.value) : '';
-    this.controls.targetLevel = clampTargetLevel(raw, this.controls.targetLevel);
-    // 表驱动预设按最近可用表项取值（如 standardBoss 输入 120 → 引擎实际取 100）；失焦后回显实际等级。
-    try {
-      const state = this.buildState();
-      const actual = Number(state.target && state.target.level);
-      if (Number.isFinite(actual) && actual >= 1) this.controls.targetLevel = actual;
-    } catch (error) {
-      // 计算失败时保留用户输入，结果区会展示错误。
-    }
-    this.setData({ targetLevel: String(this.controls.targetLevel) });
+    const level = clampTargetLevel(raw, this.controls.target.level);
+    // Web：非 custom 预设等级变化会按预设重新生成目标（表驱动预设回显最近表项）；custom 只改等级。
+    view.applyTargetLevel(this.mode, this.controls, level);
+    this.applyControlsToData();
+    this.persistControls();
+  },
+
+  onTargetFieldInput(event) {
+    const key = event.currentTarget.dataset.key;
+    if (!view.TARGET_NUMERIC_KEYS.some((item) => item === key)) return;
+    const raw = event.detail && event.detail.value !== undefined ? String(event.detail.value) : '';
+    const fallback = this.controls.target[key] === undefined ? (key === 'defenseCorrection' ? 1 : 0) : this.controls.target[key];
+    this.controls.target[key] = view.parseTargetField(raw, fallback);
+    this.controls.targetManual = true;
+    const patch = {};
+    patch['targetValues.' + key] = raw;
+    this.setData(patch);
+    this.recalc();
+    this.persistControls();
+  },
+
+  onTargetFieldBlur(event) {
+    const key = event.currentTarget.dataset.key;
+    if (!view.TARGET_NUMERIC_KEYS.some((item) => item === key)) return;
+    const value = this.controls.target[key];
+    const patch = {};
+    patch['targetValues.' + key] = String(value === undefined ? (key === 'defenseCorrection' ? 1 : 0) : value);
+    this.setData(patch);
+    this.recalc();
+    this.persistControls();
+  },
+
+  toggleTargetExtra() {
+    this.setData({ targetExtraOpen: !this.data.targetExtraOpen });
+  },
+
+  /* ------------------------------ 天赋 / 封印物 / 高级配置 ------------------------------ */
+
+  toggleAdvanced() {
+    this.setData({ advancedOpen: !this.data.advancedOpen });
+  },
+
+  toggleSegmentDetails() {
+    this.setData({ segmentDetailOpen: !this.data.segmentDetailOpen });
+  },
+
+  onTalentPathChange(event) {
+    const index = Number(event.detail && event.detail.value);
+    const option = view.TALENT_PATH_OPTIONS[index];
+    if (!option) return;
+    this.controls.talents.path = option.id;
+    if (!this.controls.talents.selections) this.controls.talents.selections = { flash: {}, patrol: {} };
+    this.applyControlsToData();
+    this.persistControls();
+  },
+
+  onTalentSeqInput(event) {
+    const raw = event.detail && event.detail.value !== undefined ? String(event.detail.value) : '';
+    const fallback = this.controls.talents.sequenceLevel;
+    const value = clampSkillLevel(raw, fallback);
+    this.controls.talents.sequenceLevel = Math.min(10, Math.max(1, value));
+    this.setData({ talentSeqInput: raw, talents: view.buildTalentView(this.controls.talents) });
+    this.recalc();
+    this.persistControls();
+  },
+
+  onTalentSeqBlur(event) {
+    const raw = event.detail && event.detail.value !== undefined ? String(event.detail.value) : '';
+    const value = Math.min(10, Math.max(1, clampSkillLevel(raw, this.controls.talents.sequenceLevel)));
+    this.controls.talents.sequenceLevel = value;
+    this.setData({ talentSeqInput: String(value), talents: view.buildTalentView(this.controls.talents) });
+    this.recalc();
+    this.persistControls();
+  },
+
+  onTalentStarInput(event) {
+    const raw = event.detail && event.detail.value !== undefined ? String(event.detail.value) : '';
+    const fallback = this.controls.talents.starEnergy;
+    let value = fallback;
+    if (raw !== '' && Number.isFinite(Number(raw))) value = Math.min(10, Math.max(0, Math.round(Number(raw))));
+    this.controls.talents.starEnergy = value;
+    this.setData({ talentStarInput: raw, talents: view.buildTalentView(this.controls.talents) });
+    this.recalc();
+    this.persistControls();
+  },
+
+  onTalentStarBlur(event) {
+    const raw = event.detail && event.detail.value !== undefined ? String(event.detail.value) : '';
+    const fallback = this.controls.talents.starEnergy;
+    let value = fallback;
+    if (raw !== '' && Number.isFinite(Number(raw))) value = Math.min(10, Math.max(0, Math.round(Number(raw))));
+    this.controls.talents.starEnergy = value;
+    this.setData({ talentStarInput: String(value), talents: view.buildTalentView(this.controls.talents) });
+    this.recalc();
+    this.persistControls();
+  },
+
+  onTalentTap(event) {
+    const level = Number(event.currentTarget.dataset.level);
+    const id = event.currentTarget.dataset.id;
+    if (!Number.isFinite(level) || !id) return;
+    const seq = Number(this.controls.talents.sequenceLevel) || 8;
+    if (level < seq) return; // 低于生效序列层禁用
+    const path = this.controls.talents.path === 'patrol' ? 'patrol' : 'flash';
+    if (!this.controls.talents.selections) this.controls.talents.selections = { flash: {}, patrol: {} };
+    if (!this.controls.talents.selections[path]) this.controls.talents.selections[path] = {};
+    const bag = this.controls.talents.selections[path];
+    const key = String(level);
+    const arr = Array.isArray(bag[key]) ? bag[key].slice() : [];
+    const at = arr.indexOf(id);
+    if (at >= 0) arr.splice(at, 1);
+    else arr.push(id);
+    if (arr.length) bag[key] = arr;
+    else delete bag[key];
+    this.controls.talents.userAdjusted = true;
+    this.setData({ talents: view.buildTalentView(this.controls.talents) });
+    this.recalc();
+    this.persistControls();
+  },
+
+  onSealChange(event) {
+    const slot = event.currentTarget.dataset.slot;
+    if (!view.SEAL_SLOTS.some((item) => item.slot === slot)) return;
+    const index = Number(event.detail && event.detail.value);
+    const options = engine.SEALS.filter((seal) => seal.slot === slot);
+    const seal = index > 0 ? options[index - 1] : null;
+    this.controls.seals[slot] = seal ? seal.id : '';
+    this.setData({ seals: view.buildSealsView(this.controls.seals) });
     this.recalc();
     this.persistControls();
   },
 
   onReset() {
     if (this.data.uploading) return;
-    const fresh = defaultControls(this.mode);
-    fresh.player = this.controls.player;
+    if (this._panelTimer) {
+      clearTimeout(this._panelTimer);
+      this._panelTimer = null;
+    }
+    const fresh = view.defaultUi(this.mode);
+    // 参考 Web reset：当前 mode 的 UI（含面板）恢复引擎默认；不自动保存到成员档案。
+    fresh.player = panelClient.defaultPanel(this.mode);
+    this.panels[this.mode] = fresh.player;
     this.controls = fresh;
+    this.panelDirty = false;
+    this.cachePanel(this.mode);
     try {
-      let saved = wx.getStorageSync(STORAGE_STATE);
-      if (typeof saved === 'string' && saved) {
-        try {
-          saved = JSON.parse(saved);
-        } catch (error) {
-          saved = null;
+      [STORAGE_STATE, STORAGE_STATE_LEGACY].forEach((key) => {
+        const all = readStore(key);
+        if (all && Object.prototype.hasOwnProperty.call(all, this.mode)) {
+          delete all[this.mode];
+          writeStore(key, all);
         }
-      }
-      if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
-        delete saved[this.mode];
-        wx.setStorageSync(STORAGE_STATE, saved);
-      }
+      });
     } catch (error) {
       // 忽略缓存清理失败，当前页仍恢复默认条件。
     }
-    this.applyControlsToData({}, () => {
+    this.applyControlsToData({
+      targetExtraOpen: false,
+      skillAdvancedOpen: false,
+      advancedOpen: false,
+      segmentDetailOpen: false,
+      syncState: '',
+      syncText: '',
+      panelNote: '已恢复默认条件；面板未自动保存，可点击「保存面板」写入成员档案，否则刷新 / 重进后会重新读取成员档案。',
+    }, () => {
       wx.showToast({ title: '已恢复默认计算条件', icon: 'none' });
     });
   },
@@ -991,3 +996,7 @@ Page({
     });
   },
 });
+
+function plainPanel(source) {
+  return source && typeof source === 'object' && !Array.isArray(source) ? source : null;
+}

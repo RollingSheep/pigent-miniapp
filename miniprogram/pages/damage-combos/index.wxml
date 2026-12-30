@@ -8,7 +8,21 @@
         <view class="tag ok">{{totalCount}} 套收录</view>
       </view>
       <view class="headline">照着轴按，连招不慌</view>
-      <view class="intro-text">收录学徒与魔女的 PVE / PVP 一键连招。按职业、模式与场景筛选，或搜索标题、技能、封印物与赛季；点开卡片查看完整攻略、配置清单与连招码。</view>
+      <view class="intro-text">收录学徒与魔女的 PVE / PVP 一键连招。按职业、模式、场景与配装（人脉 / 秘偶 / 封印物 / 赛季 / 序列 / 流派）筛选，或搜索标题、技能、封印物、连招码；点开卡片查看完整攻略、配置清单与连招码。</view>
+      <view class="intro-stats">
+        <view class="intro-stat">
+          <view class="stat-label">可直接复制</view>
+          <view class="stat-value">{{copyableTotal}}</view>
+        </view>
+        <view class="intro-stat">
+          <view class="stat-label">暂未公开</view>
+          <view class="stat-value">{{lockedTotal}}</view>
+        </view>
+        <view class="intro-stat">
+          <view class="stat-label">最近更新</view>
+          <view class="stat-value stat-date">{{latestDate || '—'}}</view>
+        </view>
+      </view>
     </view>
 
     <view class="card search-card">
@@ -18,7 +32,7 @@
           class="search-input"
           value="{{q}}"
           bindinput="onSearchInput"
-          placeholder="搜索标题、标签、技能、封印物、赛季…"
+          placeholder="搜索标题、攻略、标签、技能、封印物、连招码…"
           placeholder-class="search-ph"
           confirm-type="search"
           maxlength="60"
@@ -88,16 +102,59 @@
           >{{item.label}}<text class="chip-count">{{item.count}}</text></view>
         </view>
       </view>
+
+      <view class="filter-more-row" bindtap="onToggleMoreFilters" hover-class="pressed" role="button">
+        <view class="filter-more-copy">
+          <view class="filter-more-title">{{moreFiltersOpen ? '收起高级筛选' : '更多筛选'}}</view>
+          <view class="filter-more-hint">人脉 · 秘偶 · 封印物 · 赛季 · 序列 · 流派 · 连招码</view>
+        </view>
+        <view class="filter-more-arrow {{moreFiltersOpen ? 'filter-more-up' : ''}}"></view>
+      </view>
+      <view wx:if="{{!moreFiltersOpen && activeFacetText}}" class="filter-summary">已选：{{activeFacetText}}</view>
+      <view wx:if="{{moreFiltersOpen}}" class="facet-panel">
+        <view class="facet-grid">
+          <view wx:for="{{facetFilters}}" wx:key="key" class="facet-item">
+            <view class="facet-label">{{item.label}}</view>
+            <picker
+              mode="selector"
+              range="{{item.labels}}"
+              value="{{item.activeIndex}}"
+              data-key="{{item.key}}"
+              bindchange="onFacetChange"
+            >
+              <view class="facet-picker {{item.active ? 'facet-picker-on' : ''}}">
+                <text class="facet-value">{{item.activeLabel}}</text>
+                <text class="facet-arrow">▾</text>
+              </view>
+            </picker>
+          </view>
+        </view>
+        <view class="filter-row">
+          <view class="filter-label">连招码</view>
+          <view class="chips">
+            <view
+              wx:for="{{accessOptions}}"
+              wx:key="label"
+              class="chip {{item.active ? 'chip-on' : ''}}"
+              data-key="access"
+              data-value="{{item.value}}"
+              bindtap="onPickFilter"
+              hover-class="pressed"
+              role="button"
+            >{{item.label}}<text class="chip-count">{{item.count}}</text></view>
+          </view>
+        </view>
+      </view>
     </view>
 
     <view class="result-head row between">
-      <view class="result-count">共 <text class="result-num">{{resultCount}}</text> 套连招</view>
+      <view class="result-count">显示 <text class="result-num">{{resultCount}}</text> / {{totalCount}} 套连招<text wx:if="{{resultNote}}" class="result-extra"> · {{resultNote}}</text></view>
       <view wx:if="{{hasFilters}}" class="result-reset" bindtap="onResetFilters" hover-class="pressed" role="button">重置筛选</view>
     </view>
 
     <view wx:if="{{!records.length}}" class="card empty-card">
       <view class="empty-title">没有找到匹配的连招</view>
-      <view class="empty-text">换个关键词，或清空筛选条件再试试。</view>
+      <view class="empty-text">当前筛选组合下没有结果。可以减少条件、换个关键词，或清除全部筛选重新查看 {{totalCount}} 套连招。</view>
       <view class="empty-btn" bindtap="onResetFilters" hover-class="pressed" role="button">清空筛选</view>
     </view>
 

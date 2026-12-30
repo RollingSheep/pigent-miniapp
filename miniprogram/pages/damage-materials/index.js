@@ -121,13 +121,26 @@ Page({
   },
 
   onCompareTargetChange(e) {
-    const options = logic.TARGET_OPTIONS[this.compareTargetMode];
-    const picked = options[Number(e.detail.value)];
+    this.applyCompareTarget(this.compareTargetMode, e.detail.value);
+  },
+
+  onCompareTargetPick(e) {
+    const mode = e.currentTarget.dataset.mode;
+    if (mode !== 'pve' && mode !== 'pvp') return;
+    this.applyCompareTarget(mode, e.detail.value);
+  },
+
+  applyCompareTarget(mode, rawIndex) {
+    const options = logic.TARGET_OPTIONS[mode];
+    if (!options) return;
+    const picked = options[Number(rawIndex)];
     if (!picked) return;
-    this.compareState = logic.setCompareTarget(this.compareState, this.compareTargetMode, picked.key);
+    this.compareState = logic.setCompareTarget(this.compareState, mode, picked.key);
+    // 切换目标后把该口径置顶，便于立即核对变化；另一口径的结果不受影响。
+    this.compareTargetMode = mode;
     this.saveCompare();
     this.rebuildCompare();
-    toast('已切换 ' + logic.MODE_LABELS[this.compareTargetMode] + ' 目标：' + picked.label);
+    toast('已切换 ' + logic.MODE_LABELS[mode] + ' 目标：' + picked.label);
   },
 
   onCompareSideType(e) {
@@ -298,7 +311,7 @@ Page({
     this.synthRawInventory = {};
     this.saveSynthesis();
     this.rebuildSynthesis();
-    toast(result.message);
+    toast(result.wasGuaranteed ? '保底手成功！已产出下一星级并清零保底' : result.message);
   },
 
   onSynthResetPity() {

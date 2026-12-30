@@ -133,6 +133,215 @@
 
       <view wx:if="{{selectedId === item.id && detail}}" class="dq-detail">
         <view
+          wx:if="{{detail.estimate && (detail.estimate.available !== false || kind === 'puppets')}}"
+          class="dq-est"
+          catchtap="onEstimateNoop"
+        >
+          <view class="dq-section-head dq-est-head">
+            <view class="dq-section-title">简化期望估算</view>
+            <text class="dq-section-count">{{kind === 'skills' ? '简化期望' : (kind === 'puppets' ? '整套伤害' : '公式试算')}}</text>
+          </view>
+
+          <view class="dq-est-inputs">
+            <view class="dq-est-field">
+              <text class="dq-est-label">面板攻击力</text>
+              <input
+                class="field dq-est-input"
+                type="number"
+                value="{{detail.estimate.inputs.attackText}}"
+                data-key="attack"
+                bindinput="onEstimateInput"
+                bindblur="onEstimateBlur"
+              />
+            </view>
+            <view wx:if="{{kind === 'skills'}}" class="dq-est-field">
+              <text class="dq-est-label">技能等级（1–{{detail.estimate.maxLevel}}）</text>
+              <input
+                class="field dq-est-input"
+                type="number"
+                value="{{detail.estimate.inputs.levelText}}"
+                data-key="level"
+                bindinput="onEstimateInput"
+                bindblur="onEstimateBlur"
+              />
+            </view>
+            <view wx:if="{{kind === 'puppets'}}" class="dq-est-field">
+              <text class="dq-est-label">秘偶等级（1–50）</text>
+              <input
+                class="field dq-est-input"
+                type="number"
+                value="{{detail.estimate.inputs.levelText}}"
+                data-key="level"
+                bindinput="onEstimateInput"
+                bindblur="onEstimateBlur"
+              />
+            </view>
+            <view wx:if="{{kind === 'puppets'}}" class="dq-est-field">
+              <text class="dq-est-label">秘偶星级（1–50）</text>
+              <input
+                class="field dq-est-input"
+                type="number"
+                value="{{detail.estimate.inputs.starText}}"
+                data-key="star"
+                bindinput="onEstimateInput"
+                bindblur="onEstimateBlur"
+              />
+            </view>
+          </view>
+
+          <view class="dq-est-toggles">
+            <view class="dq-chip" bindtap="onResetEstimate" hover-class="dq-pressed">恢复默认输入</view>
+          </view>
+
+          <view wx:if="{{kind === 'skills'}}" class="dq-est-toggles">
+            <text class="dq-est-label">结算场景</text>
+            <view class="dq-chips">
+              <view
+                wx:for="{{detail.estimate.modeOptions}}"
+                wx:for-item="opt"
+                wx:for-index="optIndex"
+                wx:key="value"
+                class="dq-chip {{detail.estimate.inputs.mode === opt.value ? 'selected' : ''}}"
+                data-key="mode"
+                data-value="{{opt.value}}"
+                bindtap="onEstimateTap"
+                hover-class="dq-pressed"
+              >{{opt.label}}</view>
+            </view>
+          </view>
+
+          <view wx:if="{{kind === 'skills'}}" class="dq-est-toggles">
+            <view
+              wx:if="{{detail.estimate.flags.hasStudy}}"
+              class="dq-chip {{detail.estimate.inputs.study ? 'selected' : ''}}"
+              data-key="study"
+              bindtap="onEstimateToggle"
+              hover-class="dq-pressed"
+            >研习状态</view>
+            <view
+              wx:if="{{detail.estimate.flags.hasFootprint}}"
+              class="dq-chip {{detail.estimate.inputs.footprint ? 'selected' : ''}}"
+              data-key="footprint"
+              bindtap="onEstimateToggle"
+              hover-class="dq-pressed"
+            >足迹状态（替换为足迹再现）</view>
+            <view
+              wx:if="{{detail.estimate.flags.hasStackTalent}}"
+              class="dq-chip {{detail.estimate.inputs.talent ? 'selected' : ''}} {{detail.estimate.flags.talentDisabled ? 'dq-chip-disabled' : ''}}"
+              data-key="talent"
+              bindtap="onEstimateToggle"
+              hover-class="dq-pressed"
+            >序列5天赋 · 星空之邀（需 ≥ 6 层）</view>
+            <view
+              wx:if="{{detail.estimate.flags.hasSpaceTalent}}"
+              class="dq-chip {{detail.estimate.inputs.talent ? 'selected' : ''}}"
+              data-key="talent"
+              bindtap="onEstimateToggle"
+              hover-class="dq-pressed"
+            >序列6天赋 · 群星囚笼</view>
+          </view>
+
+          <view wx:if="{{kind === 'skills' && detail.estimate.flags.hasStackTalent}}" class="dq-est-toggles">
+            <text class="dq-est-label">星空能量</text>
+            <view class="dq-chips">
+              <view
+                wx:for="{{detail.estimate.energyOptions}}"
+                wx:for-item="opt"
+                wx:for-index="optIndex"
+                wx:key="value"
+                class="dq-chip {{detail.estimate.inputs.energy === opt.value ? 'selected' : ''}}"
+                data-key="energy"
+                data-value="{{opt.value}}"
+                bindtap="onEstimateTap"
+                hover-class="dq-pressed"
+              >{{opt.label}}</view>
+            </view>
+          </view>
+
+          <view wx:if="{{kind === 'puppets'}}" class="dq-est-toggles">
+            <view class="dq-chip" bindtap="onPuppetMax" hover-class="dq-pressed">设为满级满星</view>
+          </view>
+
+          <view wx:if="{{detail.estimate.stats.length}}" class="dq-est-stats">
+            <view
+              wx:for="{{detail.estimate.stats}}"
+              wx:for-item="stat"
+              wx:for-index="statIndex"
+              wx:key="key"
+              class="dq-est-stat {{stat.main ? 'dq-est-stat-main' : ''}}"
+            >
+              <text class="dq-est-stat-label">{{stat.label}}</text>
+              <text class="dq-est-stat-value">{{stat.value}}</text>
+              <text wx:if="{{stat.sub}}" class="dq-est-stat-sub">{{stat.sub}}</text>
+            </view>
+          </view>
+
+          <view wx:if="{{detail.estimate.projection}}" class="dq-est-projection">
+            <view class="dq-desc">
+              第二段随机释放：<text>{{detail.estimate.projection.partsText}}</text>。当前面板与等级下的投影期望为 <text class="dq-est-strong">{{detail.estimate.projection.averageText}}</text>。
+            </view>
+            <view class="dq-est-proj-list">
+              <view
+                wx:for="{{detail.estimate.projection.parts}}"
+                wx:for-item="part"
+                wx:for-index="partIndex"
+                wx:key="key"
+                class="dq-est-proj-item"
+              >
+                <text class="dq-est-proj-name">{{part.name}}</text>
+                <text class="dq-est-strong">{{part.expectedText}}</text>
+              </view>
+            </view>
+          </view>
+
+          <view wx:if="{{detail.estimate.formula}}" class="dq-est-formula">
+            <text class="dq-est-label">资料公式</text>
+            <text class="dq-est-formula-text">{{detail.estimate.formula}}</text>
+          </view>
+
+          <view wx:if="{{detail.estimate.rows.length}}" class="dq-est-rows">
+            <view
+              wx:for="{{detail.estimate.rows}}"
+              wx:for-item="row"
+              wx:for-index="rowIndex"
+              wx:key="key"
+              class="dq-est-row {{row.active === false ? 'dq-est-row-off' : ''}}"
+            >
+              <view class="row dq-est-row-head">
+                <text class="dq-est-row-name">{{row.name}}</text>
+                <view class="dq-est-row-badges">
+                  <view
+                    wx:for="{{row.badges}}"
+                    wx:for-item="badge"
+                    wx:for-index="badgeIndex"
+                    wx:key="label"
+                    class="dq-badge {{badge.tone}}"
+                  >{{badge.label}}</view>
+                </view>
+              </view>
+              <view class="dq-facts dq-facts-inner">
+                <view
+                  wx:for="{{row.facts}}"
+                  wx:for-item="fact"
+                  wx:for-index="factIndex"
+                  wx:key="label"
+                  class="dq-fact"
+                >
+                  <text class="dq-fact-label">{{fact.label}}</text>
+                  <text class="dq-fact-value">{{fact.value}}</text>
+                </view>
+              </view>
+              <view wx:if="{{row.formulaText}}" class="dq-est-formula-text">{{row.formulaText}}</view>
+              <view wx:if="{{row.note}}" class="dq-note">{{row.note}}</view>
+            </view>
+          </view>
+
+          <view wx:if="{{detail.estimate.emptyText}}" class="dq-note">{{detail.estimate.emptyText}}</view>
+          <view wx:if="{{detail.estimate.confidence}}" class="dq-note">{{detail.estimate.confidence}}</view>
+          <view wx:if="{{detail.estimate.note}}" class="dq-note">{{detail.estimate.note}}</view>
+        </view>
+
+        <view
           wx:for="{{detail.sections}}"
           wx:for-item="section"
           wx:for-index="sectionIndex"
@@ -217,6 +426,59 @@
             </view>
           </view>
         </view>
+
+        <view wx:if="{{detail.talent}}" class="dq-section dq-talent" catchtap="onEstimateNoop">
+          <view
+            class="row between dq-talent-head"
+            catchtap="onToggleTalent"
+            hover-class="dq-pressed"
+            role="button"
+            aria-expanded="{{talentOpen}}"
+          >
+            <view class="dq-section-title">{{detail.talent.title}}</view>
+            <text class="dq-toggle {{talentOpen ? 'open' : ''}}">{{talentOpen ? '收起' : '展开'}}</text>
+          </view>
+          <view wx:if="{{talentOpen}}" class="dq-talent-body">
+            <view
+              wx:for="{{detail.talent.paths}}"
+              wx:for-item="path"
+              wx:for-index="pathIndex"
+              wx:key="key"
+              class="dq-talent-col"
+            >
+              <view class="dq-talent-path">{{path.label}}</view>
+              <view
+                wx:for="{{path.rows}}"
+                wx:for-item="row"
+                wx:for-index="rowIndex"
+                wx:key="key"
+                class="dq-talent-row"
+              >
+                <text class="dq-badge">序列 {{row.level}}</text>
+                <view class="dq-talent-items">
+                  <view
+                    wx:for="{{row.items}}"
+                    wx:for-item="talent"
+                    wx:for-index="talentIndex"
+                    wx:key="key"
+                    class="dq-talent-item"
+                  >
+                    <text class="dq-talent-name">{{talent.name}}</text>
+                    <view
+                      wx:for="{{talent.effects}}"
+                      wx:for-item="effect"
+                      wx:for-index="effectIndex"
+                      wx:key="*this"
+                      class="dq-talent-effect"
+                    >· {{effect}}</view>
+                  </view>
+                </view>
+              </view>
+            </view>
+            <view class="dq-note">{{detail.talent.note}}</view>
+          </view>
+        </view>
+
         <view wx:if="{{detail.footer}}" class="dq-detail-foot">{{detail.footer}}</view>
       </view>
     </view>

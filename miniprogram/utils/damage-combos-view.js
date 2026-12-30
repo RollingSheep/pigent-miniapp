@@ -37,6 +37,44 @@ const RECOMMEND_OPTIONS = Object.freeze([
   { value: false, label: '全部' },
   { value: true, label: '仅推荐' },
 ]);
+const ACCESS_OPTIONS = Object.freeze([
+  { value: 'all', label: '全部' },
+  { value: 'copyable', label: '可复制' },
+  { value: 'locked', label: '未公开' },
+]);
+
+// 与 Web 对齐的分面维度：人脉 / 秘偶 / 封印物 / 赛季 / 序列 / 流派。
+// 每个档案在这些字段上可能是数组（多选配装）或单值；未标注统一折叠为“未标注”。
+const FACETS = Object.freeze([
+  { key: 'humanSkill', field: 'humanSkills', label: '人脉', allLabel: '全部人脉' },
+  { key: 'puppetSkill', field: 'puppetSkills', label: '秘偶', allLabel: '全部秘偶' },
+  { key: 'seal', field: 'seals', label: '封印物', allLabel: '全部封印物' },
+  {
+    key: 'season',
+    field: 'season',
+    label: '赛季',
+    allLabel: '全部赛季',
+    order: ['S2赛季', 'S1赛季', EMPTY_LABEL],
+  },
+  {
+    key: 'seq',
+    field: 'sequenceLevel',
+    label: '序列',
+    allLabel: '全部序列',
+    order: ['7', '9', EMPTY_LABEL],
+    optionLabel: (value) => (value === EMPTY_LABEL ? EMPTY_LABEL : '序列 ' + value),
+  },
+  {
+    key: 'arch',
+    field: 'archetype',
+    label: '流派',
+    allLabel: '全部流派',
+    order: ['ranged', 'melee', EMPTY_LABEL],
+    optionLabel: (value) => ARCH_LABELS[value] || value,
+  },
+]);
+const FACET_BY_KEY = new Map(FACETS.map((facet) => [facet.key, facet]));
+const FACET_KEYS = FACETS.map((facet) => facet.key);
 
 // 运行时兜底清洗：即使上游数据混入品牌词或联系方式，也不渲染到页面（同 Web 规则）。
 const BRAND_PATTERNS = Object.freeze([
@@ -188,6 +226,7 @@ function normalizeRecord(raw, index) {
     record.archLabel,
     record.customTag,
     record.codeNote,
+    record.code,
     sequenceLevel ? '序列' + sequenceLevel + ' 序列 ' + sequenceLevel : '',
   ];
   return { record, searchText: labelBits.join('\n').toLowerCase() };
@@ -198,8 +237,62 @@ const COMBO_DATA = Object.freeze(BUILT.map((entry) => entry.record));
 const SEARCH_TEXT = new Map(BUILT.map((entry) => [entry.record.id, entry.searchText]));
 const COMBO_BY_ID = new Map(COMBO_DATA.map((record) => [record.id, record]));
 
+const COPYABLE_TOTAL = COMBO_DATA.filter((record) => !record.locked).length;
+const LOCKED_TOTAL = COMBO_DATA.length - COPYABLE_TOTAL;
+const LATEST_DATE = formatDate(
+  COMBO_DATA.reduce((latest, record) => (record.updatedAt > latest ? record.updatedAt : latest), ''),
+);
+
+function facetValuesOf(record, field) {
+  const raw = record[field];
+  if (Array.isArray(raw)) return raw.length ? raw : [EMPTY_LABEL];
+  return [raw || EMPTY_LABEL];
+}
+
+const FACET_VALUES = new Map();
+for (const facet of FACETS) {
+  const counts = new Map();
+  for (const record of COMBO_DATA) {
+    for (const value of facetValuesOf(record, facet.field)) {
+      counts.set(value, (counts.get(value) || 0) + 1);
+    }
+  }
+  const byCount = (a, b) =>
+    (counts.get(b) || 0) - (counts.get(a) || 0) || a.localeCompare(b, 'zh-Hans-CN');
+  let values;
+  if (facet.order) {
+    const ordered = facet.order.filter((value) => counts.has(value));
+    const rest = Array.from(counts.keys())
+      .filter((value) => facet.order.indexOf(value) < 0)
+      .sort(byCount);
+    values = ordered.concat(rest);
+  } else {
+    values = Array.from(counts.keys()).sort(byCount);
+  }
+  FACET_VALUES.set(facet.key, values);
+}
+
+function facetHas(record, field, value) {
+  const raw = record[field];
+  if (Array.isArray(raw)) {
+    if (value === EMPTY_LABEL) return raw.length === 0;
+    return raw.indexOf(value) >= 0;
+  }
+  if (value === EMPTY_LABEL) return raw === EMPTY_LABEL || raw === '' || raw === null || raw === undefined;
+  return raw === value;
+}
+
 function emptyFilters() {
-  return { classId: 'all', mode: 'all', tab: 'all', q: '', recommendedOnly: false };
+  const state = {
+    classId: 'all',
+    mode: 'all',
+    tab: 'all',
+    q: '',
+    recommendedOnly: false,
+    access: 'all',
+  };
+  for (const key of FACET_KEYS) state[key] = 'all';
+  return state;
 }
 
 function normalizeFilters(filters) {
@@ -213,6 +306,11 @@ function normalizeFilters(filters) {
   base.tab = tabs.indexOf(source.tab) >= 0 ? source.tab : 'all';
   base.q = source.q === null || source.q === undefined ? '' : String(source.q);
   base.recommendedOnly = source.recommendedOnly === true;
+  base.access = source.access === 'copyable' || source.access === 'locked' ? source.access : 'all';
+  for (const key of FACET_KEYS) {
+    const values = FACET_VALUES.get(key) || [];
+    base[key] = values.indexOf(source[key]) >= 0 ? source[key] : 'all';
+  }
   return base;
 }
 
@@ -223,6 +321,8 @@ function hasActiveFilters(filters) {
     state.mode !== 'all' ||
     state.tab !== 'all' ||
     state.recommendedOnly ||
+    state.access !== 'all' ||
+    FACET_KEYS.some((key) => state[key] !== 'all') ||
     state.q.trim() !== ''
   );
 }
@@ -244,6 +344,11 @@ function recordMatches(record, filters, skip) {
   if (skip !== 'mode' && state.mode !== 'all' && record.mode !== state.mode) return false;
   if (skip !== 'tab' && state.tab !== 'all' && record.tab !== state.tab) return false;
   if (skip !== 'recommendedOnly' && state.recommendedOnly && !record.recommended) return false;
+  if (skip !== 'access' && state.access !== 'all') {
+    const copyable = !record.locked;
+    if (state.access === 'copyable' && !copyable) return false;
+    if (state.access === 'locked' && copyable) return false;
+  }
   if (skip !== 'q') {
     const query = String(state.q || '').trim().toLowerCase();
     if (query) {
@@ -251,6 +356,12 @@ function recordMatches(record, filters, skip) {
       const terms = query.split(/\s+/).filter(Boolean);
       if (terms.length && !terms.every((term) => searchText.indexOf(term) >= 0)) return false;
     }
+  }
+  for (const facet of FACETS) {
+    if (skip === facet.key) continue;
+    const value = state[facet.key];
+    if (value === 'all') continue;
+    if (!facetHas(record, facet.field, value)) return false;
   }
   return true;
 }
@@ -280,6 +391,11 @@ function setFilter(filters, key, value) {
     if (state.tab !== 'all' && !tabAvailable(state, state.tab)) state.tab = previousTab;
   } else if (key === 'recommendedOnly') {
     state.recommendedOnly = value === true || value === 'true' || value === 1 || value === '1';
+  } else if (key === 'access') {
+    state.access = value === 'copyable' || value === 'locked' ? value : 'all';
+  } else if (FACET_BY_KEY.has(key)) {
+    const values = FACET_VALUES.get(key) || [];
+    state[key] = values.indexOf(value) >= 0 ? value : 'all';
   } else if (key === 'q') {
     state.q = value === null || value === undefined ? '' : String(value);
   }
@@ -295,7 +411,15 @@ function setFilter(filters, key, value) {
  */
 function countForOption(filters, key, value) {
   const probe = normalizeFilters(filters);
-  if (key === 'classId' || key === 'mode' || key === 'tab' || key === 'recommendedOnly' || key === 'q') {
+  if (
+    key === 'classId' ||
+    key === 'mode' ||
+    key === 'tab' ||
+    key === 'recommendedOnly' ||
+    key === 'q' ||
+    key === 'access' ||
+    FACET_BY_KEY.has(key)
+  ) {
     probe[key] = value;
   } else {
     return 0;
@@ -311,6 +435,60 @@ function buildChips(filters, key, options) {
     active: filters[key] === option.value,
     disabled: key === 'tab' && option.value !== 'all' && !tabAvailable(filters, option.value),
   }));
+}
+
+/**
+ * 生成高级分面的 picker 数据：全部选项 + 其它条件不变时的分面计数。
+ * activeLabel 用于折叠状态下回显，避免改变筛选后看不到已选值。
+ */
+function buildFacetFilters(filters) {
+  const state = normalizeFilters(filters);
+  return FACETS.map((facet) => {
+    const raw = [{ value: 'all', label: facet.allLabel }].concat(
+      (FACET_VALUES.get(facet.key) || []).map((value) => ({
+        value,
+        label: facet.optionLabel ? facet.optionLabel(value) : value,
+      })),
+    );
+    const options = raw.map((option) => {
+      const count = countForOption(state, facet.key, option.value);
+      return {
+        value: option.value,
+        label: option.label + '（' + count + '）',
+        rawLabel: option.label,
+        count,
+        active: state[facet.key] === option.value,
+      };
+    });
+    let activeIndex = options.findIndex((option) => option.active);
+    if (activeIndex < 0) activeIndex = 0;
+    return {
+      key: facet.key,
+      label: facet.label,
+      allLabel: facet.allLabel,
+      options,
+      labels: options.map((option) => option.label),
+      values: options.map((option) => option.value),
+      activeIndex,
+      activeLabel: options[activeIndex].label,
+      active: state[facet.key] !== 'all',
+    };
+  });
+}
+
+/** 折叠高级筛选时展示的已选条件摘要。 */
+function buildFacetSummary(filters) {
+  const state = normalizeFilters(filters);
+  const parts = [];
+  for (const facet of FACETS) {
+    const value = state[facet.key];
+    if (value === 'all') continue;
+    parts.push(facet.label + '：' + (facet.optionLabel ? facet.optionLabel(value) : value));
+  }
+  if (state.access !== 'all') {
+    parts.push(state.access === 'copyable' ? '连招码：可复制' : '连招码：未公开');
+  }
+  return parts.join(' · ');
 }
 
 function getRecordById(id) {
@@ -329,6 +507,8 @@ function buildView(filters, expandedId) {
   const records = filteredRecords(state);
   const expanded = expandedId !== undefined && expandedId !== null ? String(expandedId) : '';
   const exists = expanded && records.some((record) => record.id === expanded);
+  const visibleCopyable = records.filter((record) => !record.locked).length;
+  const visibleLocked = records.length - visibleCopyable;
 
   const displayRecords = records.map((record) => {
     const item = {
@@ -376,6 +556,17 @@ function buildView(filters, expandedId) {
     modeOptions: buildChips(state, 'mode', MODE_OPTIONS),
     tabOptions: buildChips(state, 'tab', TAB_OPTIONS),
     recommendOptions: buildChips(state, 'recommendedOnly', RECOMMEND_OPTIONS),
+    accessOptions: buildChips(state, 'access', ACCESS_OPTIONS),
+    facetFilters: buildFacetFilters(state),
+    activeFacetText: buildFacetSummary(state),
+    copyableTotal: COPYABLE_TOTAL,
+    lockedTotal: LOCKED_TOTAL,
+    latestDate: LATEST_DATE,
+    visibleCopyable,
+    visibleLocked,
+    resultNote: records.length
+      ? '可复制 ' + visibleCopyable + ' 套' + (visibleLocked ? ' · 暂未公开 ' + visibleLocked + ' 套' : '')
+      : '',
   };
 }
 
@@ -391,6 +582,12 @@ module.exports = {
   MODE_OPTIONS,
   TAB_OPTIONS,
   RECOMMEND_OPTIONS,
+  ACCESS_OPTIONS,
+  FACETS,
+  FACET_VALUES,
+  COPYABLE_TOTAL,
+  LOCKED_TOTAL,
+  LATEST_DATE,
   BRAND_PATTERNS,
   sanitizeText,
   cleanList,
@@ -401,6 +598,8 @@ module.exports = {
   tabAvailable,
   setFilter,
   countForOption,
+  buildFacetFilters,
+  buildFacetSummary,
   filteredRecords,
   getRecordById,
   getComboData,
